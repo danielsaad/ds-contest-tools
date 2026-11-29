@@ -61,6 +61,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Adicionado formato PDF Atcoder
 - Adicionado formato PDF ICPC
 - Criada documentação relacionada a novos formatos de submissão de arquivos.
+- Refatoração parcial do projeto
 
 ## [1.1.0] - 31/08/2026
 
