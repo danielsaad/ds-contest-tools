@@ -90,8 +90,9 @@ def generate_pdf(problem_folder: str, output_folder: str, tex_path: str) -> None
 
     os.chdir(problem_folder)
     try:
-        p = subprocess.run(command, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, timeout=10)
+        for _ in range(2):
+            p = subprocess.run(command, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, timeout=10)
     except subprocess.TimeoutExpired:
         error_log("Timeout error while generating pdf. Maybe a package is missing?")
     os.chdir(old_cwd)
