@@ -9,6 +9,23 @@ from ..logger import convert_to_string, debug_log, error_log, setup_logger
 from ..metadata import Paths
 
 
+def deep_merge_dicts(a: dict, b: dict, path=[]):
+    for key in b:
+        if key in a:
+            if isinstance(a[key], dict) and isinstance(b[key], dict):
+                deep_merge_dicts(a[key], b[key], path + [str(key)])
+            elif a[key] != b[key]:
+                a[key] = b[key]
+        else:
+            a[key] = b[key]
+    return a
+
+
+def get_io_samples(problem_metadata: dict) -> Optional[int]:
+    """Return io_samples from 'build' or, in legacy problem.json files, from the root."""
+    return problem_metadata.get('build', {}).get('io_samples', problem_metadata.get('io_samples'))
+
+
 def convert_idx_to_string(idx: int) -> str:
     """Convert an integer to a string from alphabet [A-Z] using radix 26.
 
@@ -135,19 +152,12 @@ def check_problem_metadata(problem_metadata: dict, require_limits: bool = True) 
     verify_solutions(problem_metadata['solutions'])
 
     expected_types = {
-        'problem': {'title': str, 'time_limit': int, 'memory_limit_mb': int, 'interactive': bool, 'grader': bool},
-        'io_samples': int
+        'problem': {'time_limit': (int, float), 'memory_limit_mb': int, 'interactive': bool, 'grader': bool},
     }
     optional = set() if require_limits else {'time_limit', 'memory_limit_mb'}
     for key in expected_types:
         if key not in problem_metadata:
             error_log(f"Variable {key} is not defined in problem.json.")
-
-        if key == 'io_samples':
-            if not isinstance(problem_metadata[key], expected_types[key]):
-                error_log(
-                    f"Variable '{key}' is not a(n) {expected_types[key].__name__}.")
-            continue
 
         for subkey, expected_type in expected_types[key].items():
             value = problem_metadata[key].get(subkey)
@@ -160,6 +170,12 @@ def check_problem_metadata(problem_metadata: dict, require_limits: bool = True) 
                 error_log(
                     f"Variable '{subkey}' in '{key}' is not a(n) {expected_type.__name__} in problem.json.")
 
+    io_samples = get_io_samples(problem_metadata)
+    if io_samples is None:
+        error_log("Variable 'io_samples' is not defined in 'build' in problem.json.")
+    if not isinstance(io_samples, int):
+        error_log("Variable 'io_samples' in 'build' is not a(n) int in problem.json.")
+
 
 def verify_path(path: str) -> bool:
     """Verify if path exists.
@@ -171,6 +187,7 @@ def verify_path(path: str) -> bool:
         error_log(f'{os.path.relpath(path)} does not exist.')
         return False
     return True
+
 
 def verify_file(path: str) -> bool:
     """Verify if path corresponds to a file

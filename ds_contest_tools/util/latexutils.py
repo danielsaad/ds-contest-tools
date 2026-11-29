@@ -1,6 +1,6 @@
 import os
 
-from .utils import verify_path
+from .utils import get_io_samples, verify_path
 
 
 def get_io(io_folder: str, problem_metadata: dict) -> list:
@@ -14,7 +14,7 @@ def get_io(io_folder: str, problem_metadata: dict) -> list:
         A list of input/output examples to be used in the PDF.
     """
     l = []
-    io_samples = problem_metadata["io_samples"]
+    io_samples = get_io_samples(problem_metadata)
     interactive = problem_metadata['problem']['interactive']
 
     if interactive:

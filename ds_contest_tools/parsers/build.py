@@ -1,6 +1,3 @@
-import os
-from math import floor
-
 from ds_contest_tools.builder import execute_build
 from ds_contest_tools.config import DEFAULT_LATEX_CLASS, LATEX_CLASSES
 from ds_contest_tools.models.build_options import BuildOptions
@@ -41,24 +38,25 @@ def add_parser(subparsers) -> None:
     Args:
         subparsers: The argparse subparsers object.
     """
+
     parser_build = subparsers.add_parser(
         'build', help='build problem with main solution')
 
     # Avoid the use of wrong combinations of arguments
     mut_ex_group = parser_build.add_mutually_exclusive_group()
     mut_ex_group.add_argument('-a', '--all', action='store_true',
-                              default=False, help='build problem with all solutions')
+                              default=None, help='build problem with all solutions')
     mut_ex_group.add_argument(
-        '-s', '--specific', type=str, default='', help='build problem with specific solution')
+        '-s', '--specific', type=str, default=None, help='build problem with specific solution')
     mut_ex_group.add_argument(
         '-p', '--pdf', action='store_true', default=False, help='generate only problem PDFs')
     mut_ex_group.add_argument('-i', '--io', action='store_true',
                               default=False, help='generate only problem input/output files')
 
-    default_threads = max(floor(os.cpu_count() * 0.7), 1)
     parser_build.add_argument('-c', '--cpu-count', help="number of threads to be used "
-                              f"when checking solutions. Default is {default_threads} threads.",
-                              type=int, default=default_threads)
+                              "when checking solutions. Default is build.cpu_count from problem.json "
+                              "(0 = 70%% of the available threads).",
+                              type=int, default=None)
     parser_build.add_argument(
         '-nv', '--no-validator', help='build problem without the validator', action='store_true')
     parser_build.add_argument(
@@ -70,8 +68,9 @@ def add_parser(subparsers) -> None:
     parser_build.add_argument(
         '-ngvoc', help='build only problem executables and PDFs', action='store_true')
     parser_build.add_argument(
-        '-lc', '--latex-class', help='LaTeX class file to be used to build the PDFs (without .cls extension)',
-        choices=LATEX_CLASSES, default=DEFAULT_LATEX_CLASS)
+        '-lc', '--latex-class', help='LaTeX class file to be used to build the PDFs (without .cls extension). '
+        f'Default is build.pdf_format from problem.json or {DEFAULT_LATEX_CLASS}',
+        choices=LATEX_CLASSES, default=None)
     parser_build.add_argument('--page-numbers', action='store_true', help='number the PDF pages')
     parser_build.add_argument('--limits', action='store_true', help='show the time and memory limits in the PDF')
     parser_build.add_argument('problem_dir', help='path to the problem directory')

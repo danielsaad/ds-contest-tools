@@ -95,7 +95,20 @@ def get_statement_file(statement_folder: str, statement_file: StatementFiles) ->
     verify_path(filepath)
     return filepath
 
+def unserialize_file(file_path:str)->str:
+    """ Returns the content from a plain text file 
 
+    Args:
+        file_path: path to the file to be read
+
+    Returns: 
+        A string containing the file's content
+    """
+    content = ''
+    with open(file_path,'r') as fp:
+       content = fp.read()
+    return content
+ 
 def check_interactive_problem(problem_dir: str) -> bool:
     """Checks whether the problem is interactive based on the metadata.
 

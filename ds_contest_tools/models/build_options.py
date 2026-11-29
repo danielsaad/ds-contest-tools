@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 
 
 @dataclass
@@ -6,10 +7,14 @@ class BuildOptions:
     """
     Class to hold the build options for a problem.
 
+    Fields set to None were not given on the CLI and are filled from the
+    'build' section of problem.json by builder.resolve_options.
+
     Attributes:
+        problem_dir: Path to the problem directory.
         all_solutions: Whether to build all solutions or not.
         specific_solution: Name of the solution to be checked.
-        cpu_count: Number of threads to be used when checking solutions.
+        cpu_count: Number of threads to be used when checking solutions (0 = automatic).
         io: Whether to generate only input/output files or not.
         pdf: Whether to generate only PDFs or not.
         no_validator: Whether to build problem without the validator or not.
@@ -20,21 +25,20 @@ class BuildOptions:
         latex_class: LaTeX class file to be used to build the PDFs.
         page_numbers: Whether to number the PDF pages or not.
         limits: Whether to show the time and memory limits in the PDF or not.
-        problem_dir: Path to the problem directory.
+        build_pdf: Whether the full build also generates the PDF.
     """
-
-    def __init__(self, problem_dir: str, all_solutions: bool, specific_solution: str, cpu_count: int, io: bool, pdf: bool, no_validator: bool, no_generator: bool, no_checker: bool, no_output: bool, ngvoc: bool, latex_class: str = 'ds-contest-tools', page_numbers: bool = False, limits: bool = False):
-        self.problem_dir = problem_dir
-        self.all_solutions = all_solutions
-        self.specific_solution = specific_solution
-        self.cpu_count = cpu_count
-        self.io = io
-        self.pdf = pdf
-        self.no_validator = no_validator
-        self.no_generator = no_generator
-        self.no_checker = no_checker
-        self.no_output = no_output
-        self.ngvoc = ngvoc
-        self.latex_class = latex_class
-        self.page_numbers = page_numbers
-        self.limits = limits
+    problem_dir: str
+    all_solutions: Optional[bool] = None
+    specific_solution: Optional[str] = None
+    cpu_count: Optional[int] = None
+    io: bool = False
+    pdf: bool = False
+    no_validator: bool = False
+    no_generator: bool = False
+    no_checker: bool = False
+    no_output: bool = False
+    ngvoc: bool = False
+    latex_class: Optional[str] = None
+    page_numbers: bool = False
+    limits: bool = False
+    build_pdf: bool = True

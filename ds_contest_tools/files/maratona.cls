@@ -1,5 +1,5 @@
 \ProvidesPackage{maratona}
-\LoadClass[12pt]{article}
+\LoadClass[11pt]{article}
 
 % remove page numbers
 \pagenumbering{gobble}

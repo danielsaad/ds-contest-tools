@@ -9,7 +9,7 @@ from .metadata import Paths
 from .polygon_connection import (check_polygon_id, submit_concurrent_testcases,
                                  submit_requests_list)
 from .toolchain import generate_inputs
-from .util.utils import check_problem_metadata, verify_path
+from .util.utils import check_problem_metadata, get_io_samples, verify_path
 
 LANGUAGE = 'english'
 ENCODING = 'utf-8'
@@ -28,7 +28,7 @@ def update_info(problem_metadata: dict) -> tuple:
         A tuple containing the method and the parameters for the request.
     """
     interactive: bool = problem_metadata['interactive']
-    time_limit: int = problem_metadata['time_limit'] * 1000
+    time_limit: int = int(problem_metadata['time_limit']) * 1000
     memory_limit: int = problem_metadata['memory_limit_mb']
 
     if not 250 <= time_limit <= 15000:
@@ -477,10 +477,10 @@ def get_requests_list(problem_id: str, manual_testcases: bool) -> List[Tuple[str
 
     # Get test parameters of the problem
     if manual_testcases:
-        save_manual_testcases(problem_id, problem_metadata['io_samples'])
+        save_manual_testcases(problem_id, get_io_samples(problem_metadata))
     else:
         requests_list += save_testcases(
-            problem_metadata['io_samples'], interactive, tmp_folder)
+            get_io_samples(problem_metadata), interactive, tmp_folder)
 
     return requests_list
 
