@@ -1,9 +1,38 @@
 import os
 
+# Diretório raiz do projeto (ds-contest-tools)
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+LATEX_FORMATS = {
+    'ds-contest-tools': {
+        'class_file': 'maratona.cls',
+        'support_files': [],
+    },
+    'polygon': {
+        'class_file': 'polygon.cls',
+        'support_files': ['olymp.sty'],
+    },
+    'atcoder': {
+        'class_file': 'atcoder.cls',
+        'support_files': [],
+    },
+    'icpc': {
+        'class_file': 'icpc.cls',
+        'support_files': [],
+    },
+}
+LATEX_CLASSES = tuple(LATEX_FORMATS)
+DEFAULT_LATEX_CLASS = 'ds-contest-tools'
+
 DEFAULT_PDF_OPTIONS = {
-    'display_author': True,
+    'display_author': False,
+    'display_limits': False,
     'problem_label': '',
-    'event': False
+    'page_numbers': False,
+    'pagination': None,
+    'tutorial_pagination': None,
+    'event': False,
+    'latex_class': DEFAULT_LATEX_CLASS
 }
 
 IGNORED_DIRS = [

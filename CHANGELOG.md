@@ -52,6 +52,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Descrição da correção de vulnerabilidade.
 -->
 
+## [1.2.0] - 28/11/2026
+
+### Adicionado
+
+- Criado nome para o formato padrão de submissão de arquivos: `dscontest`.
+- Adicionado formato PDF Polygon
+- Adicionado formato PDF Atcoder
+- Adicionado formato PDF ICPC
+- Criada documentação relacionada a novos formatos de submissão de arquivos.
+- Refatoração parcial do projeto
+
 ## [1.1.0] - 31/08/2026
 
 ### Adicionado

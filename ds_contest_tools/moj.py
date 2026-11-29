@@ -6,10 +6,10 @@ from pathlib import Path
 import subprocess
 import sys
 
-from ds_contest_tools import fileutils
-from .jsonutils import parse_json
+from .util import fileutils
+from .util.jsonutils import parse_json
 from .logger import error_log, info_log
-from .utils import check_problem_metadata, verify_path
+from .util.utils import check_problem_metadata, get_io_samples, verify_path
 
 
 class moj_converter:
@@ -106,7 +106,7 @@ class moj_converter:
         fileutils.rename_io(moj_input_folder)
         fileutils.rename_io(moj_output_folder)
         info_log('Creating sample files')
-        io_samples = self.problem_metadata['build']['io_samples']
+        io_samples = get_io_samples(self.problem_metadata)
         for i in range(io_samples):
             shutil.copyfile(os.path.join(
                 input_folder, f'{i+1}'), os.path.join(moj_input_folder, f'sample{i+1}'))

@@ -2,11 +2,12 @@ import os
 import shutil
 import zipfile
 from math import floor, log10
-from typing import Optional
 
 from .jsonutils import parse_json
-from .logger import error_log
+from ..logger import error_log
 from .utils import verify_path
+
+from ds_contest_tools.enumarate.statement_files import StatementFiles
 
 
 def rename_io(io_folder: str) -> None:
@@ -80,28 +81,19 @@ def copy_directory(source: str, dest: str) -> None:
                                 os.path.join(dest_path, file))
 
 
-def get_statement_files(statement_folder: str, interactive: Optional[bool] = False) -> list:
-    """Return list of statement files of the problem.
+def get_statement_file(statement_folder: str, statement_file: StatementFiles) -> str:
+    """Return the path to one statement file of the problem.
 
     Args:
         statement_folder: Path to the statement folder.
-        interactive : Whether the problem is interactive. Defaults to False.
+        statement_file: Which statement file to retrieve.
 
     Returns:
-        A list containing the absolute path to the statement files.
+        The path to the statement file.
     """
-    statement_files = ['description.tex',
-                       'input.tex',
-                       'output.tex',
-                       'notes.tex',
-                       'tutorial.tex']
-    if interactive:
-        statement_files.append('interactor.tex')
-
-    statement_files = [os.path.join(statement_folder, file)
-                       for file in statement_files]
-    [verify_path(file) for file in statement_files]
-    return statement_files
+    filepath = os.path.join(statement_folder, statement_file.filename)
+    verify_path(filepath)
+    return filepath
 
 def unserialize_file(file_path:str)->str:
     """ Returns the content from a plain text file 
@@ -133,6 +125,27 @@ def check_interactive_problem(problem_dir: str) -> bool:
         error_log("Interactive value in problem.json is not defined.")
     return problem_metadata['problem']['interactive']
 
+MIN_CONTENT_LINE_LENGTH = 5
+
+def has_lines(statement_folder: str, statement_file: StatementFiles) -> bool:
+    """Checks whether a statement file has content.
+
+    A file has content when at least one line is longer than
+    `MIN_CONTENT_LINE_LENGTH` characters, ignoring surrounding whitespace.
+    A missing file counts as empty.
+
+    Args:
+        statement_folder: Path to the statement folder.
+        statement_file: The statement file to check.
+
+    Returns:
+        True if the file has content, False otherwise.
+    """
+    filepath = os.path.join(statement_folder, statement_file.filename)
+    if not os.path.isfile(filepath):
+        return False
+    with open(filepath, 'r') as f:
+        return any(len(line.strip()) > MIN_CONTENT_LINE_LENGTH for line in f)
 
 def unzip_package(path: str) -> None:
     """Unzips the package at the given path.

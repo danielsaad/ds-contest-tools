@@ -1,105 +1,101 @@
-from collections import namedtuple
-import pathlib
-from .jsonutils import parse_json
-from .utils import deep_merge_dicts
 import os
 from math import floor
-from .pdfutils import build_pdf
-from .toolchain import build_executables, run_programs
-from .parsers import common
+from pathlib import Path
 
-Build_params = namedtuple(
-    'Build_params', 'problem_dir all_solutions specific_solution cpu_count io pdf no_validator no_generator no_checker no_ouptut ngvoc')
+from ds_contest_tools.config import DEFAULT_LATEX_CLASS, DEFAULT_PDF_OPTIONS, LATEX_CLASSES
+from ds_contest_tools.models.build_options import BuildOptions
+from ds_contest_tools.parsers.common import error_log, get_basename, info_log
+from ds_contest_tools.toolchain import build_executables, run_programs
+from ds_contest_tools.util.jsonutils import parse_json
+from ds_contest_tools.util.pdfutils import build_pdf
+from ds_contest_tools.util.utils import deep_merge_dicts
+
+LATEX_CLASS_ALIASES = {'ds': DEFAULT_LATEX_CLASS}
 
 
-class Builder:
-    def __init__(self, params: Build_params):
-        self.problem_dir = params.problem_dir
-        self.problem_metadata = self.default_metadata()
-        self.overwrite_metadata()
-        self.process_params(params)
+def load_build_config(problem_dir: str) -> dict:
+    """Merge the 'build' section of the default problem.json with the problem's own."""
+    defaults = parse_json(Path(__file__).parent / 'files' / 'problem.json')['build']
+    problem_metadata = parse_json(Path(problem_dir) / 'problem.json')
+    return deep_merge_dicts(defaults, problem_metadata.get('build', {}))
 
-    def process_params(self, params: Build_params):
-        # Adjust CPU count
-        cpu_count: str = self.problem_metadata['build']['cpu_count']
-        if cpu_count == 0:
-            self.problem_metadata['build']['cpu_count'] = max(
-                floor(os.cpu_count() * 0.7), 1)
-        if params.no_generator or params.ngvoc:
-            self.problem_metadata['build']['run_generator'] = False
 
-        if params.no_validator or params.ngvoc:
-            self.problem_metadata['build']['run_validator'] = False
+def resolve_options(options: BuildOptions) -> BuildOptions:
+    """Fill the options not given on the CLI (None) with problem.json values."""
+    config = load_build_config(options.problem_dir)
 
-        if params.no_ouptut or params.ngvoc:
-            self.problem_metadata['build']['produce_outputs'] = False
+    cli_mode = options.pdf or options.io or options.all_solutions or options.specific_solution
+    pdf = options.pdf if cli_mode else config['generate_pdf_only']
+    io = options.io if cli_mode else (not pdf and config['generate_io_only'])
 
-        if params.no_checker or params.ngvoc:
-            self.problem_metadata['build']['run_checker'] = False
+    specific_solution = options.specific_solution
+    if specific_solution is None:
+        specific_solution = '' if options.all_solutions else config['run_specific_solution']
 
-        # Mutex group
-        if params.pdf or params.io:
-            self.problem_metadata['build']['generate_pdf_only'] = False
-            self.problem_metadata['build']['run_all_solutions'] = False
-            self.problem_metadata['build']['run_specific_solution'] = False
-            self.problem_metadata['build']['generate_io_only'] = False
-            self.problem_metadata['build']['run_generator'] = False
-            self.problem_metadata['build']['run_validator'] = False
-            self.problem_metadata['build']['produce_outputs'] = False
-            self.problem_metadata['build']['run_checker'] = False
+    all_solutions = options.all_solutions
+    if all_solutions is None:
+        all_solutions = config['run_all_solutions']
 
-        # PDF only
-        if params.pdf:
-            self.problem_metadata['build']['generate_pdf_only'] = True
-        # IO only
-        elif params.io:
-            self.problem_metadata['build']['generate_io_only'] = True
-        elif params.specific_solution != '':
-            self.problem_metadata['run_all_solutions'] = False
-            self.problem_metadata['build']['run_specific_solution'] = params.specific_solution
+    no_validator = options.no_validator or not config['run_validator']
+    no_generator = options.no_generator or not config['run_generator']
+    no_output = options.no_output or not config['produce_outputs']
+    no_checker = options.no_checker or not config['run_checker']
 
-    def default_metadata(self) -> dict:
-        path = pathlib.Path(pathlib.Path(__file__).parent,
-                            'files', 'problem.json')
-        return parse_json(path)
+    cpu_count = options.cpu_count if options.cpu_count is not None else int(config['cpu_count'])
+    if cpu_count <= 0:
+        cpu_count = max(floor(os.cpu_count() * 0.7), 1)
 
-    def overwrite_metadata(self) -> None:
-        problem_metadata = parse_json(
-            pathlib.Path(self.problem_dir, 'problem.json'))
-        deep_merge_dicts(self.problem_metadata, problem_metadata)
+    latex_class = options.latex_class or config.get('pdf_format') or DEFAULT_LATEX_CLASS
+    latex_class = LATEX_CLASS_ALIASES.get(latex_class, latex_class)
+    if latex_class not in LATEX_CLASSES:
+        error_log(f"Invalid 'pdf_format' in problem.json: '{latex_class}'. "
+                  f"Valid values: {', '.join(LATEX_CLASSES)}.")
 
-    def build(self):
-        problem_dir = self.problem_dir
-        no_checker = not self.problem_metadata['build']['run_checker']
-        no_validator = not self.problem_metadata['build']['run_validator']
-        no_generator = not self.problem_metadata['build']['run_generator']
-        no_output = not self.problem_metadata['build']['produce_outputs']
-        all_solutions = self.problem_metadata['build']['run_all_solutions']
-        specific_solution = self.problem_metadata['build']['run_specific_solution']
-        build_pdf_flag = self.problem_metadata['build']['build_pdf']
-        pdf = self.problem_metadata['build']['generate_pdf_only']
-        io = self.problem_metadata['build']['generate_io_only']
-        cpu_count = self.problem_metadata['build']['cpu_count']
-        ngvoc = no_checker and no_validator and no_generator and no_output
-        common.setup_and_validate_paths(problem_dir)
-        problem_name = common.get_basename(problem_dir)
-        if pdf:
-            common.info_log('Generating problem PDF')
-            build_pdf()
-            common.info_log('Problem PDF generated successfully')
-        elif io:
-            common.info_log("Generating input/output")
-            build_executables(no_checker)
-            if not ngvoc:
-                run_programs(all_solutions=all_solutions, specific_solution=specific_solution,
-                             cpu_number=cpu_count, no_validator=no_validator, no_generator=no_generator, no_output=no_output)
-            common.info_log("Input/output generated successfully")
-        else:
-            common.info_log(f'Building problem {problem_name}')
-            build_executables(no_checker)
-            if not ngvoc:
-                run_programs(all_solutions=all_solutions, specific_solution=specific_solution,
-                             cpu_number=cpu_count, no_validator=no_validator, no_generator=no_generator, no_checker=no_checker, no_output=no_output)
-            if build_pdf_flag:
-                build_pdf()
-                common.info_log(f'Problem {problem_name} built successfully')
+    return BuildOptions(
+        problem_dir=options.problem_dir,
+        all_solutions=all_solutions,
+        specific_solution=specific_solution or '',
+        cpu_count=cpu_count,
+        io=io,
+        pdf=pdf,
+        no_validator=no_validator,
+        no_generator=no_generator,
+        no_checker=no_checker,
+        no_output=no_output,
+        ngvoc=options.ngvoc or (no_validator and no_generator and no_output and no_checker),
+        latex_class=latex_class,
+        page_numbers=options.page_numbers,
+        limits=options.limits,
+        build_pdf=config['build_pdf'],
+    )
+
+
+def execute_build(options: BuildOptions) -> None:
+    options = resolve_options(options)
+    problem_name = get_basename(options.problem_dir)
+
+    pdf_options = DEFAULT_PDF_OPTIONS.copy()
+    pdf_options['latex_class'] = options.latex_class
+    pdf_options['page_numbers'] = options.page_numbers
+    pdf_options['display_limits'] = pdf_options['display_limits'] or options.limits
+
+    if options.pdf:
+        info_log('Generating problem PDF')
+        build_pdf(options=pdf_options)
+        info_log('Problem PDF generated successfully')
+    elif options.io:
+        info_log("Generating input/output")
+        build_executables(options.no_checker)
+        if not options.ngvoc:
+            run_programs(all_solutions=options.all_solutions, specific_solution=options.specific_solution,
+                         cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_output=options.no_output)
+        info_log("Input/output generated successfully")
+    else:
+        info_log(f'Building problem {problem_name}')
+        build_executables(options.no_checker)
+        if not options.ngvoc:
+            run_programs(all_solutions=options.all_solutions, specific_solution=options.specific_solution,
+                         cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_checker=options.no_checker, no_output=options.no_output)
+        if options.build_pdf:
+            build_pdf(options=pdf_options)
+        info_log(f'Problem {problem_name} built successfully')
