@@ -3,8 +3,9 @@ import os
 import pathlib
 import shutil
 import subprocess
-from ds_contest_tools import moj, utils
-from ds_contest_tools.jsonutils import parse_json
+from ds_contest_tools import moj
+from ds_contest_tools.util import utils
+from ds_contest_tools.util.jsonutils import parse_json
 import uuid
 
 

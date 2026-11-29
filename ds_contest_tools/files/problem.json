@@ -36,9 +36,9 @@
         "run_specific_solution": "",
         "generate_io_only": false,
         "generate_pdf_only": false,
-        "cpu_count": 1,
+        "cpu_count": 0,
         "build_pdf": true,
-        "pdf_format": "ds",
+        "pdf_format": "ds-contest-tools",
         "io_samples": 3
     },
     "solutions": {

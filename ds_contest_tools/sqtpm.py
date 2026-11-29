@@ -1,10 +1,10 @@
 import os
 import shutil
 
-from .jsonutils import parse_json
+from .util.jsonutils import parse_json
 from .logger import error_log, info_log
 from .metadata import Paths
-from .utils import check_problem_metadata, verify_path
+from .util.utils import check_problem_metadata, get_io_samples, verify_path
 
 
 def create_config(showcases: str, memory_limit: int, cputime: int) -> None:
@@ -199,6 +199,6 @@ def convert_to_sqtpm() -> None:
     create_html_statement(os.path.basename(
         os.path.normpath(output_folder)), pdf_name)
     create_config(' '.join([str(x).zfill(3) for x in list(
-        range(1, problem_metadata['io_samples'] + 1))]),
+        range(1, get_io_samples(problem_metadata) + 1))]),
         problem_metadata['problem']['memory_limit_mb'],
         problem_metadata['problem']['time_limit'])

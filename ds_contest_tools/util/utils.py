@@ -5,8 +5,8 @@ from operator import mod
 from subprocess import CompletedProcess
 from typing import Optional, Union
 
-from .logger import convert_to_string, debug_log, error_log, setup_logger
-from .metadata import Paths
+from ..logger import convert_to_string, debug_log, error_log, setup_logger
+from ..metadata import Paths
 
 
 def deep_merge_dicts(a: dict, b: dict, path=[]):
@@ -19,6 +19,11 @@ def deep_merge_dicts(a: dict, b: dict, path=[]):
         else:
             a[key] = b[key]
     return a
+
+
+def get_io_samples(problem_metadata: dict) -> Optional[int]:
+    """Return io_samples from 'build' or, in legacy problem.json files, from the root."""
+    return problem_metadata.get('build', {}).get('io_samples', problem_metadata.get('io_samples'))
 
 
 def convert_idx_to_string(idx: int) -> str:
@@ -137,18 +142,19 @@ def verify_supported_languages(solution_file: str):
             f'Programming language for solution {solution_file} is not supported or has an invalid extension')
 
 
-def check_problem_metadata(problem_metadata: dict) -> None:
+def check_problem_metadata(problem_metadata: dict, require_limits: bool = True) -> None:
     """Check variables inside problem.json for type errors.
 
     Args:
         problem_metadata: The problem.json file as a dictionary.
+        require_limits: Whether the time and memory limits must be defined.
     """
     verify_solutions(problem_metadata['solutions'])
 
     expected_types = {
         'problem': {'time_limit': (int, float), 'memory_limit_mb': int, 'interactive': bool, 'grader': bool},
-        'build': {'io_samples': int}
     }
+    optional = set() if require_limits else {'time_limit', 'memory_limit_mb'}
     for key in expected_types:
         if key not in problem_metadata:
             error_log(f"Variable {key} is not defined in problem.json.")
@@ -156,11 +162,19 @@ def check_problem_metadata(problem_metadata: dict) -> None:
         for subkey, expected_type in expected_types[key].items():
             value = problem_metadata[key].get(subkey)
             if subkey not in problem_metadata[key]:
+                if subkey in optional:
+                    continue
                 error_log(
                     f"Variable '{subkey}' is not defined in '{key}' in problem.json.")
             if not isinstance(value, expected_type):
                 error_log(
                     f"Variable '{subkey}' in '{key}' is not a(n) {expected_type.__name__} in problem.json.")
+
+    io_samples = get_io_samples(problem_metadata)
+    if io_samples is None:
+        error_log("Variable 'io_samples' is not defined in 'build' in problem.json.")
+    if not isinstance(io_samples, int):
+        error_log("Variable 'io_samples' in 'build' is not a(n) int in problem.json.")
 
 
 def verify_path(path: str) -> bool:

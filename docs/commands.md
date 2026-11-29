@@ -6,7 +6,7 @@ Bem-vindo à página de comandos da ferramenta! Aqui você encontrará informaç
 
 O comando `init` é utilizado para inicializar um problema com os arquivos e diretórios necessários para começar a construção do problema.
 
-Uso: `ds-contest-tools init <problem_dir>`
+Uso: `dsct init <problem_dir>`
 
 Opções de inicialização:
 
@@ -17,7 +17,7 @@ Opções de inicialização:
 
 O comando `build` é utilizado para construir os problemas, ou seja, gerar e validar os casos de teste e verificar as soluções com o *checker*. Por padrão, constrói um problema utilizando apenas a solução principal.
 
-Uso: `ds-contest-tools build <problem_dir>`
+Uso: `dsct build <problem_dir>`
 
 Opções de construção:
 
@@ -31,18 +31,25 @@ Opções de construção:
 - **-nc, --no-checker**: Constrói o problema sem utilizar o checker nas soluções.
 - **-ngvoc**: Gera apenas os executáveis e os PDFs do problema. É a união entre as opções *-ng*, *-no* e *-nc*.
 - **-c, --cpu-count `<qtde-threads>`**: Define a quantidade de *threads* a serem criadas na execução do checker, indicado por *qtde-threads*.
+- **-lc, --latex-class `<formato>`**: Define o formato usado para gerar o PDF. Os formatos aceitos são `ds-contest-tools`, `polygon` e `atcoder`; `ds-contest-tools` utiliza internamente `maratona.cls` e é a opção padrão.
+- **--page-numbers**: Numera as páginas dos PDFs do problema no rodapé, no formato "Página X de Y" (no formato `polygon`, "Page X of Y"). Sem a flag, nenhum formato numera as páginas.
+- **--limits**: Exibe os limites de tempo e de memória no cabeçalho do PDF do problema. Sem a flag, os limites seguem a opção `display_limits` do `config.py`, que por padrão os oculta. Um limite ausente no `problem.json` não aparece no PDF; a construção completa, que roda o *checker*, continua exigindo os dois.
 
 ## contest
 
 O comando `contest` é utilizado para gerar um diretório com *n* problemas a serem utilizados em uma maratona. 
 
-Uso: `ds-contest-tools contest <problem_dir [problem_dir...]> <contest_dir>`
+Uso: `dsct contest <problem_dir [problem_dir...]> <contest_dir>`
 
 Opções:
 
 - **-p, --pdf**: Gera apenas os PDFs da maratona.
 - **-i, --io**: Gera apenas os arquivos de entrada/saída dos problemas da maratona.
 - **--author**: Adiciona o nome do autor no cabeçalho dos PDFs da maratona.
+- **--no-event**: Omite o nome do evento (campo `event` do `problem.json`) no cabeçalho dos PDFs da maratona e dos pacotes BOCA. Sem a flag, o nome aparece em todos os formatos.
+- **--page-numbers**: Numera as páginas dos PDFs da maratona e dos pacotes BOCA no rodapé, no formato "Página X de Y" (no formato `polygon`, "Page X of Y"). No caderno da maratona e no de tutoriais, a numeração é contínua entre os problemas; nos pacotes BOCA, cada problema é numerado separadamente. Sem a flag, nenhum formato numera as páginas.
+- **--limits**: Exibe os limites de tempo e de memória no cabeçalho dos PDFs da maratona e dos pacotes BOCA. Sem a flag, os limites seguem a opção `display_limits` do `config.py`, que por padrão os oculta. Um limite ausente no `problem.json` não aparece nos PDFs; os pacotes BOCA, gerados sem `-p`, continuam exigindo os dois, porque o BOCA os usa na correção.
+- **-lc, --latex-class `<formato>`**: Define o formato usado para gerar os PDFs. Os formatos aceitos são `ds-contest-tools`, `polygon` e `atcoder`; `ds-contest-tools` utiliza internamente `maratona.cls` e é a opção padrão.
 
 ## convert_to
 
@@ -56,7 +63,7 @@ Converte o problema para um dos seguintes formatos:
     - Caso haja casos de teste com índices idênticos, esses serão substituídos pelo novo conjunto de casos de teste.
     - Se houver uma requisição de *script* do gerador, o antigo será substituído pelo novo.
 
-Uso: `ds-contest-tools convert_to <format> <problem_dir>`
+Uso: `dsct convert_to <format> <problem_dir>`
 
 Opções:
 
@@ -69,7 +76,7 @@ Converte para o formato da ferramenta o problema com um dos seguintes formatos:
 
 - **Polygon**: Baixa o pacote mais recente e pronto do Linux na pasta do problema e o utiliza para a conversão. Requisições adicionais à API do Polygon são feitas para encontrar o nome dos arquivos fonte e o tipo do problema.
 
-Uso: `ds-contest-tools convert_from <format> <problem_dir> <package_dir>`
+Uso: `dsct convert_from <format> <problem_dir> <package_dir>`
 
 Opções:
 
@@ -79,10 +86,10 @@ Opções:
 
 o comando `set_keys` é responsável por definir as chaves da API do Polygon que serão utilizadas para a conversão dos problemas. Essas chaves são necessárias para acessar e interagir com o Polygon, e são armazenadas localmente no repositório da ferramenta.
 
-Uso: `ds-contest-tools set_keys`
+Uso: `dsct set_keys`
 
 ## clean
 
 Remove executáveis ​​criados após a construção do problema.
 
-Uso: `ds-contest-tools clean <problem_dir>`
+Uso: `dsct clean <problem_dir>`

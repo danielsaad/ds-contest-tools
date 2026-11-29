@@ -1,56 +1,35 @@
-import os
-from math import floor
-from collections import namedtuple
+from ds_contest_tools.builder import execute_build
+from ds_contest_tools.config import DEFAULT_LATEX_CLASS, LATEX_CLASSES
+from ds_contest_tools.models.build_options import BuildOptions
 
-from ..pdfutils import build_pdf
-from ..toolchain import build_executables, run_programs
 from .common import *
-from ..builder import Builder, Build_params
 
-
-def process_build(problem_dir: str, all_solutions: bool, specific_solution: str, cpu_count: int, io: bool, pdf: bool, no_validator: bool, no_generator: bool, no_checker: bool, no_output: bool, ngvoc: bool) -> None:
-    """Build a problem.
+def cli_handler(problem_dir, all, specific, cpu_count, io, pdf, no_validator, no_generator, no_checker, no_output, ngvoc, latex_class, page_numbers=False, limits=False) -> None:
+    """
+    Handle the command line interface for the build command.
 
     Args:
-        problem_dir: Path to the problem directory.
-        all_solutions: Whether to build all solutions or not.
-        specific_solution: Name of the solution to be checked.
-        cpu_count: Number of threads to be used when checking solutions.
-        io: Whether to generate only input/output files or not.
-        pdf: Whether to generate only PDFs or not.
-        no_validator: Whether to build problem without the validator or not.
-        no_generator: Whether to build problem without the generator or not.
-        no_checker: Whether to build problem without running the checker or not.
-        no_output: Whether to build problem without generating output or not.
-        ngvoc: Whether to build only problem executables and PDFs or not.
+        problem_dir: The directory of the problem to build.
+        all: Whether to build all solutions.
+        specific: The specific solution to build.
+        cpu_count: The number of CPU threads to use.
+        io: Whether to generate input/output files.
+        pdf: Whether to generate PDFs.
+        no_validator: Whether to skip validation.
+        no_generator: Whether to skip generation.
+        no_checker: Whether to skip checking.
+        no_output: Whether to skip output generation.
+        ngvoc: Whether to build only executables and PDFs.
+        latex_class: The LaTeX class file to be used to build the PDFs.
+        page_numbers: Whether to number the PDF pages.
+        limits: Whether to show the time and memory limits in the PDF.
     """
+    logger.info_log(f"Building problem in {problem_dir}")
     setup_and_validate_paths(problem_dir)
-    problem_name = get_basename(problem_dir)
-    params = Build_params(problem_dir, all_solutions, specific_solution, cpu_count,
-                          io, pdf, no_validator, no_generator, no_checker, no_output, ngvoc)
-    b: Builder = Builder(params)
-    b.build()
+    options: BuildOptions = BuildOptions(all_solutions=all, specific_solution=specific,
+                                         cpu_count=cpu_count, io=io, pdf=pdf, no_validator=no_validator, no_generator=no_generator, no_checker=no_checker, no_output=no_output, ngvoc=ngvoc, latex_class=latex_class, problem_dir=problem_dir, page_numbers=page_numbers, limits=limits)
 
-    # if pdf:
-    #     info_log('Generating problem PDF')
-    #     build_pdf()
-    #     info_log('Problem PDF generated successfully')
-    # elif io:
-    #     info_log("Generating input/output")
-    #     build_executables(no_checker)
-    #     if not ngvoc:
-    #         run_programs(all_solutions=all_solutions, specific_solution=specific_solution,
-    #                      cpu_number=cpu_count, no_validator=no_validator, no_generator=no_generator, no_output=no_output)
-    #     info_log("Input/output generated successfully")
-    # else:
-    #     info_log(f'Building problem {problem_name}')
-    #     build_executables(no_checker)
-    #     if not ngvoc:
-    #         run_programs(all_solutions=all_solutions, specific_solution=specific_solution,
-    #                      cpu_number=cpu_count, no_validator=no_validator, no_generator=no_generator, no_checker=no_checker, no_output=no_output)
-    #     build_pdf()
-    #     info_log(f'Problem {problem_name} built successfully')
-
+    execute_build(options)
 
 def add_parser(subparsers) -> None:
     """
@@ -66,18 +45,18 @@ def add_parser(subparsers) -> None:
     # Avoid the use of wrong combinations of arguments
     mut_ex_group = parser_build.add_mutually_exclusive_group()
     mut_ex_group.add_argument('-a', '--all', action='store_true',
-                              default=True, help='build problem with all solutions')
+                              default=None, help='build problem with all solutions')
     mut_ex_group.add_argument(
-        '-s', '--specific', type=str, default='', help='build problem with specific solution')
+        '-s', '--specific', type=str, default=None, help='build problem with specific solution')
     mut_ex_group.add_argument(
         '-p', '--pdf', action='store_true', default=False, help='generate only problem PDFs')
     mut_ex_group.add_argument('-i', '--io', action='store_true',
                               default=False, help='generate only problem input/output files')
 
-    default_threads = max(floor(os.cpu_count() * 0.7), 1)
     parser_build.add_argument('-c', '--cpu-count', help="number of threads to be used "
-                              f"when checking solutions. Default is {default_threads} threads.",
-                              type=int, default=default_threads)
+                              "when checking solutions. Default is build.cpu_count from problem.json "
+                              "(0 = 70%% of the available threads).",
+                              type=int, default=None)
     parser_build.add_argument(
         '-nv', '--no-validator', help='build problem without the validator', action='store_true')
     parser_build.add_argument(
@@ -89,6 +68,11 @@ def add_parser(subparsers) -> None:
     parser_build.add_argument(
         '-ngvoc', help='build only problem executables and PDFs', action='store_true')
     parser_build.add_argument(
-        'problem_dir', help='path to the problem directory')
-    parser_build.set_defaults(function=lambda options: process_build(
-        options.problem_dir, options.all, options.specific, options.cpu_count, options.io, options.pdf, options.no_validator, options.no_generator, options.no_checker, options.no_output, options.ngvoc))
+        '-lc', '--latex-class', help='LaTeX class file to be used to build the PDFs (without .cls extension). '
+        f'Default is build.pdf_format from problem.json or {DEFAULT_LATEX_CLASS}',
+        choices=LATEX_CLASSES, default=None)
+    parser_build.add_argument('--page-numbers', action='store_true', help='number the PDF pages')
+    parser_build.add_argument('--limits', action='store_true', help='show the time and memory limits in the PDF')
+    parser_build.add_argument('problem_dir', help='path to the problem directory')
+    parser_build.set_defaults(function=lambda options: cli_handler(
+        problem_dir=options.problem_dir, all=options.all, specific=options.specific, cpu_count=options.cpu_count, io=options.io, pdf=options.pdf, no_validator=options.no_validator, no_generator=options.no_generator, no_checker=options.no_checker, no_output=options.no_output, ngvoc=options.ngvoc, latex_class=options.latex_class, page_numbers=options.page_numbers, limits=options.limits))

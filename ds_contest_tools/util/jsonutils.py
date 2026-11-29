@@ -3,7 +3,7 @@ import os
 import sys
 import traceback
 
-from .logger import error_log
+from ..logger import error_log
 
 
 def parse_json(json_file: str) -> dict:
