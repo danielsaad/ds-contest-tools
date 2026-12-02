@@ -17,7 +17,6 @@ from ds_contest_tools.models.problem import Problem
 from ds_contest_tools.models.solution import Solution
 from ds_contest_tools.models.statistics import Statistic
 from ds_contest_tools.models.tests import Test
-from ds_contest_tools.metadata import Paths
 
 
 def run_binary(problem_obj: Problem, solution: Solution, input_files: list, output_dict, pids: Queue,
@@ -72,7 +71,7 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
                     status = Status.TLE_MLE
             elif status == Status.AC:
                 status, checker_output = run_checker(
-                    ans_file, fname_in, fname_out)
+                    ans_file, fname_in, fname_out, problem_obj.problem_dir)
                 if total_time_elapsed > problem_obj.time_limit and status == Status.AC:
                     status = Status.SOFT_TLE
 
@@ -103,7 +102,7 @@ def run(problem_obj: Problem, solution: Solution, cpu_number: int) -> None:
     debug_log(f'Total time elapsed: {end_time - start_time:.2f}\n')
 
 
-def run_checker(ans: str, inf: str, ouf: str) -> tuple:
+def run_checker(ans: str, inf: str, ouf: str, problem_dir: str) -> tuple:
     """
     Runs the checker binary file and returns the status and checker output.
 
@@ -111,6 +110,7 @@ def run_checker(ans: str, inf: str, ouf: str) -> tuple:
         ans: The path to the answer file.
         inf: The path to the input file.
         ouf: The path to the output file.
+        problem_dir: The problem directory containing the compiled checker.
 
     Returns:
         A tuple containing the status (one of Status.AC, Status.WA, Status.PE, or Status.FAIL) 
@@ -118,8 +118,7 @@ def run_checker(ans: str, inf: str, ouf: str) -> tuple:
     """
     fname = os.path.basename(inf)
     status = Status.AC
-    checker_file: str = os.path.join(
-        Paths().get_problem_dir(), 'bin/checker')
+    checker_file: str = os.path.join(problem_dir, 'bin/checker')
     if (not os.path.isfile(inf)):
         error_log('Input ' + fname + ' not available.')
     if (not os.path.isfile(ans)):

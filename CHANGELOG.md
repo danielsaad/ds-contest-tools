@@ -51,6 +51,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [1.2.1] - 01/12/2026
+
+### Corrigido
+
+- A semântica de fork foi alterado para spawn para se adequar ao padrão de multiprocess. A
+  menção ao singleton foi excluída nos processos filhos, já que eles não herdam essa
+  informação mais.
 
 ## [1.2.0] - 28/11/2026
 

@@ -2,6 +2,7 @@
 # PYTHON_ARGCOMPLETE_OK
 
 import argparse
+import multiprocessing
 from sys import argv
 from argparse import ArgumentParser
 from .parsers import build, clean, contest, convert, init, set_keys
@@ -59,6 +60,14 @@ def create_parser() -> ArgumentParser:
 
 
 def main():
+    # Keep process behavior consistent for the CLI, regardless of Python's
+    # platform/version default. Workers must be spawn-safe.
+    start_method = multiprocessing.get_start_method(allow_none=True)
+    if start_method is None:
+        multiprocessing.set_start_method('spawn')
+    elif start_method != 'spawn':
+        raise RuntimeError(f"dsct requires the 'spawn' multiprocessing start method, got {start_method!r}")
+
     parser: ArgumentParser = create_parser()
     
     if len(argv) == 1:
