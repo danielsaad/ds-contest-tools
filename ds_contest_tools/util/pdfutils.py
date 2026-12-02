@@ -54,8 +54,9 @@ def copy_latex_assets(latex_class: str, target_dir: str) -> list:
         source = os.path.join(base_dir, asset)
         verify_path(source)
         dest = os.path.join(target_dir, asset)
-        if not os.path.exists(dest):
-            shutil.copy(source, dest)
+        existed = os.path.exists(dest)
+        shutil.copy(source, dest)
+        if not existed:
             copied_files.append(dest)
             
     return copied_files

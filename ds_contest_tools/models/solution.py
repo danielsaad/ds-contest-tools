@@ -151,14 +151,14 @@ class Solution:
         return self.__exec_args
 
     @exec_args.setter
-    def exec_args(self, exec_args: str) -> None:
+    def exec_args(self, exec_args: list[str] | str) -> None:
         """
         Sets the command line arguments
 
         Args:
-            exec_args: A string of line arguments divided by spaces
+            exec_args: Command arguments, or a single executable path.
         """
-        self.__exec_args = [exec_args]
+        self.__exec_args = exec_args if isinstance(exec_args, list) else [exec_args]
 
     @property
     def tests(self) -> dict:

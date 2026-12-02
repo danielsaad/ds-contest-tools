@@ -445,7 +445,7 @@ def parse_solutions(problem_obj: Problem, solutions: dict, all_solutions, specif
             problem_obj.add_solution(solution)
 
 
-def identify_language(solution: Solution, grader: bool = False) -> str:
+def identify_language(solution: Solution, grader: bool = False) -> list[str]:
     """
     Identifies the programming language of the solution and returns the appropriate command-line arguments.
 
@@ -454,17 +454,17 @@ def identify_language(solution: Solution, grader: bool = False) -> str:
         grader: Boolean indicating whether the problem is a grader.
 
     Returns:
-        The command-line arguments needed to execute the solution.
+        The executable and arguments needed to execute the solution.
     """
     binary_file: str = solution.get_binary_name()
     ext: str = solution.get_file_extension()
-    exec_args: str = None
+    exec_args: list[str] = None
 
     if (ext == 'cpp' or ext == 'c'):
-        exec_args = solution.solution_exec_file_path
+        exec_args = [solution.solution_exec_file_path]
     elif (ext == 'java'):
         bin_folder: str = os.path.dirname(solution.solution_exec_file_path)
-        exec_args = f'{JAVA_INTERPRETER} {JAVA_FLAG} {bin_folder} {binary_file}'
+        exec_args = [JAVA_INTERPRETER, JAVA_FLAG, bin_folder, binary_file]
 
     elif (ext == 'py'):
         src_folder: str = os.path.dirname(solution.solution_exec_file_path)
@@ -475,7 +475,7 @@ def identify_language(solution: Solution, grader: bool = False) -> str:
         else:
             submission_file = os.path.join(
                 src_folder, solution.solution_name)
-        exec_args = f'{PYTHON3_INTERPRETER} {submission_file}'
+        exec_args = [PYTHON3_INTERPRETER, submission_file]
     else:
         error_log(f'{solution.solution_name} has an invalid extension.')
 

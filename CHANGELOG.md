@@ -51,6 +51,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [1.2.2] - 01/12/2026
+
+### Modificado
+
+- Pdflatex em pdfutils agora roda 2x.
+- Comandos a serem executados foram convertidos de strings para listas.
+
 ## [1.2.1] - 01/12/2026
 
 ### Corrigido
