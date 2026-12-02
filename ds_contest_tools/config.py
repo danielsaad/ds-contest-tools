@@ -25,13 +25,13 @@ LATEX_CLASSES = tuple(LATEX_FORMATS)
 DEFAULT_LATEX_CLASS = 'ds-contest-tools'
 
 DEFAULT_PDF_OPTIONS = {
-    'display_author': False,
-    'display_limits': False,
+    'display_author': True,
+    'display_limits': True,
     'problem_label': '',
     'page_numbers': False,
     'pagination': None,
     'tutorial_pagination': None,
-    'event': False,
+    'event': True,
     'latex_class': DEFAULT_LATEX_CLASS
 }
 

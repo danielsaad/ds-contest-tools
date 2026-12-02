@@ -51,6 +51,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [1.2.3] - 01/12/2026
+
+### Modificado
+
+- Mudança no config.py para que o nome do autor, evento e limites sejam devidamento
+impressos. 
+
 ## [1.2.2] - 01/12/2026
 
 ### Modificado
