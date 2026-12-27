@@ -1,3 +1,4 @@
+import logging
 import os
 import queue
 import subprocess
@@ -10,7 +11,7 @@ from signal import SIGKILL
 import psutil
 
 from .config import custom_key
-from .logger import debug_log, error_log, info_log, warning_log
+from .logger import debug_log, error_log, info_log, tcolors, warning_log
 from ds_contest_tools.enumarate.status import Status
 from ds_contest_tools.enumarate.problem_answer import ProblemAnswer
 from ds_contest_tools.models.problem import Problem
@@ -288,14 +289,14 @@ def solution_status(problem: Problem, solution: Solution) -> None:
     test_cases_status: dict = dict()
     solution_result: ProblemAnswer = ProblemAnswer.WRONG
     max_runtime: float = 0
-    max_memory_usage: float = problem.memory_limit
+    max_memory_usage: float = 0
     ac_count: int = None
     test: Test
     for _, test in solution.tests.items():
         test_cases_status[test.status] = test_cases_status.get(
             test.status, 0) + 1
         max_runtime = max(max_runtime, test.exec_time)
-        max_memory_usage = min(max_memory_usage, test.memory_usage)
+        max_memory_usage = max(max_memory_usage, test.memory_usage)
         max_memory_usage = max(0, max_memory_usage)
         try:
             ac_count = test_cases_status[Status.AC]
@@ -363,3 +364,136 @@ def memory_monitor(pids: Queue, memory_limit: int, stop_monitor: Event) -> None:
 
 def process_cpu_number(expected_result: str, cpu_number: int) -> int:
     return 1 if expected_result == 'main-ac' else cpu_number
+
+
+_STATUS_LABELS = {
+    Status.AC: 'AC',
+    Status.WA: 'WA',
+    Status.RE: 'RE',
+    Status.MLE: 'MLE',
+    Status.HARD_TLE: 'TLE',
+    Status.SOFT_TLE: 'TLE',
+    Status.PE: 'PE',
+    Status.AC_TLE: 'AC/TLE',
+    Status.TLE_MLE: 'TLE/MLE',
+    Status.FAIL: 'FAIL',
+}
+
+
+_EXPECTED_LABELS = {
+    'main-ac': 'AC',
+    'alternative-ac': 'AC',
+    'wrong-answer': 'WA',
+    'time-limit': 'TLE',
+    'time-limit-or-ac': 'TLE/AC',
+    'time-limit-or-memory-limit': 'TLE/MLE',
+    'runtime-error': 'RE',
+    'memory-limit': 'MLE',
+    'presentation-error': 'PE',
+}
+
+
+def print_cli_summary(problem_obj: Problem) -> None:
+    """Print a CLI summary table of all evaluated solutions and log it to tool.log."""
+    solutions = problem_obj.get_list_solution()
+    if not solutions:
+        return
+
+    rows = []
+    matched_count = 0
+    for solution in solutions:
+        counts: dict[str, int] = {}
+        for test in solution.tests.values():
+            label = _STATUS_LABELS.get(test.status, test.status.name)
+            counts[label] = counts.get(label, 0) + 1
+
+        total = len(solution.tests)
+        ac_count = counts.get('AC', 0)
+        if not counts:
+            achieved = '-'
+        elif len(counts) == 1:
+            achieved = next(iter(counts))
+        else:
+            achieved = ', '.join(f'{k}: {v}' for k, v in counts.items())
+
+        matched = solution.solution_status == ProblemAnswer.CORRECT
+        if matched:
+            matched_count += 1
+        match_text = 'OK' if matched else 'MISMATCH'
+
+        max_time = solution.statistics.max_exec_time if solution.statistics else 0.0
+        max_mem_mb = (
+            solution.statistics.max_memory_usage / 1_000_000
+            if solution.statistics else 0.0
+        )
+
+        rows.append((
+            solution.solution_name,
+            _EXPECTED_LABELS.get(solution.expected_result, solution.expected_result),
+            achieved,
+            match_text,
+            matched,
+            f'{ac_count}/{total}',
+            f'{max_time:.2f}s',
+            f'{max_mem_mb:.1f} MB',
+        ))
+
+    headers = ('Solution', 'Expected', 'Achieved', 'Match', 'Tests', 'Max Time', 'Max Mem')
+    widths = [
+        max(len(headers[0]), *(len(r[0]) for r in rows)),
+        max(len(headers[1]), *(len(r[1]) for r in rows)),
+        max(len(headers[2]), *(len(r[2]) for r in rows)),
+        max(len(headers[3]), *(len(r[3]) for r in rows)),
+        max(len(headers[4]), *(len(r[5]) for r in rows)),
+        max(len(headers[5]), *(len(r[6]) for r in rows)),
+        max(len(headers[6]), *(len(r[7]) for r in rows)),
+    ]
+
+    def fmt_row(cols):
+        return '  '.join(c.ljust(w) for c, w in zip(cols, widths))
+
+    ml_mb = problem_obj.memory_limit / 1_000_000
+    header_line = fmt_row(headers)
+    separator = '-' * len(header_line)
+    title_line = (
+        f'=== Solution Summary: {problem_obj.problem_name} '
+        f'(TL: {problem_obj.time_limit:.2f}s, ML: {ml_mb:.0f} MB) ==='
+    )
+    report_path = os.path.join(problem_obj.problem_dir, 'report.html')
+    plain_footer = (
+        f'{matched_count}/{len(rows)} solutions matched expected verdict. '
+        f'Full report: {report_path}'
+    )
+
+    tool_log = logging.getLogger('tool')
+    print(f'\n{title_line}')
+    print(header_line)
+    print(separator)
+    tool_log.info(title_line)
+    tool_log.info(header_line)
+    tool_log.info(separator)
+
+    for sol_name, expected, achieved, match_text, matched, tests, max_time, max_mem in rows:
+        plain_row = fmt_row((sol_name, expected, achieved, match_text, tests, max_time, max_mem))
+        tool_log.info(plain_row)
+
+        color = tcolors.OKGREEN if matched else tcolors.FAIL
+        padded_match = f'{color}{match_text.ljust(widths[3])}{tcolors.ENDC}'
+        print(
+            f'{sol_name.ljust(widths[0])}  '
+            f'{expected.ljust(widths[1])}  '
+            f'{achieved.ljust(widths[2])}  '
+            f'{padded_match}  '
+            f'{tests.ljust(widths[4])}  '
+            f'{max_time.ljust(widths[5])}  '
+            f'{max_mem.ljust(widths[6])}'
+        )
+
+    print(separator)
+    tool_log.info(separator)
+    tool_log.info(plain_footer)
+    summary_color = tcolors.OKGREEN if matched_count == len(rows) else tcolors.FAIL
+    print(
+        f'{summary_color}{matched_count}/{len(rows)} solutions matched expected verdict.{tcolors.ENDC} '
+        f'Full report: {report_path}\n'
+    )

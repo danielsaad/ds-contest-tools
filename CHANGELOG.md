@@ -51,6 +51,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [1.3.0] - 27/12/2026
+
+### Adicionado
+
+- Adicionado resumo das soluções no terminal (`print_cli_summary` em `checker.py`) ao final da execução em `toolchain.py`, exibindo uma linha por solução com colunas `Solution`, `Expected`, `Achieved`, `Match` (`OK` / `MISMATCH`), `Tests`, `Max Time` e `Max Mem`, usando abreviações padrão de programação competitiva (`AC`, `WA`, `TLE`, `RE`, `MLE`, `PE`, etc.) e cópia em texto plano no `tool.log`.
+
+### Modificado
+
+- `init_problem()` (`toolchain.py`) agora grava automaticamente a versão atual do pacote (`ds_contest_tools.__version__`) no campo `version` do `problem.json`.
+
+### Corrigido
+
+- Corrigido o cálculo de `max_memory_usage` em `solution_status()` (`checker.py`), que estava inicializado com `problem.memory_limit` e atualizado com `min(...)` em vez de `0` e `max(...)`.
+
 ## [1.2.4] - 27/12/2026
 
 ### Modificado

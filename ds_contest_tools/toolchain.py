@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from typing import Dict
 
-from .checker import run_solutions
+from .checker import print_cli_summary, run_solutions
 from .config import (IGNORED_DIRS, JAVA_INTERPRETER,
                      JAVA_FLAG, PYTHON3_INTERPRETER,
                      custom_key)
@@ -43,8 +43,13 @@ def init_problem(interactive: bool, grader: bool, verify_folder: bool = True, ig
     for file in remove_src_files:
         os.remove(os.path.join(problem_folder, file))
 
-    # Verify grader problem
+    # Set package version in problem.json
     problem_json = parse_json(json_path)
+    from ds_contest_tools import __version__
+    problem_json['version'] = __version__
+    write_to_json(json_path, problem_json)
+
+    # Verify grader problem
     if grader:
         problem_json['problem']['grader'] = True
         write_to_json(json_path, problem_json)
@@ -178,6 +183,7 @@ def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_n
         info_log("Running solutions")
         run_solutions(problem_obj, cpu_number)
         print_to_html(problem_obj)
+        print_cli_summary(problem_obj)
     if grader:
         delete_grader_tmp_folder(problem_obj)
 
