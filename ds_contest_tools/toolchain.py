@@ -1,5 +1,6 @@
 import hashlib
 import os
+import shlex
 import shutil
 import subprocess
 from typing import Dict
@@ -367,7 +368,7 @@ def produce_outputs(problem_obj: Problem, problem_metadata: dict) -> None:
                          if not f.endswith('.interactive')]
     main_solution = Solution(
         problem_metadata["solutions"]["main-ac"], 'main-ac', problem_obj.problem_dir)
-    command = identify_language(main_solution)
+    base_command = identify_language(main_solution)
     interactive = problem_metadata["problem"]["interactive"]
 
     # Create FIFO to run the interactive problem
@@ -381,23 +382,26 @@ def produce_outputs(problem_obj: Problem, problem_metadata: dict) -> None:
     for fname in input_files:
         inf_path: str = os.path.join(input_folder, fname)
         ouf_path: str = os.path.join(output_folder, fname)
-        with open(inf_path, 'r') as inf, open(ouf_path, 'w') as ouf:
-            if interactive:
-                interactor: str = os.path.join(
-                    problem_dir, 'bin', 'interactor')
-                verify_path(interactor)
-                print(f'command 1 = {command}')
-                command: list = [interactor, inf_path, ouf_path,
-                                 '<', tmp_fifo, '|', *command, '>', tmp_fifo]
-                print(f'command 2 = {command}')
-                p = subprocess.Popen(
-                    ' '.join(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
-                p.wait()
-            else:
-                p = subprocess.run(command, stdin=inf,
+        if interactive:
+            interactor: str = os.path.join(
+                problem_dir, 'bin', 'interactor')
+            verify_path(interactor)
+            cmd: list = [
+                shlex.quote(interactor),
+                shlex.quote(inf_path),
+                shlex.quote(ouf_path),
+                '<', shlex.quote(tmp_fifo),
+                '|', *(shlex.quote(arg) for arg in base_command),
+                '>', shlex.quote(tmp_fifo),
+            ]
+            p = subprocess.run(
+                ' '.join(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+        else:
+            with open(inf_path, 'r') as inf, open(ouf_path, 'w') as ouf:
+                p = subprocess.run(base_command, stdin=inf,
                                    stdout=ouf, stderr=subprocess.PIPE)
-            check_subprocess_output(
-                p, f"Generation of output failed for input {fname}")
+        check_subprocess_output(
+            p, f"Generation of output failed for input {fname}")
 
     if interactive:
         subprocess.run(['rm', tmp_fifo])

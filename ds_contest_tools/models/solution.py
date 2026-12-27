@@ -252,7 +252,7 @@ class Solution:
             root_tmp_path, self.get_file_extension(), self.get_binary_name())
         return output_folder
 
-    def __execute_command(self, pid, memory_used, exec_args: list[str]) -> str:
+    def _execute_command(self, pid, memory_used, exec_args: list[str]) -> str:
         """
         Executes a command on the terminal and returns the output.
 
@@ -319,7 +319,7 @@ class Solution:
             monitor_process = Process(target=memory_monitor, args=(
                 pid, inf, stop_monitor))
             monitor_process.start()
-            process: Process = Process(target=self.__execute_command, args=(
+            process: Process = Process(target=self._execute_command, args=(
                 pid, memory_used, exec_args))
             process.start()
             process.join()
