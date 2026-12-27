@@ -17,6 +17,7 @@ from ds_contest_tools.models.problem import Problem
 from ds_contest_tools.models.solution import Solution
 from ds_contest_tools.models.statistics import Statistic
 from ds_contest_tools.models.tests import Test
+from ds_contest_tools.util.fileutils import check_interactive_problem
 
 
 def run_binary(problem_obj: Problem, solution: Solution, input_files: list, output_dict, pids: Queue,
@@ -35,6 +36,8 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
 
     """
     ans_folder = os.path.join(problem_obj.problem_dir, 'output')
+    interactive: bool = check_interactive_problem(problem_obj.problem_dir)
+    interactor_bin: str = os.path.join(problem_obj.problem_dir, 'bin', 'interactor')
 
     conn_sender, con_recv = Pipe()
     for i in range(begin, len(input_files), pace):
@@ -45,12 +48,24 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
         status: Status = Status.AC
         checker_output: str = None
         memory_info: tuple = (0, 0)
-        with open(fname_in, 'r') as inf, open(fname_out, 'w') as ouf:
-            local_time_start = time.perf_counter()
-            local_time_end = 0
-            total_time_elapsed = 0
-            p = subprocess.Popen(solution.exec_args,
-                                 stdin=inf, stdout=ouf, stderr=subprocess.PIPE, text=True)
+        interactor_returncode: int = 0
+        interactor_stderr: str = ''
+        local_time_start = time.perf_counter()
+        local_time_end = 0
+        total_time_elapsed = 0
+        if interactive:
+            i_r, s_w = os.pipe()
+            s_r, i_w = os.pipe()
+            interactor_proc = subprocess.Popen(
+                [interactor_bin, fname_in, fname_out],
+                stdin=i_r, stdout=i_w, stderr=subprocess.PIPE, text=True)
+            p = subprocess.Popen(
+                solution.exec_args,
+                stdin=s_r, stdout=s_w, stderr=subprocess.PIPE, text=True)
+            os.close(i_r)
+            os.close(s_w)
+            os.close(s_r)
+            os.close(i_w)
             pids.put([p.pid, conn_sender])
             try:
                 _, stderr = p.communicate(
@@ -60,24 +75,61 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
             except subprocess.TimeoutExpired:
                 status = Status.HARD_TLE
                 p.kill()
+                interactor_proc.kill()
                 _, stderr = p.communicate()
             finally:
+                try:
+                    _, interactor_stderr = interactor_proc.communicate(
+                        timeout=2 * problem_obj.time_limit)
+                except subprocess.TimeoutExpired:
+                    interactor_proc.kill()
+                    _, interactor_stderr = interactor_proc.communicate()
+                interactor_returncode = interactor_proc.returncode
                 local_time_end = time.perf_counter()
                 total_time_elapsed = local_time_end - local_time_start
                 memory_info = con_recv.recv()
-            if memory_info[1] != Status.AC:
-                status = Status.MLE
-                if total_time_elapsed > problem_obj.time_limit:
-                    status = Status.TLE_MLE
-            elif status == Status.AC:
+        else:
+            with open(fname_in, 'r') as inf, open(fname_out, 'w') as ouf:
+                p = subprocess.Popen(solution.exec_args,
+                                     stdin=inf, stdout=ouf, stderr=subprocess.PIPE, text=True)
+                pids.put([p.pid, conn_sender])
+                try:
+                    _, stderr = p.communicate(
+                        timeout=2 * problem_obj.time_limit)
+                    if p.returncode < 0 or stderr:
+                        status = Status.RE
+                except subprocess.TimeoutExpired:
+                    status = Status.HARD_TLE
+                    p.kill()
+                    _, stderr = p.communicate()
+                finally:
+                    local_time_end = time.perf_counter()
+                    total_time_elapsed = local_time_end - local_time_start
+                    memory_info = con_recv.recv()
+        if memory_info[1] != Status.AC:
+            status = Status.MLE
+            if total_time_elapsed > problem_obj.time_limit:
+                status = Status.TLE_MLE
+        elif status == Status.AC:
+            if interactive and interactor_returncode != 0:
+                checker_output = interactor_stderr
+                if checker_output.startswith('wrong answer'):
+                    status = Status.WA
+                elif checker_output.startswith('FAIL'):
+                    warning_log('Input ' + os.path.basename(fname_in) +
+                                ': FAIL: maybe the jury solution or the interactor are not correct')
+                    status = Status.FAIL
+                else:
+                    status = Status.PE
+            else:
                 status, checker_output = run_checker(
                     ans_file, fname_in, fname_out, problem_obj.problem_dir)
-                if total_time_elapsed > problem_obj.time_limit and status == Status.AC:
-                    status = Status.SOFT_TLE
+            if total_time_elapsed > problem_obj.time_limit and status == Status.AC:
+                status = Status.SOFT_TLE
 
-            test_info: Test = Test(i, total_time_elapsed,
-                                   memory_info[0], status, checker_output)
-            output_dict[i] = test_info
+        test_info: Test = Test(i, total_time_elapsed,
+                               memory_info[0], status, checker_output)
+        output_dict[i] = test_info
     con_recv.close()
     conn_sender.close()
 
@@ -170,7 +222,9 @@ def create_processes(problem_obj: Problem, solution: Solution, cpu_number: int) 
     """
     n_threads = process_cpu_number(solution.expected_result, cpu_number)
     input_files = [f for f in os.listdir(
-        problem_obj.input_folder) if os.path.isfile(os.path.join(problem_obj.input_folder, f))]
+        problem_obj.input_folder)
+        if os.path.isfile(os.path.join(problem_obj.input_folder, f))
+        and not f.endswith('.interactive')]
     input_files.sort(key=custom_key)
     with Manager() as manager:
         pids: Queue = Queue(maxsize=100)

@@ -51,6 +51,19 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [1.2.4] - 27/12/2026
+
+### Modificado
+
+- Atualizado o `testlib.h` embutido da versão `0.9.40-SNAPSHOT` para a `0.9.52` (mantendo as customizações de `BOCA_SUPPORT`).
+
+### Corrigido
+
+- Corrigida a sobrescrita cumulativa da variável `command` em `produce_outputs()` (`toolchain.py`) para problemas interativos; removidos `print`s de depuração, evitada a abertura/truncamento prévio de `ouf_path` e substituído `Popen.wait()` por `subprocess.run()` com `shlex.quote`.
+- Adicionado suporte à execução de soluções através do `bin/interactor` via `os.pipe()` em `run_binary()` (`checker.py`), com tratamento de veredictos do interator e exclusão de arquivos `.interactive` em `create_processes()`.
+- Corrigido o deadlock de interactors no `testlib.h` (`skipBom()` agora é chamado apenas em `registerTestlibCmd()` para checkers, conforme upstream `0.9.52`).
+- Renomeado `Solution.__execute_command` para `Solution._execute_command` (`models/solution.py`) para evitar erro de serialização (`pickle`) no `multiprocessing` em Python 3.14+/3.15.
+
 ## [1.2.3] - 01/12/2026
 
 ### Modificado

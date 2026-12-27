@@ -9,7 +9,7 @@
  * sample generator sources for clarification.
  *
  * Please read the documentation for class "random_t" and use "rnd" instance in
- * generators. Probably, these sample calls will be usefull for you:
+ * generators. Probably, these sample calls will be useful for you:
  *              rnd.next(); rnd.next(100); rnd.next(1, 2);
  *              rnd.next(3.14); rnd.next("[a-z]{1,100}").
  *
@@ -22,10 +22,10 @@
 #define _TESTLIB_H_
 
 /*
- * Copyright (c) 2005-2022
+ * Copyright (c) 2005-2026
  */
 
-#define VERSION "0.9.40-SNAPSHOT"
+#define VERSION "0.9.52"
 
 /*
  * Mike Mirzayanov
@@ -63,6 +63,18 @@
  */
 
 const char *latestFeatures[] = {
+        "Interactors and scorers no longer keep a copy of all stdin input in memory (directly constructed FileInputStreamReader objects still record history by default)",
+        "InStream::unreadChar(char) puts back bytes 0x80..0xFF as data (0xFF no longer becomes EOF); EOF cannot be put back through it",
+        "No shadowing warnings from testlib.h: g++ -Wshadow, clang++ -Wshadow-all, MSVC C4456-C4459",
+        "readLine()/readString(): a CR right before EOF no longer appends a 0xFF byte to the line",
+        "Byte 0xFF in input is data, not EOF: EOFC is -1 now, readers return bytes as unsigned char",
+        "testlib format()/println() work with using namespace std; call std::format/std::println explicitly for standard formatting",
+        "Remove incorrect const attributes",
+        "Added ConstantBoundsLog, VariablesLog to validator testOverviewLogFile",
+        "Use setAppesModeEncoding to change xml encoding from windows-1251 to other",
+        "rnd.any/wany use distance/advance instead of -/+: now they support sets/multisets",
+        "Use syntax `int t = inf.readInt(1, 3, \"~t\");` to skip the lower bound check. Tildes can be used on either side or both: ~t, t~, ~t~",
+        "Supported EJUDGE support in registerTestlibCmd",
         "Supported '--testMarkupFileName fn' and '--testCase tc/--testCaseFileName fn' for validators",
         "Added opt defaults via opt<T>(key/index, default_val); check unused opts when using has_opt or default opt (turn off this check with suppressEnsureNoUnusedOpt()).",
         "For checker added --group and --testset command line params (like for validator), use checker.group() or checker.testset() to get values",
@@ -96,7 +108,7 @@ const char *latestFeatures[] = {
         "Introduced space-separated read functions: readWords/readTokens, multilines read functions: readStrings/readLines",
         "Introduced space-separated read functions: readInts/readIntegers/readLongs/readUnsignedLongs/readDoubles/readReals/readStrictDoubles/readStrictReals",
         "Introduced split/tokenize functions to separate string by given char",
-        "Introduced InStream::readUnsignedLong and InStream::readLong with unsigned long long paramerters",
+        "Introduced InStream::readUnsignedLong and InStream::readLong with unsigned long long parameters",
         "Supported --testOverviewLogFileName for validator: bounds hits + features",
         "Fixed UB (sequence points) in random_t",
         "POINTS_EXIT_CODE returned back to 7 (instead of 0)",
@@ -166,7 +178,6 @@ const char *latestFeatures[] = {
 #include <algorithm>
 #undef random
 
-#include <cstdint>
 #include <cstdio>
 #include <cctype>
 #include <string>
@@ -174,6 +185,7 @@ const char *latestFeatures[] = {
 #include <map>
 #include <set>
 #include <cmath>
+#include <iterator>
 #include <iostream>
 #include <sstream>
 #include <fstream>
@@ -182,6 +194,11 @@ const char *latestFeatures[] = {
 #include <stdarg.h>
 #include <fcntl.h>
 #include <functional>
+#include <cstdint>
+
+#if __cplusplus >= 201103L || (defined(_MSC_VER) && _MSC_VER >= 1800)
+#include <type_traits>
+#endif
 
 #ifdef TESTLIB_THROW_EXIT_EXCEPTION_INSTEAD_OF_EXIT
 #   include <exception>
@@ -223,7 +240,7 @@ const char *latestFeatures[] = {
 #define CR ((char)13)
 #define TAB ((char)9)
 #define SPACE ((char)' ')
-#define EOFC (255)
+#define EOFC (-1)
 
 #ifndef OK_EXIT_CODE
 #   ifdef CONTESTER
@@ -282,7 +299,7 @@ const char *latestFeatures[] = {
 #ifndef POINTS_EXIT_CODE
 #   ifndef BOCA_SUPPORT
 #       define POINTS_EXIT_CODE 7
-#   else 
+#   else
 #       define POINTS_EXIT_CODE 5
 #   endif
 #endif
@@ -328,13 +345,20 @@ static int __testlib_format_buffer_usage_count = 0;
             if (__testlib_format_buffer_usage_count != 0)                                  \
                 __testlib_fail("FMT_TO_RESULT::__testlib_format_buffer_usage_count != 0"); \
             __testlib_format_buffer_usage_count++;                                         \
-            va_list ap;                                                                    \
-            va_start(ap, fmt);                                                             \
-            vsnprintf(__testlib_format_buffer, sizeof(__testlib_format_buffer), cstr, ap); \
-            va_end(ap);                                                                    \
+            va_list _ap;                                                                   \
+            va_start(_ap, fmt);                                                            \
+            int __testlib_format_result = vsnprintf(__testlib_format_buffer, sizeof(__testlib_format_buffer), cstr, _ap); \
+            (void) __testlib_format_result;                                                \
+            va_end(_ap);                                                                   \
             __testlib_format_buffer[sizeof(__testlib_format_buffer) - 1] = 0;              \
             result = std::string(__testlib_format_buffer);                                 \
             __testlib_format_buffer_usage_count--;                                         \
+
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+std::string testlib_format_(const char *fmt, ...);
+std::string testlib_format_(const std::string fmt, ...);
 
 const long long __TESTLIB_LONGLONG_MAX = 9223372036854775807LL;
 const int __TESTLIB_MAX_TEST_CASE = 1073741823;
@@ -353,26 +377,46 @@ void unsetTestCase() {
 
 NORETURN static void __testlib_fail(const std::string &message);
 
+// Parameters and locals of templates have a "_" prefix (_n, _value, ...). MSVC, and Clang with
+// delayed template parsing, check a template body where it is instantiated, after the program's
+// own globals, so a plain name like "n" would hide a global "n" (C4459, -Wshadow) inside testlib.h.
+// Such names are reserved in the global namespace, so no program global has them. Instantiate new
+// templates in tests/test-011_shadow/files/shadow-probe.cpp.
 template<typename T>
-static inline T __testlib_abs(const T &x) {
-    return x > 0 ? x : -x;
+#ifdef __GNUC__
+__attribute__((const))
+#endif
+static inline T __testlib_abs(const T &_x) {
+    return _x > 0 ? _x : -_x;
 }
 
 template<typename T>
-static inline T __testlib_min(const T &a, const T &b) {
-    return a < b ? a : b;
+#ifdef __GNUC__
+__attribute__((const))
+#endif
+static inline T __testlib_min(const T &_a, const T &_b) {
+    return _a < _b ? _a : _b;
 }
 
 template<typename T>
-static inline T __testlib_max(const T &a, const T &b) {
-    return a > b ? a : b;
+#ifdef __GNUC__
+__attribute__((const))
+#endif
+static inline T __testlib_max(const T &_a, const T &_b) {
+    return _a > _b ? _a : _b;
 }
 
 template<typename T>
-static inline T __testlib_crop(T value, T a, T b) {
-    return __testlib_min(__testlib_max(value, a), --b);
+#ifdef __GNUC__
+__attribute__((const))
+#endif
+static inline T __testlib_crop(T _value, T _a, T _b) {
+    return __testlib_min(__testlib_max(_value, _a), --_b);
 }
 
+#ifdef __GNUC__
+__attribute__((const))
+#endif
 static inline double __testlib_crop(double value, double a, double b) {
     value = __testlib_min(__testlib_max(value, a), b);
     if (value >= b)
@@ -398,17 +442,18 @@ static std::string removeDoubleTrailingZeroes(std::string value) {
         return value;
 }
 
-#ifdef __GNUC__
-__attribute__ ((format (printf, 1, 2)))
-#endif
-std::string format(const char *fmt, ...) {
-    FMT_TO_RESULT(fmt, fmt, result);
-    return result;
+inline std::string upperCase(std::string s) {
+    for (size_t i = 0; i < s.length(); i++)
+        if ('a' <= s[i] && s[i] <= 'z')
+            s[i] = char(s[i] - 'a' + 'A');
+    return s;
 }
 
-std::string format(const std::string fmt, ...) {
-    FMT_TO_RESULT(fmt, fmt.c_str(), result);
-    return result;
+inline std::string lowerCase(std::string s) {
+    for (size_t i = 0; i < s.length(); i++)
+        if ('A' <= s[i] && s[i] <= 'Z')
+            s[i] = char(s[i] - 'A' + 'a');
+    return s;
 }
 
 static std::string __testlib_part(const std::string &s);
@@ -529,82 +574,82 @@ static void __testlib_set_binary(std::FILE *file) {
 
 #if __cplusplus > 199711L || defined(_MSC_VER)
 template<typename T>
-static std::string vtos(const T &t, std::true_type) {
-    if (t == 0)
+static std::string vtos(const T &_t, std::true_type) {
+    if (_t == 0)
         return "0";
     else {
-        T n(t);
-        bool negative = n < 0;
-        std::string s;
-        while (n != 0) {
-            T digit = n % 10;
-            if (digit < 0)
-                digit = -digit;
-            s += char('0' + digit);
-            n /= 10;
+        T _n(_t);
+        bool _negative = _n < 0;
+        std::string _s;
+        while (_n != 0) {
+            T _digit = _n % 10;
+            if (_digit < 0)
+                _digit = -_digit;
+            _s += char('0' + _digit);
+            _n /= 10;
         }
-        std::reverse(s.begin(), s.end());
-        return negative ? "-" + s : s;
+        std::reverse(_s.begin(), _s.end());
+        return _negative ? "-" + _s : _s;
     }
 }
 
 template<typename T>
-static std::string vtos(const T &t, std::false_type) {
-    std::string s;
-    static std::stringstream ss;
-    ss.str(std::string());
-    ss.clear();
-    ss << t;
-    ss >> s;
-    return s;
+static std::string vtos(const T &_t, std::false_type) {
+    std::string _s;
+    static std::stringstream _ss;
+    _ss.str(std::string());
+    _ss.clear();
+    _ss << _t;
+    _ss >> _s;
+    return _s;
 }
 
 template<typename T>
-static std::string vtos(const T &t) {
-    return vtos(t, std::is_integral<T>());
+static std::string vtos(const T &_t) {
+    return vtos(_t, std::is_integral<T>());
 }
 
 /* signed case. */
 template<typename T>
-static std::string toHumanReadableString(const T &n, std::false_type) {
-    if (n == 0)
-        return vtos(n);
-    int trailingZeroCount = 0;
-    T n_ = n;
-    while (n_ % 10 == 0)
-        n_ /= 10, trailingZeroCount++;
-    if (trailingZeroCount >= 7) {
-        if (n_ == 1)
-            return "10^" + vtos(trailingZeroCount);
-        else if (n_ == -1)
-            return "-10^" + vtos(trailingZeroCount);
+static std::string toHumanReadableString(const T &_n, std::false_type) {
+    if (_n == 0)
+        return vtos(_n);
+    int _trailingZeroCount = 0;
+    T _rest = _n;
+    while (_rest % 10 == 0)
+        _rest /= 10, _trailingZeroCount++;
+    if (_trailingZeroCount >= 7) {
+        if (_rest == 1)
+            return "10^" + vtos(_trailingZeroCount);
+        else if (_rest == -1)
+            return "-10^" + vtos(_trailingZeroCount);
         else
-            return vtos(n_) + "*10^" + vtos(trailingZeroCount);
+            return vtos(_rest) + "*10^" + vtos(_trailingZeroCount);
     } else
-        return vtos(n);
+        return vtos(_n);
 }
 
 /* unsigned case. */
 template<typename T>
-static std::string toHumanReadableString(const T &n, std::true_type) {
-    if (n == 0)
-        return vtos(n);
-    int trailingZeroCount = 0;
-    T n_ = n;
-    while (n_ % 10 == 0)
-        n_ /= 10, trailingZeroCount++;
-    if (trailingZeroCount >= 7) {
-        if (n_ == 1)
-            return "10^" + vtos(trailingZeroCount);
+static std::string toHumanReadableString(const T &_n, std::true_type) {
+    if (_n == 0)
+        return vtos(_n);
+    int _trailingZeroCount = 0;
+    T _rest = _n;
+    while (_rest % 10 == 0)
+        _rest /= 10, _trailingZeroCount++;
+    if (_trailingZeroCount >= 7) {
+        if (_rest == 1)
+            return "10^" + vtos(_trailingZeroCount);
         else
-            return vtos(n_) + "*10^" + vtos(trailingZeroCount);
+            return vtos(_rest) + "*10^" + vtos(_trailingZeroCount);
     } else
-        return vtos(n);
+        return vtos(_n);
 }
 
 template<typename T>
-static std::string toHumanReadableString(const T &n) {
-    return toHumanReadableString(n, std::is_unsigned<T>());
+static std::string toHumanReadableString(const T &_n) {
+    return toHumanReadableString(_n, std::is_unsigned<T>());
 }
 #else
 template<typename T>
@@ -626,14 +671,38 @@ static std::string toHumanReadableString(const T &n) {
 #endif
 
 template<typename T>
-static std::string toString(const T &t) {
-    return vtos(t);
+static std::string toString(const T &_t) {
+    return vtos(_t);
 }
 
 #if __cplusplus > 199711L || defined(_MSC_VER)
 /* opts */
 void prepareOpts(int argc, char* argv[]);
 #endif
+
+FILE* testlib_fopen_(const char* path, const char* mode) {
+#ifdef _MSC_VER
+    FILE* result = NULL;
+    if (fopen_s(&result, path, mode) != 0)
+        return NULL;
+    else
+        return result;
+#else
+        return std::fopen(path, mode);
+#endif
+}
+
+FILE* testlib_freopen_(const char* path, const char* mode, FILE* file) {
+#ifdef _MSC_VER
+    FILE* result = NULL;
+    if (freopen_s(&result, path, mode, file) != 0)
+        return NULL;
+    else
+        return result;
+#else
+    return std::freopen(path, mode, file);
+#endif
+}
 
 /*
  * Very simple regex-like pattern.
@@ -675,19 +744,19 @@ class random_t;
 class pattern {
 public:
     /* Create pattern instance by string. */
-    pattern(std::string s);
+    pattern(std::string ptrn);
 
     /* Generate new string by pattern and given random_t. */
     std::string next(random_t &rnd) const;
 
     /* Checks if given string match the pattern. */
-    bool matches(const std::string &s) const;
+    bool matches(const std::string &str) const;
 
     /* Returns source string of the pattern. */
     std::string src() const;
 
 private:
-    bool matches(const std::string &s, size_t pos) const;
+    bool matches(const std::string &str, size_t pos) const;
 
     std::string s;
     std::vector<pattern> children;
@@ -697,7 +766,7 @@ private:
 };
 
 /*
- * Use random_t instances to generate random values. It is preffered
+ * Use random_t instances to generate random values. It is preferred
  * way to use randoms instead of rand() function or self-written
  * randoms.
  *
@@ -758,8 +827,8 @@ public:
 
     /* Sets seed by given value. */
     void setSeed(long long _seed) {
-        _seed = (_seed ^ multiplier) & mask;
-        seed = _seed;
+        seed = (unsigned long long) _seed;
+        seed = (seed ^ multiplier) & mask;
     }
 
 #ifndef __BORLANDC__
@@ -895,20 +964,24 @@ public:
 
     /* Returns random element from container. */
     template<typename Container>
-    typename Container::value_type any(const Container &c) {
-        int size = int(c.size());
-        if (size <= 0)
+    typename Container::value_type any(const Container &_c) {
+        int _size = int(_c.size());
+        if (_size <= 0)
             __testlib_fail("random_t::any(const Container& c): c.size() must be positive");
-        return *(c.begin() + next(size));
+        typename Container::const_iterator _it = _c.begin();
+        std::advance(_it, next(_size));
+        return *_it;
     }
 
     /* Returns random element from iterator range. */
     template<typename Iter>
-    typename Iter::value_type any(const Iter &begin, const Iter &end) {
-        int size = int(end - begin);
-        if (size <= 0)
+    typename Iter::value_type any(const Iter &_begin, const Iter &_end) {
+        int _size = static_cast<int>(std::distance(_begin, _end));
+        if (_size <= 0)
             __testlib_fail("random_t::any(const Iter& begin, const Iter& end): range must have positive length");
-        return *(begin + next(size));
+        Iter _it = _begin;
+        std::advance(_it, next(_size));
+        return *_it;
     }
 
     /* Random string value by given pattern (see pattern documentation). */
@@ -1093,148 +1166,152 @@ public:
 
     /* Returns weighted random element from container. */
     template<typename Container>
-    typename Container::value_type wany(const Container &c, int type) {
-        size_t size = c.size();
-        if (size <= 0)
+    typename Container::value_type wany(const Container &_c, int _type) {
+        int _size = int(_c.size());
+        if (_size <= 0)
             __testlib_fail("random_t::wany(const Container& c, int type): c.size() must be positive");
-        return *(c.begin() + wnext(size, type));
+        typename Container::const_iterator _it = _c.begin();
+        std::advance(_it, wnext(_size, _type));
+        return *_it;
     }
 
     /* Returns weighted random element from iterator range. */
     template<typename Iter>
-    typename Iter::value_type wany(const Iter &begin, const Iter &end, int type) {
-        int size = int(end - begin);
-        if (size <= 0)
+    typename Iter::value_type wany(const Iter &_begin, const Iter &_end, int _type) {
+        int _size = static_cast<int>(std::distance(_begin, _end));
+        if (_size <= 0)
             __testlib_fail(
                     "random_t::any(const Iter& begin, const Iter& end, int type): range must have positive length");
-        return *(begin + wnext(size, type));
+        Iter _it = _begin;
+        std::advance(_it, wnext(_size, _type));
+        return *_it;
     }
 
     /* Returns random permutation of the given size (values are between `first` and `first`+size-1)*/
     template<typename T, typename E>
-    std::vector<E> perm(T size, E first) {
-        if (size < 0)
+    std::vector<E> perm(T _size, E _first) {
+        if (_size < 0)
             __testlib_fail("random_t::perm(T size, E first = 0): size must non-negative");
-        else if (size == 0)
+        else if (_size == 0)
             return std::vector<E>();
-        std::vector<E> p(size);
-        E current = first;
-        for (T i = 0; i < size; i++)
-            p[i] = current++;
-        if (size > 1)
-            for (T i = 1; i < size; i++)
-                std::swap(p[i], p[next(i + 1)]);
-        return p;
+        std::vector<E> _p(_size);
+        E _current = _first;
+        for (T _i = 0; _i < _size; _i++)
+            _p[_i] = _current++;
+        if (_size > 1)
+            for (T _i = 1; _i < _size; _i++)
+                std::swap(_p[_i], _p[next(_i + 1)]);
+        return _p;
     }
 
     /* Returns random permutation of the given size (values are between 0 and size-1)*/
     template<typename T>
-    std::vector<T> perm(T size) {
-        return perm(size, T(0));
+    std::vector<T> perm(T _size) {
+        return perm(_size, T(0));
     }
 
     /* Returns `size` unordered (unsorted) distinct numbers between `from` and `to`. */
     template<typename T>
-    std::vector<T> distinct(int size, T from, T to) {
-        std::vector<T> result;
-        if (size == 0)
-            return result;
+    std::vector<T> distinct(int _size, T _from, T _to) {
+        std::vector<T> _result;
+        if (_size == 0)
+            return _result;
 
-        if (from > to)
+        if (_from > _to)
             __testlib_fail("random_t::distinct expected from <= to");
 
-        if (size < 0)
+        if (_size < 0)
             __testlib_fail("random_t::distinct expected size >= 0");
 
-        uint64_t n = to - from + 1;
-        if (uint64_t(size) > n)
+        uint64_t _n = _to - _from + 1;
+        if (uint64_t(_size) > _n)
             __testlib_fail("random_t::distinct expected size <= to - from + 1");
 
-        double expected = 0.0;
-        for (int i = 1; i <= size; i++)
-            expected += double(n) / double(n - i + 1);
+        double _expected = 0.0;
+        for (int _i = 1; _i <= _size; _i++)
+            _expected += double(_n) / double(_n - _i + 1);
 
-        if (expected < double(n)) {
-            std::set<T> vals;
-            while (int(vals.size()) < size) {
-                T x = T(next(from, to));
-                if (vals.insert(x).second)
-                    result.push_back(x);
+        if (_expected < double(_n)) {
+            std::set<T> _vals;
+            while (int(_vals.size()) < _size) {
+                T _x = T(next(_from, _to));
+                if (_vals.insert(_x).second)
+                    _result.push_back(_x);
             }
         } else {
-            if (n > 1000000000)
+            if (_n > 1000000000)
                 __testlib_fail("random_t::distinct here expected to - from + 1 <= 1000000000");
-            std::vector<T> p(perm(int(n), from));
-            result.insert(result.end(), p.begin(), p.begin() + size);
+            std::vector<T> _p(perm(int(_n), _from));
+            _result.insert(_result.end(), _p.begin(), _p.begin() + _size);
         }
 
-        return result;
+        return _result;
     }
 
     /* Returns `size` unordered (unsorted) distinct numbers between `0` and `upper`-1. */
     template<typename T>
-    std::vector<T> distinct(int size, T upper) {
-        if (size < 0)
+    std::vector<T> distinct(int _size, T _upper) {
+        if (_size < 0)
             __testlib_fail("random_t::distinct expected size >= 0");
-        if (size == 0)
+        if (_size == 0)
             return std::vector<T>();
 
-        if (upper <= 0)
+        if (_upper <= 0)
             __testlib_fail("random_t::distinct expected upper > 0");
-        if (size > upper)
+        if (_size > _upper)
             __testlib_fail("random_t::distinct expected size <= upper");
 
-        return distinct(size, T(0), upper - 1);
+        return distinct(_size, T(0), _upper - 1);
     }
 
     /* Returns random (unsorted) partition which is a representation of sum as a sum of integers not less than min_part. */
     template<typename T>
-    std::vector<T> partition(int size, T sum, T min_part) {
-        if (size < 0)
+    std::vector<T> partition(int _size, T _sum, T _min_part) {
+        if (_size < 0)
             __testlib_fail("random_t::partition: size < 0");
-        if (size == 0 && sum != 0)
+        if (_size == 0 && _sum != 0)
             __testlib_fail("random_t::partition: size == 0 && sum != 0");
-        if (min_part * size > sum)
+        if (_min_part * _size > _sum)
             __testlib_fail("random_t::partition: min_part * size > sum");
-        if (size == 0 && sum == 0)
+        if (_size == 0 && _sum == 0)
             return std::vector<T>();
 
-        T sum_ = sum;
-        sum -= min_part * size;
+        T _total = _sum;
+        _sum -= _min_part * _size;
 
-        std::vector<T> septums(size);
-        std::vector<T> d = distinct(size - 1, T(1), T(sum + size - 1));
-        for (int i = 0; i + 1 < size; i++)
-            septums[i + 1] = d[i];
-        sort(septums.begin(), septums.end());
+        std::vector<T> _septums(_size);
+        std::vector<T> _d = distinct(_size - 1, T(1), T(_sum + _size - 1));
+        for (int _i = 0; _i + 1 < _size; _i++)
+            _septums[_i + 1] = _d[_i];
+        sort(_septums.begin(), _septums.end());
 
-        std::vector<T> result(size);
-        for (int i = 0; i + 1 < size; i++)
-            result[i] = septums[i + 1] - septums[i] - 1;
-        result[size - 1] = sum + size - 1 - septums.back();
+        std::vector<T> _result(_size);
+        for (int _i = 0; _i + 1 < _size; _i++)
+            _result[_i] = _septums[_i + 1] - _septums[_i] - 1;
+        _result[_size - 1] = _sum + _size - 1 - _septums.back();
 
-        for (std::size_t i = 0; i < result.size(); i++)
-            result[i] += min_part;
+        for (std::size_t _i = 0; _i < _result.size(); _i++)
+            _result[_i] += _min_part;
 
-        T result_sum = 0;
-        for (std::size_t i = 0; i < result.size(); i++)
-            result_sum += result[i];
-        if (result_sum != sum_)
+        T _result_sum = 0;
+        for (std::size_t _i = 0; _i < _result.size(); _i++)
+            _result_sum += _result[_i];
+        if (_result_sum != _total)
             __testlib_fail("random_t::partition: partition sum is expected to be the given sum");
 
-        if (*std::min_element(result.begin(), result.end()) < min_part)
+        if (*std::min_element(_result.begin(), _result.end()) < _min_part)
             __testlib_fail("random_t::partition: partition min is expected to be no less than the given min_part");
 
-        if (int(result.size()) != size || result.size() != (size_t) size)
+        if (int(_result.size()) != _size || _result.size() != (size_t) _size)
             __testlib_fail("random_t::partition: partition size is expected to be equal to the given size");
 
-        return result;
+        return _result;
     }
 
     /* Returns random (unsorted) partition which is a representation of sum as a sum of positive integers. */
     template<typename T>
-    std::vector<T> partition(int size, T sum) {
-        return partition(size, sum, T(1));
+    std::vector<T> partition(int _size, T _sum) {
+        return partition(_size, _sum, T(1));
     }
 };
 
@@ -1245,8 +1322,8 @@ const unsigned long long random_t::mask = (1LL << 48) - 1;
 int random_t::version = -1;
 
 /* Pattern implementation */
-bool pattern::matches(const std::string &s) const {
-    return matches(s, 0);
+bool pattern::matches(const std::string &str) const {
+    return matches(str, 0);
 }
 
 static bool __pattern_isSlash(const std::string &s, size_t pos) {
@@ -1299,11 +1376,11 @@ std::string pattern::src() const {
     return s;
 }
 
-bool pattern::matches(const std::string &s, size_t pos) const {
+bool pattern::matches(const std::string &str, size_t pos) const {
     std::string result;
 
     if (to > 0) {
-        int size = __pattern_greedyMatch(s, pos, chars);
+        int size = __pattern_greedyMatch(str, pos, chars);
         if (size < from)
             return false;
         if (size > to)
@@ -1313,11 +1390,11 @@ bool pattern::matches(const std::string &s, size_t pos) const {
 
     if (children.size() > 0) {
         for (size_t child = 0; child < children.size(); child++)
-            if (children[child].matches(s, pos))
+            if (children[child].matches(str, pos))
                 return true;
         return false;
     } else
-        return pos == s.length();
+        return pos == str.length();
 }
 
 std::string pattern::next(random_t &rnd) const {
@@ -1377,7 +1454,11 @@ static void __pattern_scanCounts(const std::string &s, size_t &pos, int &from, i
             if (parts[i].length() == 0)
                 __testlib_fail("pattern: Illegal pattern (or part) \"" + s + "\"");
             int number;
+#ifdef _MSC_VER
+            if (sscanf_s(parts[i].c_str(), "%d", &number) != 1)
+#else
             if (std::sscanf(parts[i].c_str(), "%d", &number) != 1)
+#endif
                 __testlib_fail("pattern: Illegal pattern (or part) \"" + s + "\"");
             numbers.push_back(number);
         }
@@ -1475,24 +1556,24 @@ static std::vector<char> __pattern_scanCharSet(const std::string &s, size_t &pos
     return result;
 }
 
-pattern::pattern(std::string s) : s(s), from(0), to(0) {
+pattern::pattern(std::string ptrn) : s(ptrn), from(0), to(0) {
     std::string t;
-    for (size_t i = 0; i < s.length(); i++)
-        if (!__pattern_isCommandChar(s, i, ' '))
-            t += s[i];
-    s = t;
+    for (size_t i = 0; i < ptrn.length(); i++)
+        if (!__pattern_isCommandChar(ptrn, i, ' '))
+            t += ptrn[i];
+    ptrn = t;
 
     int opened = 0;
     int firstClose = -1;
     std::vector<int> seps;
 
-    for (size_t i = 0; i < s.length(); i++) {
-        if (__pattern_isCommandChar(s, i, '(')) {
+    for (size_t i = 0; i < ptrn.length(); i++) {
+        if (__pattern_isCommandChar(ptrn, i, '(')) {
             opened++;
             continue;
         }
 
-        if (__pattern_isCommandChar(s, i, ')')) {
+        if (__pattern_isCommandChar(ptrn, i, ')')) {
             opened--;
             if (opened == 0 && firstClose == -1)
                 firstClose = int(i);
@@ -1500,33 +1581,33 @@ pattern::pattern(std::string s) : s(s), from(0), to(0) {
         }
 
         if (opened < 0)
-            __testlib_fail("pattern: Illegal pattern (or part) \"" + s + "\"");
+            __testlib_fail("pattern: Illegal pattern (or part) \"" + ptrn + "\"");
 
-        if (__pattern_isCommandChar(s, i, '|') && opened == 0)
+        if (__pattern_isCommandChar(ptrn, i, '|') && opened == 0)
             seps.push_back(int(i));
     }
 
     if (opened != 0)
-        __testlib_fail("pattern: Illegal pattern (or part) \"" + s + "\"");
+        __testlib_fail("pattern: Illegal pattern (or part) \"" + ptrn + "\"");
 
-    if (seps.size() == 0 && firstClose + 1 == (int) s.length()
-        && __pattern_isCommandChar(s, 0, '(') && __pattern_isCommandChar(s, s.length() - 1, ')')) {
-        children.push_back(pattern(s.substr(1, s.length() - 2)));
+    if (seps.size() == 0 && firstClose + 1 == (int) ptrn.length()
+        && __pattern_isCommandChar(ptrn, 0, '(') && __pattern_isCommandChar(ptrn, ptrn.length() - 1, ')')) {
+        children.push_back(pattern(ptrn.substr(1, ptrn.length() - 2)));
     } else {
         if (seps.size() > 0) {
-            seps.push_back(int(s.length()));
+            seps.push_back(int(ptrn.length()));
             int last = 0;
 
             for (size_t i = 0; i < seps.size(); i++) {
-                children.push_back(pattern(s.substr(last, seps[i] - last)));
+                children.push_back(pattern(ptrn.substr(last, seps[i] - last)));
                 last = seps[i] + 1;
             }
         } else {
             size_t pos = 0;
-            chars = __pattern_scanCharSet(s, pos);
-            __pattern_scanCounts(s, pos, from, to);
-            if (pos < s.length())
-                children.push_back(pattern(s.substr(pos)));
+            chars = __pattern_scanCharSet(ptrn, pos);
+            __pattern_scanCounts(ptrn, pos, from, to);
+            if (pos < ptrn.length())
+                children.push_back(pattern(ptrn.substr(pos)));
         }
     }
 }
@@ -1534,18 +1615,18 @@ pattern::pattern(std::string s) : s(s), from(0), to(0) {
 /* End of pattern implementation */
 
 template<typename C>
-inline bool isEof(C c) {
-    return c == EOFC;
+inline bool isEof(C _c) {
+    return _c == EOFC || _c == C(EOFC);
 }
 
 template<typename C>
-inline bool isEoln(C c) {
-    return (c == LF || c == CR);
+inline bool isEoln(C _c) {
+    return (_c == LF || _c == CR);
 }
 
 template<typename C>
-inline bool isBlanks(C c) {
-    return (c == LF || c == CR || c == SPACE || c == TAB);
+inline bool isBlanks(C _c) {
+    return (_c == LF || _c == CR || _c == SPACE || _c == TAB);
 }
 
 inline std::string trim(const std::string &s) {
@@ -1665,7 +1746,7 @@ public:
         if (pos >= s.length())
             return EOFC;
         else
-            return s[pos];
+            return (unsigned char) s[pos];
     }
 
     int nextChar() {
@@ -1673,7 +1754,7 @@ public:
             pos++;
             return EOFC;
         } else
-            return s[pos++];
+            return (unsigned char) s[pos++];
     }
 
     void skipChar() {
@@ -1713,6 +1794,7 @@ private:
     std::vector<int> undoChars;
     std::vector<int> readChars;
     std::vector<int> undoReadChars;
+    bool recordReadChars;
 
     inline int postprocessGetc(int getcResult) {
         if (getcResult != EOF)
@@ -1721,28 +1803,32 @@ private:
             return EOFC;
     }
 
-    int getc(FILE *file) {
+    int getc(FILE *f) {
         int c;
         int rc;
 
         if (undoChars.empty()) {
-            c = rc = ::getc(file);
+            c = rc = ::getc(f);
         } else {
             c = undoChars.back();
             undoChars.pop_back();
-            rc = undoReadChars.back();
-            undoReadChars.pop_back();
+            if (recordReadChars) {
+                rc = undoReadChars.back();
+                undoReadChars.pop_back();
+            } else
+                rc = c;
         }
 
         if (c == LF)
             line++;
 
-        readChars.push_back(rc);
+        if (recordReadChars)
+            readChars.push_back(rc);
         return c;
     }
 
     int ungetc(int c/*, FILE* file*/) {
-        if (!readChars.empty()) {
+        if (recordReadChars && !readChars.empty()) {
             undoReadChars.push_back(readChars.back());
             readChars.pop_back();
         }
@@ -1753,14 +1839,16 @@ private:
     }
 
 public:
-    FileInputStreamReader(std::FILE *file, const std::string &name) : file(file), name(name), line(1) {
+    FileInputStreamReader(std::FILE *f, const std::string &fileName, bool recordHistory = true)
+            : file(f), name(fileName), line(1), recordReadChars(recordHistory) {
         // No operations.
     }
 
     void setTestCase(int testCase) {
         if (testCase < 0 || testCase > __TESTLIB_MAX_TEST_CASE)
-            __testlib_fail(format("testCase expected fit in [1,%d], but %d doesn't", __TESTLIB_MAX_TEST_CASE, testCase));
-        readChars.push_back(testCase + 256);
+            __testlib_fail(testlib_format_("testCase expected fit in [1,%d], but %d doesn't", __TESTLIB_MAX_TEST_CASE, testCase));
+        if (recordReadChars)
+            readChars.push_back(testCase + 256);
     }
 
     std::vector<int> getReadChars() {
@@ -1859,15 +1947,15 @@ private:
             return true;
     }
 
-    char increment() {
+    int increment() {
         char c;
         if ((c = buffer[bufferPos++]) == LF)
             line++;
-        return c;
+        return (unsigned char) c;
     }
 
 public:
-    BufferedFileInputStreamReader(std::FILE *file, const std::string &name) : file(file), name(name), line(1) {
+    BufferedFileInputStreamReader(std::FILE *f, const std::string &fileName) : file(f), name(fileName), line(1) {
         buffer = new char[BUFFER_SIZE];
         isEof = new bool[BUFFER_SIZE];
         bufferSize = MAX_UNREAD_COUNT;
@@ -1897,7 +1985,7 @@ public:
         if (!refill())
             return EOFC;
 
-        return isEof[bufferPos] ? EOFC : buffer[bufferPos];
+        return isEof[bufferPos] ? EOFC : (unsigned char) buffer[bufferPos];
     }
 
     int nextChar() {
@@ -1975,9 +2063,9 @@ struct InStream {
     size_t maxTokenLength;
     size_t maxMessageLength;
 
-    void init(std::string fileName, TMode mode);
+    void init(std::string fileName, TMode type);
 
-    void init(std::FILE *f, TMode mode);
+    void init(std::FILE *f, TMode type);
 
     void setTestCase(int testCase);
     std::vector<int> getReadChars();
@@ -2003,7 +2091,7 @@ struct InStream {
     /* As "readChar()" but ensures that the result is equal to the space (code=32). */
     char readSpace();
 
-    /* Puts back the character into the stream. */
+    /* Puts back the data byte into the stream (cannot put back EOF). */
     void unreadChar(char c);
 
     /* Reopens stream, you should not use it. */
@@ -2034,7 +2122,7 @@ struct InStream {
      */
     std::string readWord();
 
-    /* The same as "readWord()", it is preffered to use "readToken()". */
+    /* The same as "readWord()", it is preferred to use "readToken()". */
     std::string readToken();
 
     /* The same as "readWord()", but ensures that token matches to given pattern. */
@@ -2283,7 +2371,7 @@ struct InStream {
     NORETURN void quits(TResult result, std::string msg);
 
     /*
-     * Checks condition and aborts a program if codition is false.
+     * Checks condition and aborts a program if condition is false.
      * Returns _wa for ouf and _fail on any other streams.
      */
 #ifdef __GNUC__
@@ -2326,26 +2414,59 @@ InStream inf;
 InStream ouf;
 InStream ans;
 bool appesMode;
+std::string appesModeEncoding = "windows-1251";
 std::string resultName;
 std::string checkerName = "untitled checker";
 random_t rnd;
 TTestlibMode testlibMode = _unknown;
 double __testlib_points = std::numeric_limits<float>::infinity();
 
+const size_t VALIDATOR_MAX_VARIABLE_COUNT = 255;
+
 struct ValidatorBoundsHit {
     static const double EPS;
     bool minHit;
     bool maxHit;
 
-    ValidatorBoundsHit(bool minHit = false, bool maxHit = false) : minHit(minHit), maxHit(maxHit) {
+    ValidatorBoundsHit(bool lower = false, bool upper = false) : minHit(lower), maxHit(upper) {
     };
 
-    ValidatorBoundsHit merge(const ValidatorBoundsHit &validatorBoundsHit) {
+    ValidatorBoundsHit merge(const ValidatorBoundsHit &validatorBoundsHit, bool ignoreMinBound, bool ignoreMaxBound) {
         return ValidatorBoundsHit(
-                __testlib_max(minHit, validatorBoundsHit.minHit),
-                __testlib_max(maxHit, validatorBoundsHit.maxHit)
+                __testlib_max(minHit, validatorBoundsHit.minHit) || ignoreMinBound,
+                __testlib_max(maxHit, validatorBoundsHit.maxHit) || ignoreMaxBound
         );
     }
+};
+
+struct ConstantBound {
+    std::string value;
+    bool broken;
+
+    template<typename T>
+    void adjust(T _t) {
+        std::string _t_string = std::to_string(_t);
+        if (_t_string.length() >= 32) {
+            broken = true;
+            value = "";
+        } else {
+            if (!broken && value.empty())
+                value = _t_string;
+            if (!broken && value != _t_string) {
+                broken = true;
+                value = "";
+            }
+        }
+    }
+
+    bool has_value() {
+        return !value.empty() && !broken && value.length() < 32;
+    }
+};
+
+struct ConstantBounds {
+    ConstantBound lowerBound;
+    ConstantBound upperBound;
 };
 
 const double ValidatorBoundsHit::EPS = 1E-12;
@@ -2366,8 +2487,10 @@ private:
     std::string _testCaseFileName;
 
     std::map<std::string, ValidatorBoundsHit> _boundsHitByVariableName;
+    std::map<std::string, ConstantBounds> _constantBoundsByVariableName;
     std::set<std::string> _features;
     std::set<std::string> _hitFeatures;
+    std::set<std::string> _variables;
 
     bool isVariableNameBoundsAnalyzable(const std::string &variableName) {
         for (size_t i = 0; i < variableName.length(); i++)
@@ -2443,10 +2566,57 @@ public:
         _testCaseFileName = testCaseFileName;
     }
 
+    std::string prepVariableName(const std::string &variableName) {
+        if (variableName.length() >= 2 && variableName != "~~") {
+            if (variableName[0] == '~' && variableName.back() != '~')
+                return variableName.substr(1);
+            if (variableName[0] != '~' && variableName.back() == '~')
+                return variableName.substr(0, variableName.length() - 1);
+            if (variableName[0] == '~' && variableName.back() == '~')
+                return variableName.substr(1, variableName.length() - 2);
+        }
+        return variableName;
+    }
+
+    bool ignoreMinBound(const std::string &variableName) {
+        return variableName.length() >= 2 && variableName != "~~" && variableName[0] == '~';
+    }
+
+    bool ignoreMaxBound(const std::string &variableName) {
+        return variableName.length() >= 2 && variableName != "~~" && variableName.back() == '~';
+    }
+
     void addBoundsHit(const std::string &variableName, ValidatorBoundsHit boundsHit) {
-        if (isVariableNameBoundsAnalyzable(variableName)) {
-            _boundsHitByVariableName[variableName]
-                    = boundsHit.merge(_boundsHitByVariableName[variableName]);
+        if (isVariableNameBoundsAnalyzable(variableName)
+                && _boundsHitByVariableName.size() < VALIDATOR_MAX_VARIABLE_COUNT) {
+            std::string preparedVariableName = prepVariableName(variableName);
+            _boundsHitByVariableName[preparedVariableName] = boundsHit.merge(_boundsHitByVariableName[preparedVariableName],
+                ignoreMinBound(variableName), ignoreMaxBound(variableName));
+        }
+    }
+
+    void addVariable(const std::string &variableName) {
+        if (isVariableNameBoundsAnalyzable(variableName)
+                && _variables.size() < VALIDATOR_MAX_VARIABLE_COUNT) {
+            std::string preparedVariableName = prepVariableName(variableName);
+            _variables.insert(preparedVariableName);
+        }
+    }
+
+    std::string getVariablesLog() {
+        std::string result;
+        for (const std::string &variableName: _variables)
+            result += "variable \"" + variableName + "\"\n";
+        return result;
+    }
+
+    template<typename T>
+    void adjustConstantBounds(const std::string &_variableName, T _lower, T _upper) {
+        if (isVariableNameBoundsAnalyzable(_variableName)
+                && _constantBoundsByVariableName.size() < VALIDATOR_MAX_VARIABLE_COUNT) {
+            std::string _preparedVariableName = prepVariableName(_variableName);
+            _constantBoundsByVariableName[_preparedVariableName].lowerBound.adjust(_lower);
+            _constantBoundsByVariableName[_preparedVariableName].upperBound.adjust(_upper);
         }
     }
 
@@ -2461,6 +2631,27 @@ public:
             if (i->second.maxHit)
                 result += " max-value-hit";
             result += "\n";
+        }
+        return result;
+    }
+
+    std::string getConstantBoundsLog() {
+        std::string result;
+        for (std::map<std::string, ConstantBounds>::iterator i = _constantBoundsByVariableName.begin();
+             i != _constantBoundsByVariableName.end();
+             i++) {
+            if (i->second.lowerBound.has_value() || i->second.upperBound.has_value()) {
+                result += "constant-bounds \"" + i->first + "\":";
+                if (i->second.lowerBound.has_value())
+                    result += " " + i->second.lowerBound.value;
+                else
+                    result += " ?";
+                if (i->second.upperBound.has_value())
+                    result += " " + i->second.upperBound.value;
+                else
+                    result += " ?";
+                result += "\n";
+            }
         }
         return result;
     }
@@ -2482,13 +2673,27 @@ public:
         if (!_testOverviewLogFileName.empty()) {
             std::string fileName(_testOverviewLogFileName);
             _testOverviewLogFileName = "";
-            FILE *testOverviewLogFile = fopen(fileName.c_str(), "w");
-            if (NULL == testOverviewLogFile)
-                __testlib_fail("Validator::writeTestOverviewLog: can't write test overview log to (" + fileName + ")");
-            fprintf(testOverviewLogFile, "%s%s", getBoundsHitLog().c_str(), getFeaturesLog().c_str());
-            if (fclose(testOverviewLogFile))
-                __testlib_fail(
-                        "Validator::writeTestOverviewLog: can't close test overview log file (" + fileName + ")");
+
+            FILE* f;
+            bool standard_file = false;
+            if (fileName == "stdout")
+                f = stdout, standard_file = true;
+            else if (fileName == "stderr")
+                f = stderr, standard_file = true;
+            else {
+                f = testlib_fopen_(fileName.c_str(), "wb");
+                if (NULL == f)
+                    __testlib_fail("Validator::writeTestOverviewLog: can't write test overview log to (" + fileName + ")");
+            }
+            fprintf(f, "%s%s%s%s",
+                getBoundsHitLog().c_str(),
+                getFeaturesLog().c_str(),
+                getConstantBoundsLog().c_str(),
+                getVariablesLog().c_str());
+            std::fflush(f);
+            if (!standard_file)
+                if (std::fclose(f))
+                    __testlib_fail("Validator::writeTestOverviewLog: can't close test overview log file (" + fileName + ")");
         }
     }
 
@@ -2519,7 +2724,7 @@ public:
                 else if (_testMarkupFileName == "stderr")
                     f = stderr, standard_file = true;
                 else {
-                    f = fopen(_testMarkupFileName.c_str(), "wb");
+                    f = testlib_fopen_(_testMarkupFileName.c_str(), "wb");
                     if (NULL == f)
                         __testlib_fail("Validator::writeTestMarkup: can't write test markup to (" + _testMarkupFileName + ")");
                 }
@@ -2566,7 +2771,7 @@ public:
                     else if (_testCaseFileName == "stderr")
                         f = stderr, standard_file = true;
                     else {
-                        f = fopen(_testCaseFileName.c_str(), "wb");
+                        f = testlib_fopen_(_testCaseFileName.c_str(), "wb");
                         if (NULL == f)
                             __testlib_fail("Validator::writeTestCase: can't write test case to (" + _testCaseFileName + ")");
                     }
@@ -2798,7 +3003,7 @@ class exit_exception: public std::exception {
 private:
     int exitCode;
 public:
-    exit_exception(int exitCode): exitCode(exitCode) {}
+    exit_exception(int code): exitCode(code) {}
     int getExitCode() { return exitCode; }
 };
 #endif
@@ -2888,7 +3093,7 @@ NORETURN void InStream::quit(TResult result, const char *msg) {
     message = trim(message);
 
     if (__testlib_hasTestCase) {
-        if (result != _ok)
+        if (result != _ok && result != _points)
             message = __testlib_appendMessage(message, "test case " + vtos(__testlib_testCase));
         else {
             if (__testlib_testCase == 1)
@@ -2964,7 +3169,7 @@ NORETURN void InStream::quit(TResult result, const char *msg) {
             break;
         default:
             if (result >= _partially) {
-                errorName = format("partially correct (%d) ", pctype);
+                errorName = testlib_format_("partially correct (%d) ", pctype);
                 isPartial = true;
                 quitscrS(LightYellow, errorName);
             } else
@@ -2972,13 +3177,13 @@ NORETURN void InStream::quit(TResult result, const char *msg) {
     }
 
     if (resultName != "") {
-        resultFile = std::fopen(resultName.c_str(), "w");
+        resultFile = testlib_fopen_(resultName.c_str(), "w");
         if (resultFile == NULL) {
             resultName = "";
             quit(_fail, "Can not write to the result file");
         }
         if (appesMode) {
-            std::fprintf(resultFile, "<?xml version=\"1.0\" encoding=\"windows-1251\"?>");
+            std::fprintf(resultFile, "<?xml version=\"1.0\" encoding=\"%s\"?>", appesModeEncoding.c_str());
             if (isPartial)
                 std::fprintf(resultFile, "<result outcome = \"%s\" pctype = \"%d\">",
                              outcomes[(int) _partially].c_str(), pctype);
@@ -2988,7 +3193,7 @@ NORETURN void InStream::quit(TResult result, const char *msg) {
                 else {
                     if (__testlib_points == std::numeric_limits<float>::infinity())
                         quit(_fail, "Expected points, but infinity found");
-                    std::string stringPoints = removeDoubleTrailingZeroes(format("%.10f", __testlib_points));
+                    std::string stringPoints = removeDoubleTrailingZeroes(testlib_format_("%.10f", __testlib_points));
                     std::fprintf(resultFile, "<result outcome = \"%s\" points = \"%s\">",
                                  outcomes[(int) result].c_str(), stringPoints.c_str());
                 }
@@ -3089,7 +3294,7 @@ void InStream::reset(std::FILE *file) {
         close();
 
     if (!stdfile && NULL == file)
-        if (NULL == (file = std::fopen(name.c_str(), "rb"))) {
+        if (NULL == (file = testlib_fopen_(name.c_str(), "rb"))) {
             if (mode == _output)
                 quits(_pe, std::string("Output file not found: \"") + name + "\"");
 
@@ -3102,7 +3307,7 @@ void InStream::reset(std::FILE *file) {
         __testlib_set_binary(file);
 
         if (stdfile)
-            reader = new FileInputStreamReader(file, name);
+            reader = new FileInputStreamReader(file, name, testlibMode == _validator);
         else
             reader = new BufferedFileInputStreamReader(file, name);
     } else {
@@ -3111,11 +3316,11 @@ void InStream::reset(std::FILE *file) {
     }
 }
 
-void InStream::init(std::string fileName, TMode mode) {
+void InStream::init(std::string fileName, TMode type) {
     opened = false;
     name = fileName;
     stdfile = false;
-    this->mode = mode;
+    this->mode = type;
 
     std::ifstream stream;
     stream.open(fileName.c_str(), std::ios::in);
@@ -3133,13 +3338,12 @@ void InStream::init(std::string fileName, TMode mode) {
     }
 
     reset();
-    skipBom();
 }
 
-void InStream::init(std::FILE *f, TMode mode) {
+void InStream::init(std::FILE *f, TMode type) {
     opened = false;
     name = "untitled";
-    this->mode = mode;
+    this->mode = type;
 
     if (f == stdin)
         name = "stdin", stdfile = true;
@@ -3149,7 +3353,6 @@ void InStream::init(std::FILE *f, TMode mode) {
         name = "stderr", stdfile = true;
 
     reset(f);
-    skipBom();
 }
 
 void InStream::skipBom() {
@@ -3198,7 +3401,7 @@ char InStream::readSpace() {
 }
 
 void InStream::unreadChar(char c) {
-    reader->unreadChar(c);
+    reader->unreadChar((unsigned char) c);
 }
 
 void InStream::skipChar() {
@@ -3312,11 +3515,15 @@ std::string InStream::readWord(const pattern &p, const std::string &variableName
                            "\"").c_str());
         }
     }
+    if (strict && !variableName.empty())
+        validator.addVariable(variableName);
     return _tmpReadToken;
 }
 
 std::vector<std::string>
 InStream::readWords(int size, const pattern &p, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readWords, readWord(p, variablesName), std::string, true);
 }
 
@@ -3331,6 +3538,8 @@ std::string InStream::readWord(const std::string &ptrn, const std::string &varia
 std::vector<std::string>
 InStream::readWords(int size, const std::string &ptrn, const std::string &variablesName, int indexBase) {
     pattern p(ptrn);
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readWords, readWord(p, variablesName), std::string, true);
 }
 
@@ -3340,6 +3549,8 @@ std::string InStream::readToken(const pattern &p, const std::string &variableNam
 
 std::vector<std::string>
 InStream::readTokens(int size, const pattern &p, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readTokens, readToken(p, variablesName), std::string, true);
 }
 
@@ -3354,6 +3565,8 @@ std::string InStream::readToken(const std::string &ptrn, const std::string &vari
 std::vector<std::string>
 InStream::readTokens(int size, const std::string &ptrn, const std::string &variablesName, int indexBase) {
     pattern p(ptrn);
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readTokens, readWord(p, variablesName), std::string, true);
 }
 
@@ -3367,6 +3580,8 @@ void InStream::readWordTo(std::string &result, const pattern &p, const std::stri
             quit(_wa, ("Token parameter [name=" + variableName + "] equals to \"" + __testlib_part(result) +
                        "\", doesn't correspond to pattern \"" + p.src() + "\"").c_str());
     }
+    if (strict && !variableName.empty())
+        validator.addVariable(variableName);
 }
 
 void InStream::readWordTo(std::string &result, const std::string &ptrn, const std::string &variableName) {
@@ -3447,7 +3662,7 @@ static inline bool equals(unsigned long long integer, const char *s) {
 }
 
 static inline double stringToDouble(InStream &in, const char *buffer) {
-    double retval;
+    double result;
 
     size_t length = strlen(buffer);
 
@@ -3481,14 +3696,19 @@ static inline double stringToDouble(InStream &in, const char *buffer) {
 
     char *suffix = new char[length + 1];
     std::memset(suffix, 0, length + 1);
-    int scanned = std::sscanf(buffer, "%lf%s", &retval, suffix);
+    int scanned;
+#ifdef _MSC_VER
+    scanned = sscanf_s(buffer, "%lf%s", &result, suffix, (unsigned int)(length + 1));
+#else
+    scanned = std::sscanf(buffer, "%lf%s", &result, suffix);
+#endif
     bool empty = strlen(suffix) == 0;
     delete[] suffix;
 
     if (scanned == 1 || (scanned == 2 && empty)) {
-        if (__testlib_isNaN(retval))
+        if (__testlib_isNaN(result))
             in.quit(_pe, ("Expected double, but \"" + __testlib_part(buffer) + "\" found").c_str());
-        return retval;
+        return result;
     } else
         in.quit(_pe, ("Expected double, but \"" + __testlib_part(buffer) + "\" found").c_str());
 }
@@ -3509,7 +3729,7 @@ static inline double stringToStrictDouble(InStream &in, const char *buffer,
         in.quit(_fail,
                 "stringToStrictDouble: minAfterPointDigitCount should be less or equal to maxAfterPointDigitCount.");
 
-    double retval;
+    double result;
 
     size_t length = strlen(buffer);
 
@@ -3558,16 +3778,21 @@ static inline double stringToStrictDouble(InStream &in, const char *buffer,
 
     char *suffix = new char[length + 1];
     std::memset(suffix, 0, length + 1);
-    int scanned = std::sscanf(buffer, "%lf%s", &retval, suffix);
+    int scanned;
+#ifdef _MSC_VER
+    scanned = sscanf_s(buffer, "%lf%s", &result, suffix, (unsigned int)(length + 1));
+#else
+    scanned = std::sscanf(buffer, "%lf%s", &result, suffix);
+#endif
     bool empty = strlen(suffix) == 0;
     delete[] suffix;
 
     if (scanned == 1 || (scanned == 2 && empty)) {
-        if (__testlib_isNaN(retval) || __testlib_isInfinite(retval))
+        if (__testlib_isNaN(result) || __testlib_isInfinite(result))
             in.quit(_pe, ("Expected double, but \"" + __testlib_part(buffer) + "\" found").c_str());
-        if (buffer[0] == '-' && retval >= 0)
+        if (buffer[0] == '-' && result >= 0)
             in.quit(_pe, ("Redundant minus in \"" + __testlib_part(buffer) + "\" found").c_str());
-        return retval;
+        return result;
     } else
         in.quit(_pe, ("Expected double, but \"" + __testlib_part(buffer) + "\" found").c_str());
 }
@@ -3581,24 +3806,15 @@ static inline double stringToStrictDouble(InStream &in, const std::string& buffe
 }
 
 static inline long long stringToLongLong(InStream &in, const char *buffer) {
-    if (strcmp(buffer, "-9223372036854775808") == 0)
-        return LLONG_MIN;
-
-    bool minus = false;
     size_t length = strlen(buffer);
-
-    if (length > 1 && buffer[0] == '-')
-        minus = true;
-
-    if (length > 20)
+    if (length == 0 || length > 20)
         in.quit(_pe, ("Expected integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
 
-    long long retval = 0LL;
-
+    bool has_minus = (length > 1 && buffer[0] == '-');
     int zeroes = 0;
     bool processingZeroes = true;
 
-    for (int i = (minus ? 1 : 0); i < int(length); i++) {
+    for (int i = (has_minus ? 1 : 0); i < int(length); i++) {
         if (buffer[i] == '0' && processingZeroes)
             zeroes++;
         else
@@ -3606,24 +3822,21 @@ static inline long long stringToLongLong(InStream &in, const char *buffer) {
 
         if (buffer[i] < '0' || buffer[i] > '9')
             in.quit(_pe, ("Expected integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
-        retval = retval * 10 + (buffer[i] - '0');
     }
 
-    if (retval < 0)
+    long long int result;
+    try {
+        result = std::stoll(buffer);
+    } catch (const std::exception&) {
+        in.quit(_pe, ("Expected integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
+    } catch (...) {
+        in.quit(_pe, ("Expected integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
+    }
+
+    if ((zeroes > 0 && (result != 0 || has_minus)) || zeroes > 1)
         in.quit(_pe, ("Expected integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
 
-    if ((zeroes > 0 && (retval != 0 || minus)) || zeroes > 1)
-        in.quit(_pe, ("Expected integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
-
-    retval = (minus ? -retval : +retval);
-
-    if (length < 19)
-        return retval;
-
-    if (equals(retval, buffer))
-        return retval;
-    else
-        in.quit(_pe, ("Expected int64, but \"" + __testlib_part(buffer) + "\" found").c_str());
+    return result;
 }
 
 static inline long long stringToLongLong(InStream &in, const std::string& buffer) {
@@ -3636,28 +3849,26 @@ static inline long long stringToLongLong(InStream &in, const std::string& buffer
 static inline unsigned long long stringToUnsignedLongLong(InStream &in, const char *buffer) {
     size_t length = strlen(buffer);
 
-    if (length > 20)
+    if (length == 0 || length > 20)
         in.quit(_pe, ("Expected unsigned integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
     if (length > 1 && buffer[0] == '0')
         in.quit(_pe, ("Expected unsigned integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
 
-    unsigned long long retval = 0LL;
     for (int i = 0; i < int(length); i++) {
         if (buffer[i] < '0' || buffer[i] > '9')
             in.quit(_pe, ("Expected unsigned integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
-        retval = retval * 10 + (buffer[i] - '0');
     }
 
-    if (length < 19)
-        return retval;
+    unsigned long long result;
+    try {
+        result = std::stoull(buffer);
+    } catch (const std::exception&) {
+        in.quit(_pe, ("Expected unsigned integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
+    } catch (...) {
+        in.quit(_pe, ("Expected unsigned integer, but \"" + __testlib_part(buffer) + "\" found").c_str());
+    }
 
-    if (length == 20 && strcmp(buffer, "18446744073709551615") > 0)
-        in.quit(_pe, ("Expected unsigned int64, but \"" + __testlib_part(buffer) + "\" found").c_str());
-
-    if (equals(retval, buffer))
-        return retval;
-    else
-        in.quit(_pe, ("Expected unsigned int64, but \"" + __testlib_part(buffer) + "\" found").c_str());
+    return result;
 }
 
 static inline long long stringToUnsignedLongLong(InStream &in, const std::string& buffer) {
@@ -3720,14 +3931,19 @@ long long InStream::readLong(long long minv, long long maxv, const std::string &
         }
     }
 
-    if (strict && !variableName.empty())
+    if (strict && !variableName.empty()) {
         validator.addBoundsHit(variableName, ValidatorBoundsHit(minv == result, maxv == result));
+        validator.adjustConstantBounds(variableName, minv, maxv);
+        validator.addVariable(variableName);
+    }
 
     return result;
 }
 
 std::vector<long long>
 InStream::readLongs(int size, long long minv, long long maxv, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readLongs, readLong(minv, maxv, variablesName), long long, true)
 }
 
@@ -3761,14 +3977,19 @@ InStream::readUnsignedLong(unsigned long long minv, unsigned long long maxv, con
         }
     }
 
-    if (strict && !variableName.empty())
+    if (strict && !variableName.empty()) {
         validator.addBoundsHit(variableName, ValidatorBoundsHit(minv == result, maxv == result));
+        validator.adjustConstantBounds(variableName, minv, maxv);
+        validator.addVariable(variableName);
+    }
 
     return result;
 }
 
 std::vector<unsigned long long> InStream::readUnsignedLongs(int size, unsigned long long minv, unsigned long long maxv,
                                                             const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readUnsignedLongs, readUnsignedLong(minv, maxv, variablesName), unsigned long long, true)
 }
 
@@ -3807,8 +4028,11 @@ int InStream::readInt(int minv, int maxv, const std::string &variableName) {
         }
     }
 
-    if (strict && !variableName.empty())
+    if (strict && !variableName.empty()) {
         validator.addBoundsHit(variableName, ValidatorBoundsHit(minv == result, maxv == result));
+        validator.adjustConstantBounds(variableName, minv, maxv);
+        validator.addVariable(variableName);
+    }
 
     return result;
 }
@@ -3818,6 +4042,8 @@ int InStream::readInteger(int minv, int maxv, const std::string &variableName) {
 }
 
 std::vector<int> InStream::readInts(int size, int minv, int maxv, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readInts, readInt(minv, maxv, variablesName), int, true)
 }
 
@@ -3826,6 +4052,8 @@ std::vector<int> InStream::readInts(int size, int indexBase) {
 }
 
 std::vector<int> InStream::readIntegers(int size, int minv, int maxv, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readIntegers, readInt(minv, maxv, variablesName), int, true)
 }
 
@@ -3866,17 +4094,22 @@ double InStream::readReal(double minv, double maxv, const std::string &variableN
         }
     }
 
-    if (strict && !variableName.empty())
+    if (strict && !variableName.empty()) {
         validator.addBoundsHit(variableName, ValidatorBoundsHit(
                 doubleDelta(minv, result) < ValidatorBoundsHit::EPS,
                 doubleDelta(maxv, result) < ValidatorBoundsHit::EPS
         ));
-
+        validator.adjustConstantBounds(variableName, minv, maxv);
+        validator.addVariable(variableName);
+    }
+    
     return result;
 }
 
 std::vector<double>
 InStream::readReals(int size, double minv, double maxv, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readReals, readReal(minv, maxv, variablesName), double, true)
 }
 
@@ -3890,6 +4123,8 @@ double InStream::readDouble(double minv, double maxv, const std::string &variabl
 
 std::vector<double>
 InStream::readDoubles(int size, double minv, double maxv, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readDoubles, readDouble(minv, maxv, variablesName), double, true)
 }
 
@@ -3925,11 +4160,14 @@ double InStream::readStrictReal(double minv, double maxv,
         }
     }
 
-    if (strict && !variableName.empty())
+    if (strict && !variableName.empty()) {
         validator.addBoundsHit(variableName, ValidatorBoundsHit(
                 doubleDelta(minv, result) < ValidatorBoundsHit::EPS,
                 doubleDelta(maxv, result) < ValidatorBoundsHit::EPS
         ));
+        validator.adjustConstantBounds(variableName, minv, maxv);
+        validator.addVariable(variableName);
+    }
 
     return result;
 }
@@ -3937,6 +4175,8 @@ double InStream::readStrictReal(double minv, double maxv,
 std::vector<double> InStream::readStrictReals(int size, double minv, double maxv,
                                               int minAfterPointDigitCount, int maxAfterPointDigitCount,
                                               const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readStrictReals,
                        readStrictReal(minv, maxv, minAfterPointDigitCount, maxAfterPointDigitCount, variablesName),
                        double, true)
@@ -3953,6 +4193,8 @@ double InStream::readStrictDouble(double minv, double maxv,
 std::vector<double> InStream::readStrictDoubles(int size, double minv, double maxv,
                                                 int minAfterPointDigitCount, int maxAfterPointDigitCount,
                                                 const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readStrictDoubles,
                        readStrictDouble(minv, maxv, minAfterPointDigitCount, maxAfterPointDigitCount, variablesName),
                        double, true)
@@ -4072,6 +4314,7 @@ void InStream::readStringTo(std::string &result) {
                 reader->unreadChar(cur);
                 break;
             }
+            continue;
         }
 
         lastLine = reader->getLine();
@@ -4114,6 +4357,8 @@ void InStream::readStringTo(std::string &result, const pattern &p, const std::st
                       __testlib_part(result) + "\", doesn't correspond to pattern \"" + p.src() + "\"").c_str());
         }
     }
+    if (strict && !variableName.empty())
+        validator.addVariable(variableName);
 }
 
 void InStream::readStringTo(std::string &result, const std::string &ptrn, const std::string &variableName) {
@@ -4127,6 +4372,8 @@ std::string InStream::readString(const pattern &p, const std::string &variableNa
 
 std::vector<std::string>
 InStream::readStrings(int size, const pattern &p, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readStrings, readString(p, variablesName), std::string, false)
 }
 
@@ -4138,6 +4385,8 @@ std::string InStream::readString(const std::string &ptrn, const std::string &var
 std::vector<std::string>
 InStream::readStrings(int size, const std::string &ptrn, const std::string &variablesName, int indexBase) {
     pattern p(ptrn);
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readStrings, readString(p, variablesName), std::string, false)
 }
 
@@ -4167,6 +4416,8 @@ std::string InStream::readLine(const pattern &p, const std::string &variableName
 
 std::vector<std::string>
 InStream::readLines(int size, const pattern &p, const std::string &variablesName, int indexBase) {
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readLines, readString(p, variablesName), std::string, false)
 }
 
@@ -4177,6 +4428,8 @@ std::string InStream::readLine(const std::string &ptrn, const std::string &varia
 std::vector<std::string>
 InStream::readLines(int size, const std::string &ptrn, const std::string &variablesName, int indexBase) {
     pattern p(ptrn);
+    if (strict && !variablesName.empty())
+        validator.addVariable(variablesName);
     __testlib_readMany(readLines, readString(p, variablesName), std::string, false)
 }
 
@@ -4213,9 +4466,26 @@ NORETURN void quit(TResult result, const char *msg) {
     ouf.quit(result, msg);
 }
 
+double __testlib_preparePoints(double points_) {
+    volatile double points = points_;
+    if (__testlib_isNaN(points))
+        quit(_fail, "Parameter 'points' can't be nan");
+    if (__testlib_isInfinite(points))
+        quit(_fail, "Parameter 'points' can't be infinite");
+    if (points < -1E-8)
+        quit(_fail, "Parameter 'points' can't be negative");
+    if (points <= 0.0)
+        points = +0.0;
+    if (points > 1E6 + 1E-8)
+        quit(_fail, "Parameter 'points' can't be greater than 1E6");
+    if (points >= 1E6)
+        points = 1E6;
+    return points;
+}
+
 NORETURN void __testlib_quitp(double points, const char *message) {
-    __testlib_points = points;
-    std::string stringPoints = removeDoubleTrailingZeroes(format("%.10f", points));
+    __testlib_points = __testlib_preparePoints(points);
+    std::string stringPoints = removeDoubleTrailingZeroes(testlib_format_("%.10f", __testlib_points));
 
     std::string quitMessage;
     if (NULL == message || 0 == strlen(message))
@@ -4227,8 +4497,8 @@ NORETURN void __testlib_quitp(double points, const char *message) {
 }
 
 NORETURN void __testlib_quitp(int points, const char *message) {
-    __testlib_points = points;
-    std::string stringPoints = format("%d", points);
+    __testlib_points = __testlib_preparePoints(points);
+    std::string stringPoints = testlib_format_("%d", points);
 
     std::string quitMessage;
     if (NULL == message || 0 == strlen(message))
@@ -4268,9 +4538,9 @@ template<typename F>
 #ifdef __GNUC__
 __attribute__ ((format (printf, 2, 3)))
 #endif
-NORETURN void quitp(F points, const char *format, ...) {
-    FMT_TO_RESULT(format, format, message);
-    quitp(points, message);
+NORETURN void quitp(F _pts, const char *_fmt, ...) {
+    FMT_TO_RESULT(_fmt, _fmt, _message);
+    quitp(_pts, _message);
 }
 
 #ifdef __GNUC__
@@ -4294,7 +4564,7 @@ void quitif(bool condition, TResult result, const char *format, ...) {
 NORETURN void __testlib_help() {
     InStream::textColor(InStream::LightCyan);
     std::fprintf(stderr, "TESTLIB %s, https://github.com/MikeMirzayanov/testlib/ ", VERSION);
-    std::fprintf(stderr, "by Mike Mirzayanov, copyright(c) 2005-2020\n");
+    std::fprintf(stderr, "by Mike Mirzayanov, copyright(c) 2005-2026\n");
     std::fprintf(stderr, "Checker name: \"%s\"\n", checkerName.c_str());
     InStream::textColor(InStream::LightGray);
 
@@ -4408,6 +4678,30 @@ void registerGen(int argc, char *argv[]) {
 }
 #endif
 
+void setAppesModeEncoding(std::string value) {
+    static const char* const ENCODINGS[] = {"ascii", "utf-7", "utf-8", "utf-16", "utf-16le", "utf-16be", "utf-32", "utf-32le", "utf-32be", "iso-8859-1", 
+"iso-8859-2", "iso-8859-3", "iso-8859-4", "iso-8859-5", "iso-8859-6", "iso-8859-7", "iso-8859-8", "iso-8859-9", "iso-8859-10", "iso-8859-11", 
+"iso-8859-13", "iso-8859-14", "iso-8859-15", "iso-8859-16", "windows-1250", "windows-1251", "windows-1252", "windows-1253", "windows-1254", "windows-1255", 
+"windows-1256", "windows-1257", "windows-1258", "gb2312", "gbk", "gb18030", "big5", "shift-jis", "euc-jp", "euc-kr", 
+"euc-cn", "euc-tw", "koi8-r", "koi8-u", "tis-620", "ibm437", "ibm850", "ibm852", "ibm855", "ibm857", 
+"ibm860", "ibm861", "ibm862", "ibm863", "ibm865", "ibm866", "ibm869", "macroman", "maccentraleurope", "maciceland", 
+"maccroatian", "macromania", "maccyrillic", "macukraine", "macgreek", "macturkish", "machebrew", "macarabic", "macthai", "hz-gb-2312", 
+"iso-2022-jp", "iso-2022-kr", "iso-2022-cn", "armscii-8", "tscii", "iscii", "viscii", "geostd8", "cp949", "cp874", 
+"cp1006", "cp775", "cp858", "cp737", "cp853", "cp856", "cp922", "cp1046", "cp1125", "cp1131", 
+"ptcp154", "koi8-t", "koi8-ru", "mulelao-1", "cp1133", "iso-ir-166", "tcvn", "iso-ir-14", "iso-ir-87", "iso-ir-159"};
+    
+    value = lowerCase(value);
+    bool valid = false;
+    for (size_t i = 0; i < sizeof(ENCODINGS) / sizeof(ENCODINGS[0]); i++)
+        if (value == ENCODINGS[i]) {
+            valid = true;
+            break;
+        }
+    if (!valid)
+        quit(_fail, "Unexpected encoding for setAppesModeEncoding(encoding)");
+    ::appesModeEncoding = value;
+}
+
 void registerInteraction(int argc, char *argv[]) {
     __testlib_ensuresPreconditions();
     __testlib_set_testset_and_group(argc, argv);
@@ -4520,7 +4814,7 @@ void registerValidation(int argc, char *argv[]) {
             if (i + 1 < argc) {
                 long long testCase = stringToLongLong(inf, argv[++i]);
                 if (testCase < 1 || testCase >= __TESTLIB_MAX_TEST_CASE)
-                    quit(_fail, format("Argument testCase should be between 1 and %d, but ", __TESTLIB_MAX_TEST_CASE)
+                    quit(_fail, testlib_format_("Argument testCase should be between 1 and %d, but ", __TESTLIB_MAX_TEST_CASE)
                         + toString(testCase) + " found");
                 validator.setTestCase(int(testCase));
             } else
@@ -4623,6 +4917,7 @@ void registerTestlibCmd(int argc, char *argv[]) {
         appesMode = false;
     }
 
+#ifndef EJUDGE
     if (argc == 5) {
         resultName = args[4];
         appesMode = false;
@@ -4637,16 +4932,19 @@ void registerTestlibCmd(int argc, char *argv[]) {
             appesMode = true;
         }
     }
+#endif
 
-    #ifdef BOCA_SUPPORT
-    inf.init(argv[3], _input);
-    ouf.init(argv[1], _output);
-    ans.init(argv[2], _answer);
-    #else
-    inf.init(argv[1], _input);
-    ouf.init(argv[2], _output);
-    ans.init(argv[3], _answer);
-    #endif
+#ifdef BOCA_SUPPORT
+    inf.init(args[3], _input);
+    ouf.init(args[1], _output);
+    ouf.skipBom();
+    ans.init(args[2], _answer);
+#else
+    inf.init(args[1], _input);
+    ouf.init(args[2], _output);
+    ouf.skipBom();
+    ans.init(args[3], _answer);
+#endif
 }
 
 void registerTestlib(int argc, ...) {
@@ -4681,10 +4979,10 @@ static inline void __testlib_ensure(bool cond, const char *msg) {
         quit(_fail, msg);
 }
 
-#define ensure(cond) __testlib_ensure(cond, "Condition failed: \"" #cond "\"")
-#define STRINGIZE_DETAIL(x) #x
-#define STRINGIZE(x) STRINGIZE_DETAIL(x)
-#define ensure_ext(cond) __testlib_ensure(cond, "Line " STRINGIZE(__LINE__) ": Condition failed: \"" #cond "\"")
+#define ensure(cond) __testlib_ensure((cond), "Condition failed: \"" #cond "\"")
+#define STRINGIZE_DETAIL(x) (#x)
+#define STRINGIZE(x) STRINGIZE_DETAIL((x))
+#define ensure_ext(cond) __testlib_ensure((cond), "Line " STRINGIZE(__LINE__) ": Condition failed: \"" #cond "\"")
 
 #ifdef __GNUC__
 __attribute__ ((format (printf, 2, 3)))
@@ -4772,22 +5070,8 @@ void srand(unsigned int seed) RAND_THROW_STATEMENT
 
 void startTest(int test) {
     const std::string testFileName = vtos(test);
-    if (NULL == freopen(testFileName.c_str(), "wt", stdout))
+    if (NULL == testlib_freopen_(testFileName.c_str(), "wt", stdout))
         __testlib_fail("Unable to write file '" + testFileName + "'");
-}
-
-inline std::string upperCase(std::string s) {
-    for (size_t i = 0; i < s.length(); i++)
-        if ('a' <= s[i] && s[i] <= 'z')
-            s[i] = char(s[i] - 'a' + 'A');
-    return s;
-}
-
-inline std::string lowerCase(std::string s) {
-    for (size_t i = 0; i < s.length(); i++)
-        if ('A' <= s[i] && s[i] <= 'Z')
-            s[i] = char(s[i] - 'A' + 'a');
-    return s;
 }
 
 inline std::string compress(const std::string &s) {
@@ -4808,37 +5092,37 @@ inline std::string englishEnding(int x) {
 }
 
 template<typename _ForwardIterator, typename _Separator>
-std::string join(_ForwardIterator first, _ForwardIterator last, _Separator separator) {
-    std::stringstream ss;
-    bool repeated = false;
-    for (_ForwardIterator i = first; i != last; i++) {
-        if (repeated)
-            ss << separator;
+std::string join(_ForwardIterator _first, _ForwardIterator _last, _Separator _separator) {
+    std::stringstream _ss;
+    bool _repeated = false;
+    for (_ForwardIterator _i = _first; _i != _last; _i++) {
+        if (_repeated)
+            _ss << _separator;
         else
-            repeated = true;
-        ss << *i;
+            _repeated = true;
+        _ss << *_i;
     }
-    return ss.str();
+    return _ss.str();
 }
 
 template<typename _ForwardIterator>
-std::string join(_ForwardIterator first, _ForwardIterator last) {
-    return join(first, last, ' ');
+std::string join(_ForwardIterator _first, _ForwardIterator _last) {
+    return join(_first, _last, ' ');
 }
 
 template<typename _Collection, typename _Separator>
-std::string join(const _Collection &collection, _Separator separator) {
-    return join(collection.begin(), collection.end(), separator);
+std::string join(const _Collection &_collection, _Separator _separator) {
+    return join(_collection.begin(), _collection.end(), _separator);
 }
 
 template<typename _Collection>
-std::string join(const _Collection &collection) {
-    return join(collection, ' ');
+std::string join(const _Collection &_collection) {
+    return join(_collection, ' ');
 }
 
 /**
  * Splits string s by character separator returning exactly k+1 items,
- * where k is the number of separator occurences.
+ * where k is the number of separator occurrences.
  */
 std::vector<std::string> split(const std::string &s, char separator) {
     std::vector<std::string> result;
@@ -4855,7 +5139,7 @@ std::vector<std::string> split(const std::string &s, char separator) {
 
 /**
  * Splits string s by character separators returning exactly k+1 items,
- * where k is the number of separator occurences.
+ * where k is the number of separator occurrences.
  */
 std::vector<std::string> split(const std::string &s, const std::string &separators) {
     if (separators.empty())
@@ -4925,17 +5209,17 @@ std::vector<std::string> tokenize(const std::string &s, const std::string &separ
 NORETURN void __testlib_expectedButFound(TResult result, std::string expected, std::string found, const char *prepend) {
     std::string message;
     if (strlen(prepend) != 0)
-        message = format("%s: expected '%s', but found '%s'",
+        message = testlib_format_("%s: expected '%s', but found '%s'",
                          compress(prepend).c_str(), compress(expected).c_str(), compress(found).c_str());
     else
-        message = format("expected '%s', but found '%s'",
+        message = testlib_format_("expected '%s', but found '%s'",
                          compress(expected).c_str(), compress(found).c_str());
     quit(result, message);
 }
 
 NORETURN void __testlib_expectedButFound(TResult result, double expected, double found, const char *prepend) {
-    std::string expectedString = removeDoubleTrailingZeroes(format("%.12f", expected));
-    std::string foundString = removeDoubleTrailingZeroes(format("%.12f", found));
+    std::string expectedString = removeDoubleTrailingZeroes(testlib_format_("%.12f", expected));
+    std::string foundString = removeDoubleTrailingZeroes(testlib_format_("%.12f", found));
     __testlib_expectedButFound(result, expectedString, foundString, prepend);
 }
 
@@ -4943,11 +5227,11 @@ template<typename T>
 #ifdef __GNUC__
 __attribute__ ((format (printf, 4, 5)))
 #endif
-NORETURN void expectedButFound(TResult result, T expected, T found, const char *prependFormat = "", ...) {
-    FMT_TO_RESULT(prependFormat, prependFormat, prepend);
-    std::string expectedString = vtos(expected);
-    std::string foundString = vtos(found);
-    __testlib_expectedButFound(result, expectedString, foundString, prepend.c_str());
+NORETURN void expectedButFound(TResult _result, T _expected, T _found, const char *_prependFormat = "", ...) {
+    FMT_TO_RESULT(_prependFormat, _prependFormat, _prepend);
+    std::string _expectedString = vtos(_expected);
+    std::string _foundString = vtos(_found);
+    __testlib_expectedButFound(_result, _expectedString, _foundString, _prepend.c_str());
 }
 
 template<>
@@ -4966,8 +5250,8 @@ __attribute__ ((format (printf, 4, 5)))
 #endif
 NORETURN void expectedButFound<double>(TResult result, double expected, double found, const char *prependFormat, ...) {
     FMT_TO_RESULT(prependFormat, prependFormat, prepend);
-    std::string expectedString = removeDoubleTrailingZeroes(format("%.12f", expected));
-    std::string foundString = removeDoubleTrailingZeroes(format("%.12f", found));
+    std::string expectedString = removeDoubleTrailingZeroes(testlib_format_("%.12f", expected));
+    std::string foundString = removeDoubleTrailingZeroes(testlib_format_("%.12f", found));
     __testlib_expectedButFound(result, expectedString, foundString, prepend.c_str());
 }
 
@@ -5023,19 +5307,19 @@ struct __testlib_enable_if<true, T> {
 };
 
 template<typename T>
-typename __testlib_enable_if<!is_iterable<T>::value, void>::type __testlib_print_one(const T &t) {
-    std::cout << t;
+typename __testlib_enable_if<!is_iterable<T>::value, void>::type __testlib_print_one(const T &_t) {
+    std::cout << _t;
 }
 
 template<typename T>
-typename __testlib_enable_if<is_iterable<T>::value, void>::type __testlib_print_one(const T &t) {
-    bool first = true;
-    for (typename T::const_iterator i = t.begin(); i != t.end(); i++) {
-        if (first)
-            first = false;
+typename __testlib_enable_if<is_iterable<T>::value, void>::type __testlib_print_one(const T &_t) {
+    bool _first = true;
+    for (typename T::const_iterator _i = _t.begin(); _i != _t.end(); _i++) {
+        if (_first)
+            _first = false;
         else
             std::cout << " ";
-        std::cout << *i;
+        std::cout << *_i;
     }
 }
 
@@ -5046,14 +5330,14 @@ __testlib_print_one<std::string>(const std::string &t) {
 }
 
 template<typename A, typename B>
-void __println_range(A begin, B end) {
-    bool first = true;
-    for (B i = B(begin); i != end; i++) {
-        if (first)
-            first = false;
+void __println_range(A _begin, B _end) {
+    bool _first = true;
+    for (B _i = B(_begin); _i != _end; _i++) {
+        if (_first)
+            _first = false;
         else
             std::cout << " ";
-        __testlib_print_one(*i);
+        __testlib_print_one(*_i);
     }
     std::cout << std::endl;
 }
@@ -5080,22 +5364,91 @@ struct is_iterator<T, typename __testlib_enable_if<std::is_array<T>::value>::typ
     static const bool value = false;
 };
 
+// println(a, b) prints the range [a, b) only if b is an iterator and __println_range can start from a:
+// println(n, flag ? "YES" : "NO") prints two values. If b is not an iterator, a is not inspected at all.
+template<typename A, typename B, bool = is_iterator<B>::value>
+struct __testlib_is_range {
+    // __println_range takes a copy of const A&, then constructs B from that local lvalue.
+    typedef typename std::decay<const A>::type Begin;
+    typedef typename std::decay<const B>::type End;
+    static const bool legacy = std::is_convertible<A, B>::value || std::is_pointer<A>::value;
+    struct ExplicitRange : std::conditional<
+        std::is_convertible<const A &, Begin>::value && std::is_convertible<const B &, End>::value,
+        std::is_constructible<End, Begin &>, std::false_type>::type {};
+    // Do not inspect explicit constructors for an existing range.
+    typedef typename std::conditional<!legacy, ExplicitRange, std::false_type>::type Range;
+    static const bool value = legacy || Range::value;
+};
+
 template<typename A, typename B>
-typename __testlib_enable_if<!is_iterator<B>::value, void>::type println(const A &a, const B &b) {
+struct __testlib_is_range<A, B, false> {
+    static const bool value = false;
+};
+
+#if __cplusplus >= 201103L || (defined(_MSC_VER) && _MSC_VER >= 1800)
+inline void __testlib_print_line_rest() {
+    std::cout << std::endl;
+}
+
+template<typename T, typename... Args>
+void __testlib_print_line_rest(const T &_value, const Args&... _args) {
+    std::cout << " ";
+    __testlib_print_one(_value);
+    __testlib_print_line_rest(_args...);
+}
+#endif
+
+#if __cplusplus >= 201103L || (defined(_MSC_VER) && _MSC_VER >= 1800)
+// C++23: Args&& beats std::println on mutable lvalues; the const& overloads below serve the rest:
+// explicit template arguments (the empty int&... pack keeps them away) and calls where Args&& would
+// bind exactly like const& (only const lvalues and functions).
+#if __cplusplus > 202002L || (defined(_MSVC_LANG) && _MSVC_LANG > 202002L)
+template<typename... Ts>
+constexpr bool __testlib_all_const_lvalues = ((std::is_lvalue_reference<Ts>::value && std::is_same<typename std::remove_reference<Ts>::type, const typename std::remove_reference<Ts>::type>::value) && ...);
+
+template<int&... ExplicitArgumentBarrier, typename A, typename B>
+typename __testlib_enable_if<!__testlib_is_range<A, typename std::remove_reference<B>::type>::value && !__testlib_all_const_lvalues<B>, void>::type
+println(const A &_a, B &&_b) {
+    __testlib_print_one(_a);
+    __testlib_print_line_rest(_b);
+}
+
+template<int&... ExplicitArgumentBarrier, typename A, typename B, typename C, typename... Args>
+typename __testlib_enable_if<!__testlib_all_const_lvalues<B, C, Args...>, void>::type
+println(const A &_a, B &&_b, C &&_c, Args&&... _args) {
+    __testlib_print_one(_a);
+    __testlib_print_line_rest(_b, _c, _args...);
+}
+#endif
+template<typename A, typename B>
+typename __testlib_enable_if<!__testlib_is_range<A, B>::value, void>::type println(const A &_a, const B &_b) {
+    __testlib_print_one(_a);
+    __testlib_print_line_rest(_b);
+}
+
+template<typename A, typename B, typename C, typename... Args>
+void println(const A &_a, const B &_b, const C &_c, const Args&... _args) {
+    __testlib_print_one(_a);
+    __testlib_print_line_rest(_b, _c, _args...);
+}
+#else
+template<typename A, typename B>
+typename __testlib_enable_if<!__testlib_is_range<A, B>::value, void>::type println(const A &a, const B &b) {
     __testlib_print_one(a);
     std::cout << " ";
     __testlib_print_one(b);
     std::cout << std::endl;
 }
+#endif
 
 template<typename A, typename B>
-typename __testlib_enable_if<is_iterator<B>::value, void>::type println(const A &a, const B &b) {
-    __println_range(a, b);
+typename __testlib_enable_if<__testlib_is_range<A, B>::value, void>::type println(const A &_a, const B &_b) {
+    __println_range(_a, _b);
 }
 
 template<typename A>
-void println(const A *a, const A *b) {
-    __println_range(a, b);
+void println(const A *_a, const A *_b) {
+    __println_range(_a, _b);
 }
 
 template<>
@@ -5107,11 +5460,12 @@ void println<char>(const char *a, const char *b) {
 }
 
 template<typename T>
-void println(const T &x) {
-    __testlib_print_one(x);
+void println(const T &_x) {
+    __testlib_print_one(_x);
     std::cout << std::endl;
 }
 
+#if __cplusplus < 201103L && (!defined(_MSC_VER) || _MSC_VER < 1800)
 template<typename A, typename B, typename C>
 void println(const A &a, const B &b, const C &c) {
     __testlib_print_one(a);
@@ -5181,6 +5535,7 @@ void println(const A &a, const B &b, const C &c, const D &d, const E &e, const F
     __testlib_print_one(g);
     std::cout << std::endl;
 }
+#endif
 
 /* opts */
 
@@ -5347,7 +5702,7 @@ std::string __testlib_keyToOpts(const std::string &key) {
 }
 
 template<typename T>
-T optValueToIntegral(const std::string &s, bool nonnegative);
+T optValueToIntegral(const std::string &_text, bool _nonnegative);
 
 long double optValueToLongDouble(const std::string &s);
 
@@ -5414,31 +5769,31 @@ std::string parseExponentialOptValue(const std::string &s) {
 }
 
 template<typename T>
-T optValueToIntegral(const std::string &s_, bool nonnegative) {
-    std::string s(parseExponentialOptValue(s_));
-    if (s.empty())
-        __testlib_fail("Opts: expected integer but '" + compress(s_) + "' found");
-    T value = 0;
-    long double about = 0.0;
-    signed char sign = +1;
-    size_t pos = 0;
-    if (s[pos] == '-') {
-        if (nonnegative)
-            __testlib_fail("Opts: expected non-negative integer but '" + compress(s_) + "' found");
-        sign = -1;
-        pos++;
+T optValueToIntegral(const std::string &_text, bool _nonnegative) {
+    std::string _s(parseExponentialOptValue(_text));
+    if (_s.empty())
+        __testlib_fail("Opts: expected integer but '" + compress(_text) + "' found");
+    T _value = 0;
+    long double _about = 0.0;
+    signed char _sign = +1;
+    size_t _pos = 0;
+    if (_s[_pos] == '-') {
+        if (_nonnegative)
+            __testlib_fail("Opts: expected non-negative integer but '" + compress(_text) + "' found");
+        _sign = -1;
+        _pos++;
     }
-    for (size_t i = pos; i < s.length(); i++) {
-        if (s[i] < '0' || s[i] > '9')
-            __testlib_fail("Opts: expected integer but '" + compress(s_) + "' found");
-        value = value * 10 + s[i] - '0';
-        about = about * 10 + s[i] - '0';
+    for (size_t _i = _pos; _i < _s.length(); _i++) {
+        if (_s[_i] < '0' || _s[_i] > '9')
+            __testlib_fail("Opts: expected integer but '" + compress(_text) + "' found");
+        _value = T(_value * 10 + _s[_i] - '0');
+        _about = _about * 10 + _s[_i] - '0';
     }
-    value *= sign;
-    about *= sign;
-    if (fabsl(value - about) > 0.1)
-        __testlib_fail("Opts: integer overflow: expected integer but '" + compress(s_) + "' found");
-    return value;
+    _value *= _sign;
+    _about *= _sign;
+    if (fabsl(_value - _about) > 0.1)
+        __testlib_fail("Opts: integer overflow: expected integer but '" + compress(_text) + "' found");
+    return _value;
 }
 
 long double optValueToLongDouble(const std::string &s_) {
@@ -5488,7 +5843,7 @@ bool has_opt(const std::string &key) {
     return __testlib_opts.count(key) != 0;
 }
 
-/* About the followings part for opt with 2 and 3 arguments.
+/* About the following part for opt with 2 and 3 arguments.
  * 
  * To parse the argv/opts correctly for a give type (integer, floating point or
  * string), some meta programming must be done to determine the type of
@@ -5541,23 +5896,23 @@ std::string opt(std::false_type /*is_floating_point*/, int index) {
 }
 
 template<typename T>
-T opt(std::true_type /*is_floating_point*/, int index) {
-    return T(optValueToLongDouble(__testlib_indexToArgv(index)));
+T opt(std::true_type /*is_floating_point*/, int _index) {
+    return T(optValueToLongDouble(__testlib_indexToArgv(_index)));
 }
 
 template<typename T, typename U>
-T opt(std::false_type /*is_integral*/, U /*is_unsigned*/, int index) {
-    return opt<T>(std::is_floating_point<T>(), index);
+T opt(std::false_type /*is_integral*/, U /*is_unsigned*/, int _index) {
+    return opt<T>(std::is_floating_point<T>(), _index);
 }
 
 template<typename T>
-T opt(std::true_type /*is_integral*/, std::false_type /*is_unsigned*/, int index) {
-    return optValueToIntegral<T>(__testlib_indexToArgv(index), false);
+T opt(std::true_type /*is_integral*/, std::false_type /*is_unsigned*/, int _index) {
+    return optValueToIntegral<T>(__testlib_indexToArgv(_index), false);
 }
 
 template<typename T>
-T opt(std::true_type /*is_integral*/, std::true_type /*is_unsigned*/, int index) {
-    return optValueToIntegral<T>(__testlib_indexToArgv(index), true);
+T opt(std::true_type /*is_integral*/, std::true_type /*is_unsigned*/, int _index) {
+    return optValueToIntegral<T>(__testlib_indexToArgv(_index), true);
 }
 
 template<>
@@ -5575,8 +5930,8 @@ bool opt(std::true_type /*is_integral*/, std::true_type /*is_unsigned*/, int ind
  * Return the parsed argv by a given index.
  */
 template<typename T>
-T opt(int index) {
-    return opt<T>(std::is_integral<T>(), std::is_unsigned<T>(), index);
+T opt(int _index) {
+    return opt<T>(std::is_integral<T>(), std::is_unsigned<T>(), _index);
 }
 
 /**
@@ -5591,11 +5946,11 @@ std::string opt(int index) {
  * the number of argv, return the given default_value.
  */
 template<typename T>
-T opt(int index, const T &default_value) {
-    if (index >= int(__testlib_argv.size())) {
-        return default_value;
+T opt(int _index, const T &_default_value) {
+    if (_index >= int(__testlib_argv.size())) {
+        return _default_value;
     }
-    return opt<T>(index);
+    return opt<T>(_index);
 }
 
 /**
@@ -5615,23 +5970,23 @@ std::string opt(std::false_type /*is_floating_point*/, const std::string &key) {
 }
 
 template<typename T>
-T opt(std::true_type /*is_integral*/, const std::string &key) {
-    return T(optValueToLongDouble(__testlib_keyToOpts(key)));
+T opt(std::true_type /*is_integral*/, const std::string &_key) {
+    return T(optValueToLongDouble(__testlib_keyToOpts(_key)));
 }
 
 template<typename T, typename U>
-T opt(std::false_type /*is_integral*/, U, const std::string &key) {
-    return opt<T>(std::is_floating_point<T>(), key);
+T opt(std::false_type /*is_integral*/, U, const std::string &_key) {
+    return opt<T>(std::is_floating_point<T>(), _key);
 }
 
 template<typename T>
-T opt(std::true_type /*is_integral*/, std::false_type /*is_unsigned*/, const std::string &key) {
-    return optValueToIntegral<T>(__testlib_keyToOpts(key), false);
+T opt(std::true_type /*is_integral*/, std::false_type /*is_unsigned*/, const std::string &_key) {
+    return optValueToIntegral<T>(__testlib_keyToOpts(_key), false);
 }
 
 template<typename T>
-T opt(std::true_type /*is_integral*/, std::true_type /*is_unsigned*/, const std::string &key) {
-    return optValueToIntegral<T>(__testlib_keyToOpts(key), true);
+T opt(std::true_type /*is_integral*/, std::true_type /*is_unsigned*/, const std::string &_key) {
+    return optValueToIntegral<T>(__testlib_keyToOpts(_key), true);
 }
 
 template<>
@@ -5651,8 +6006,8 @@ bool opt(std::true_type /*is_integral*/, std::true_type /*is_unsigned*/, const s
  * Return the parsed opt by a given key.
  */
 template<typename T>
-T opt(const std::string &key) {
-    return opt<T>(std::is_integral<T>(), std::is_unsigned<T>(), key);
+T opt(const std::string &_key) {
+    return opt<T>(std::is_integral<T>(), std::is_unsigned<T>(), _key);
 }
 
 /**
@@ -5739,7 +6094,7 @@ std::string serializePoints(double points) {
         return "";
     else {
         char c[64];
-        sprintf(c, "%.03lf", points);
+        snprintf(c, 64, "%.03lf", points);
         return c;
     }
 }
@@ -5749,7 +6104,11 @@ double deserializePoints(std::string s) {
         return std::numeric_limits<double>::quiet_NaN();
     else {
         double result;
-        ensuref(sscanf(s.c_str(), "%lf", &result) == 1, "Invalid serialized points");
+#ifdef _MSC_VER
+        ensuref(sscanf_s(s.c_str(), "%lf", &result) == 1, "Invalid serialized points");
+#else
+        ensuref(std::sscanf(s.c_str(), "%lf", &result) == 1, "Invalid serialized points");
+#endif
         return result;
     }                                              
 }
@@ -5888,7 +6247,7 @@ struct TestlibScorerGuard {
 } __testlib_scorer_guard;
 
 void registerScorer(int argc, char *argv[], std::function<double(std::vector<TestResult>)> scorer) {
-    /* Supress unused. */
+    /* Suppress unused. */
     (void)(argc), (void)(argv);
 
     __testlib_ensuresPreconditions();
@@ -5913,11 +6272,11 @@ void registerScorer(int argc, char *argv[], std::function<double(std::vector<Tes
  * turn it off.
  */
 template<typename T>
-T opt(const std::string &key, const T &default_value) {
-    if (!has_opt(key)) {
-        return default_value;
+T opt(const std::string &_key, const T &_default_value) {
+    if (!has_opt(_key)) {
+        return _default_value;
     }
-    return opt<T>(key);
+    return opt<T>(_key);
 }
 
 /**
@@ -5942,7 +6301,7 @@ std::string opt(const std::string &key, const std::string &default_value) {
 void ensureNoUnusedOpts() {
     for (const auto &opt: __testlib_opts) {
         if (!opt.second.used) {
-            __testlib_fail(format("Opts: unused key '%s'", compress(opt.first).c_str()));
+            __testlib_fail(testlib_format_("Opts: unused key '%s'", compress(opt.first).c_str()));
         }
     }
 }
@@ -5958,6 +6317,74 @@ void TestlibFinalizeGuard::autoEnsureNoUnusedOpts() {
 }
 
 TestlibFinalizeGuard testlibFinalizeGuard;
-
 #endif
+
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+std::string testlib_format_(const char *fmt, ...) {
+    FMT_TO_RESULT(fmt, fmt, result);
+    return result;
+}
+
+std::string testlib_format_(const std::string fmt, ...) {
+    FMT_TO_RESULT(fmt, fmt.c_str(), result);
+    return result;
+}
+
+#if defined(__cpp_lib_format)
+    #define TESTLIB_INTERNAL_HAS_STD_FORMAT
+#elif (defined(__cplusplus) && __cplusplus >= 202002L) || (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L)
+    #if defined(__has_include)
+        #if __has_include(<format>)
+            #define TESTLIB_INTERNAL_HAS_STD_FORMAT
+        #endif
+    #endif
+#endif
+
+#ifdef TESTLIB_INTERNAL_HAS_STD_FORMAT
+// Copies the arguments once, so both passes see the same values (%n). The trailing 0 is ignored by
+// snprintf and keeps -Wformat-security quiet for a format without arguments.
+template <typename... Args>
+std::string __testlib_format_values(const char* _fmt, Args... _args) {
+    int _size = std::snprintf(NULL, 0, _fmt, _args..., 0);
+    if (_size < 0)
+        __testlib_fail("format(): formatting failed");
+    std::vector<char> _buffer(size_t(_size) + 1);
+    int _written = std::snprintf(_buffer.data(), _buffer.size(), _fmt, _args..., 0);
+    if (_written < 0)
+        __testlib_fail("format(): formatting failed");
+    return std::string(_buffer.data());
+}
+
+template <typename... Args>
+std::string format(const char* _fmt, Args&&... _args) {
+    return __testlib_format_values(_fmt, _args...);
+}
+
+template <typename... Args>
+std::string format(const std::string _fmt, Args&&... _args) {
+    return __testlib_format_values(_fmt.c_str(), _args...);
+}
+#else
+#ifdef __GNUC__
+__attribute__ ((format (printf, 1, 2)))
+#endif
+std::string format(const char *fmt, ...) {
+    FMT_TO_RESULT(fmt, fmt, result);
+    if (__testlib_format_result < 0)
+        __testlib_fail("format(): formatting failed");
+    return result;
+}
+
+std::string format(const std::string fmt, ...) {
+    FMT_TO_RESULT(fmt, fmt.c_str(), result);
+    if (__testlib_format_result < 0)
+        __testlib_fail("format(): formatting failed");
+    return result;
+}
+#endif
+
+#undef TESTLIB_INTERNAL_HAS_STD_FORMAT
+
 #endif
