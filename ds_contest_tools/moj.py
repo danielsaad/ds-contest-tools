@@ -205,18 +205,21 @@ class moj_converter:
         check_subprocess_output(p, 'Failed to adjust checker with MOJ CLI.')
 
     def adjust_title(self) -> None:
-        """Update the title inside .moj-id when the file is present."""
+        """Update or create .moj-id with the problem title and markdown format."""
         moj_id_path = os.path.join(self.output_folder, '.moj-id')
-        if not os.path.isfile(moj_id_path):
-            warning_log(f'No .moj-id file found at {moj_id_path}, skipping title adjustment.')
-            return
-        info_log(f'Adjusting title in {moj_id_path}')
-        with open(moj_id_path, 'r+', encoding='utf-8') as f:
-            data = json.load(f)
-            data['title'] = self.problem_metadata['problem']['title']
-            f.seek(0)
-            json.dump(data, f, indent=4)
-            f.truncate()
+        title = self.problem_metadata['problem']['title']
+        if os.path.isfile(moj_id_path):
+            info_log(f'Adjusting title in {moj_id_path}')
+            with open(moj_id_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+        else:
+            info_log(f'Creating {moj_id_path}')
+            data = {}
+        data['title'] = title
+        data['format'] = 'md'
+        with open(moj_id_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=4, ensure_ascii=False)
+            f.write('\n')
 
     def remove_dummy_python_sol(self) -> None:
         """Remove sols/good/sol.py only if it is not a legitimate AC solution."""
