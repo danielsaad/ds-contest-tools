@@ -62,8 +62,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Modificado
 
 - Alterada a licença do projeto de MIT para **GNU GPL v3 (`GPL-3.0-or-later`)** em `LICENSE`, `pyproject.toml`, `README.md`, `docs/license.md` e `docs/documentation.md` (versões `<= 1.4.0` já publicadas permanecem sob MIT).
-
 - Revisão geral do `README.md` e da documentação em `docs/` (`index.md`, `installation.md`, `overview.md`, `commands.md`, `documentation.md` e `release-notes.md`), alinhando todas as páginas com a versão `1.4.0`: inclusão de MOJ, 10 linguagens suportadas, sistema de build integrado (sem dependência de `make`), `build.compiler_flags`, `--debug`, `dsct test` e testes unitários, formato `icpc`, correção de exemplos/flags (`-a`, `--output_dir`, `--manual_tests`, `-nv`/`--no-verify` no `contest`, `display_limits`) e sincronização de `docs/release-notes.md`.
+
+### Removido
+
+- Removida a medição basal de memória da VM (`vm_memory_usage`, `Solution.__measure_vm_usage()`, `Solution._execute_command()`, `languages.get_vm_test_command()` e os assets `VmMemoryTest.{java,class}`, `vm_memory_test.py` e `vm_memory_test.js`). O monitoramento em `checker.py` e o relatório HTML em `util/htmlutils.py` agora utilizam exclusivamente o RSS real do processo, alinhado ao comportamento de juízes online e eliminando a inconsistência entre casos individuais e totais.
 
 ## [1.4.0] - 28/12/2026
 

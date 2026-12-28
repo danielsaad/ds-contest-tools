@@ -37,7 +37,6 @@ class Solution:
         self.__expected_result: str = expected_result
         self.__solution_exec_file_path: str = self.set_solution_file_path(
             problem_folder)
-        self.__vm_memory_usage: float = self.__measure_vm_usage()
         self.__output_path: str = self.__generate_output_folder()
         self.__solution_status: ProblemAnswer = None
         self.__statistics: Statistic = None
@@ -75,16 +74,6 @@ class Solution:
             str: The path to the solution executable file.
         """
         return self.__solution_exec_file_path
-
-    @property
-    def vm_memory_usage(self) -> float:
-        """
-        Gets the memory usage of the solution in bytes.
-
-        Returns:
-            float: The memory usage of the solution in bytes.
-        """
-        return self.__vm_memory_usage
 
     @property
     def output_path(self) -> str:
@@ -240,68 +229,3 @@ class Solution:
         output_folder: str = os.path.join(
             root_tmp_path, self.get_file_extension(), self.get_binary_name())
         return output_folder
-
-    def _execute_command(self, pid, memory_used, exec_args: list[str]) -> str:
-        """
-        Executes a command on the terminal and returns the output.
-
-        Args:
-            pid (Queue): The process id of the executed command.
-            memory_used (Value): The memory used by the executed command.
-            exec_args (list[str]): The command to execute.
-
-
-        Returns:
-            str: The output of the command.
-        """
-        from multiprocessing import Pipe
-        import subprocess
-
-        conn_sender, conn_recv = Pipe()
-        memory_info: tuple = (0, 0)
-        p: subprocess.Popen = subprocess.Popen(exec_args)
-        pid.put([p.pid, conn_sender])
-        try:
-            p.communicate(timeout=0.2)
-        except subprocess.TimeoutExpired:
-            p.kill()
-            p.communicate()
-        finally:
-            memory_info = conn_recv.recv()
-        conn_sender.close()
-        conn_recv.close()
-
-        memory_used.value = memory_info[0]
-        return
-
-    def __measure_vm_usage(self) -> int:
-        """
-        Returns the memory usage of the solution in Megabytes.
-
-        Returns:
-            int: The memory usage of the solution in Megabytes.
-        """
-        from math import inf
-        from ds_contest_tools.checker import memory_monitor
-        from ds_contest_tools.languages import get_vm_test_command
-        from multiprocessing import Process, Event, Manager, Queue, Value
-
-        exec_args: list[str] | None = get_vm_test_command(self.get_file_extension())
-        memory_used: Value = Value('i', 0)
-        if exec_args is None:
-            return memory_used.value
-
-        with Manager() as manager:
-            pid: Queue = manager.Queue(maxsize=1)
-            stop_monitor: Event = manager.Event()
-            monitor_process = Process(target=memory_monitor, args=(
-                pid, inf, stop_monitor))
-            monitor_process.start()
-            process: Process = Process(target=self._execute_command, args=(
-                pid, memory_used, exec_args))
-            process.start()
-            process.join()
-            stop_monitor.set()
-            monitor_process.join()
-
-        return memory_used.value

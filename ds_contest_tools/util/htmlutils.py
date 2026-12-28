@@ -169,9 +169,7 @@ def write_test_cases_tbody(problem_obj: Problem, f_out: io.TextIOWrapper) -> Non
             test_case: Test = solution.tests[i]
             test_color_class, test_status, tooltip_msg = test_case_status(
                 test_case)
-            mem: int = max(test_case.memory_usage -
-                           solution.vm_memory_usage, 0)
-            memory_usage: int = min(mem, memory_usage) / 1000000
+            memory_usage: float = min(test_case.memory_usage, memory_usage) / 1000000
             execution_time = min(test_case.exec_time, time_limit)
             expected_result: str = set_expected_result(
                 solution.expected_result)

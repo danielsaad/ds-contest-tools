@@ -8,13 +8,9 @@ from .config import (
     GO_COMPILER,
     JAVA_FLAG,
     JAVA_INTERPRETER,
-    JAVA_VM_MEMORY_TEST_FOLDER,
-    JAVA_VM_TEST_FILE,
     KOTLIN_COMPILER,
     NODE_INTERPRETER,
-    NODE_VM_MEMORY_TEST_FILE_PATH,
     PYTHON3_INTERPRETER,
-    PYTHON_VM_MEMORY_TEST_FILE_PATH,
     RUST_COMPILER,
 )
 
@@ -321,17 +317,3 @@ def build_run_command(
         js_path = source_path or os.path.join(problem_dir, 'src', filename)
         return [spec.interpreter or NODE_INTERPRETER, js_path]
     raise ValueError(f'Unsupported language extension: {ext}')
-
-
-def get_vm_test_command(ext: str) -> Optional[list[str]]:
-    """Return the VM baseline memory measurement command for ``ext``, if any."""
-    clean_ext = ext.lstrip('.')
-    if clean_ext in ('c', 'cpp', 'rs', 'go', 'pas', 'hs'):
-        return None
-    if clean_ext == 'py':
-        return [PYTHON3_INTERPRETER, PYTHON_VM_MEMORY_TEST_FILE_PATH]
-    if clean_ext in ('java', 'kt'):
-        return [JAVA_INTERPRETER, JAVA_FLAG, JAVA_VM_MEMORY_TEST_FOLDER, JAVA_VM_TEST_FILE]
-    if clean_ext == 'js':
-        return [NODE_INTERPRETER, NODE_VM_MEMORY_TEST_FILE_PATH]
-    return None

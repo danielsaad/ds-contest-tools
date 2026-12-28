@@ -42,14 +42,9 @@ IGNORED_DIRS = [
 """ Java definitions """
 JAVA_INTERPRETER = 'java'
 JAVA_FLAG = '-classpath'
-JAVA_VM_TEST_FILE = 'VmMemoryTest'
-JAVA_VM_MEMORY_TEST_FOLDER = os.path.join(
-    os.path.dirname(__file__), 'files/assets')
 
 """ Python3 definitions """
 PYTHON3_INTERPRETER = 'python3'
-PYTHON_VM_MEMORY_TEST_FILE_PATH = os.path.join(
-    os.path.dirname(__file__), 'files/assets/vm_memory_test.py')
 
 """ Other language compilers and runtimes """
 KOTLIN_COMPILER = 'kotlinc'
@@ -58,8 +53,6 @@ GO_COMPILER = 'go'
 FPC_COMPILER = 'fpc'
 GHC_COMPILER = 'ghc'
 NODE_INTERPRETER = 'node'
-NODE_VM_MEMORY_TEST_FILE_PATH = os.path.join(
-    os.path.dirname(__file__), 'files/assets/vm_memory_test.js')
 
 
 def custom_key(str: str) -> tuple:
