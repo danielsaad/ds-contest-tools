@@ -188,10 +188,10 @@ def get_artifact_path(problem_dir: str, filename: str, root: bool = False) -> st
     return os.path.join(artifact_dir, stem)
 
 
-def get_intermediate_build_dir(output_dir: str, filename: str) -> Optional[str]:
+def get_intermediate_build_dir(output_dir: str, filename: str, is_grader: bool = False) -> Optional[str]:
     """Return an isolated intermediate build directory for compilers that emit sidecar files."""
     stem, ext = split_source_name(filename)
-    if ext in ('pas', 'hs'):
+    if ext in ('pas', 'hs') or (is_grader and ext == 'c'):
         return os.path.join(output_dir, '.build', stem)
     return None
 
