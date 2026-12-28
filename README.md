@@ -1,59 +1,72 @@
 # DS Contest Tools
 
-Ferramentas para preparação de *contests*, por Daniel Saad.
+[![PyPI](https://img.shields.io/pypi/v/ds-contest-tools)](https://pypi.org/project/ds-contest-tools/)
+[![Python](https://img.shields.io/pypi/pyversions/ds-contest-tools)](https://pypi.org/project/ds-contest-tools/)
+[![Docs](https://img.shields.io/badge/docs-danielsaad.com-blue)](https://danielsaad.com/ds-contest-tools)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Para mais informações sobre os comandos ou sobre a ferramenta, leia a [documentação](https://danielsaad.com/ds-contest-tools).
+Ferramentas de linha de comando (`dsct`) para preparação de problemas e maratonas de programação competitiva, por Daniel Saad.
+
+Para guias detalhados e referência completa de comandos, acesse a [documentação](https://danielsaad.com/ds-contest-tools).
 
 ## Introdução
 
-Estas ferramentas para preparação de *contests* são inspiradas na suíte de ferramentas `ejtools`, elaborada pelo Prof. Edson Alves (UnB/FGA), mas elas seguem uma abordagem diferente, uma vez que são baseadas na biblioteca `testlib`, utilizada na preparação de problemas do `Codeforces` e desenvolvida por Mike Mirzayanov.
+Inspirada na suíte `ejtools` (Prof. Edson Alves, UnB/FGA), a `ds-contest-tools` adota a biblioteca [`testlib`](https://github.com/MikeMirzayanov/testlib) (Codeforces / Mike Mirzayanov) para geração, validação, interação e correção de casos de teste.
 
-Atualmente, esta coleção de ferramentas suportam a exportação de problemas para os seguintes sistemas:
+A ferramenta suporta importação/exportação para os seguintes juízes e sistemas:
 
-* BOCA
-* Polygon
-* SQTPM
+- **BOCA** (exportação de pacotes individuais ou de maratona inteira, incluindo problemas interativos)
+- **Polygon** (envio e importação via API ou pacote local)
+- **SQTPM** (exportação)
+- **MOJ** (exportação)
 
+## Principais funcionalidades
+
+- **Criação e build de problemas locais** (comuns, com *grader* e interativos) com `dsct init` e `dsct build`.
+- **Sistema de build integrado (sem dependência de `make`):** compila em paralelo com cache incremental (`bin/.build_manifest.json`), layout híbrido em `bin/` (permitindo arquivos com mesmo nome base e extensões diferentes), flag `--debug` e flags customizáveis via `build.compiler_flags` no `problem.json`.
+- **10 linguagens suportadas para soluções:** C (`.c`), C++ (`.cpp`), Java (`.java`), Python 3 (`.py`), Kotlin (`.kt`), Rust (`.rs`), Go (`.go`), JavaScript (`.js`), Pascal (`.pas`) e Haskell (`.hs`).
+- **Testes unitários opcionais para `validator` e `checker`** via `tests/` e subcomando dedicado `dsct test`.
+- **Resumo de execução no terminal e relatório HTML:** exibe veredictos (`AC`, `WA`, `TLE`, `RE`, `MLE`, `PE`, etc.), tempo máximo e uso máximo de memória (descontando a memória basal da VM em Java, Kotlin, Python e Node.js).
+- **Geração de PDFs em 4 formatos LaTeX:** `ds-contest-tools`, `polygon`, `atcoder` e `icpc`, tanto para problemas isolados quanto para cadernos de maratona (`dsct contest`).
 
 ## Pré-requisitos
 
-Para rodar as ferramentas é necessário ter instalado de antemão:
-* `python` >= 3.10: as principais ferramentas estão escritas nesta linguagem;
-* `pdflatex`: para geração de PDFs a partir de arquivos .tex;
-* `pdfjam`: para fazer a união de arquivos PDFs,  geralmente disponível junto com o ambiente LaTeX;
-* `g++` >= 4.8: para compilação dos fontes C++ (e `gcc` / `javac` quando houver soluções em C / Java).
-* `zip`: para empacotamento no formato BOCA.
-
-
-## Funcionalidades suportadas
-
-* Criar problemas competitivos localmente.
-* Criar maratonas a partir dos problemas criados.
-* Exportar problemas para o BOCA, Polygon ou SQTPM.
-* Baixar e converter problemas do Polygon para o formato da ferramenta.
+- `python` >= 3.10
+- `g++` >= 4.8 (para ferramentas `testlib` e soluções C++)
+- `pdflatex` e `pdfjam` (para geração e junção de PDFs)
+- `zip` (para empacotamento BOCA)
+- Compiladores/interpretadores opcionais, exigidos apenas quando o problema tiver soluções na respectiva linguagem: `gcc` (C), `javac`/`java` (Java), `kotlinc`/`java` (Kotlin), `rustc` (Rust), `go` (Go), `node` (JavaScript), `fpc` (Pascal) e `ghc` (Haskell).
 
 ## Instalação
-
-Para instalar a ferramenta, basta executar o comando abaixo:
 
 ```bash
 pip install ds-contest-tools
 ```
 
-Para outros modos de instalação, consulte a [documentação](https://danielsaad.com/ds-contest-tools).
+Para instalação a partir do código-fonte ou modo desenvolvimento (`pip install -e .`), consulte [Instalação](https://danielsaad.com/ds-contest-tools/installation/).
 
-## Utilização
-
-Para rodar a ferramenta, utilize o comando `dsct`.
-
-A ferramenta é utilizada da seguinte forma:
+## Uso rápido
 
 ```bash
-dsct init problem_dir
-dsct build problem_dir
+# 1. Inicializar um novo problema (use -i para interativo ou -g para grader)
+dsct init meu_problema
+
+# 2. Rodar testes unitários opcionais de validator e checker
+dsct test meu_problema
+
+# 3. Construir o problema (compilar, gerar/validar casos, testar soluções e gerar PDF)
+dsct build meu_problema
+
+# 4. Gerar caderno PDF e pacotes BOCA de uma maratona
+dsct contest problema_a problema_b saida_maratona
+
+# 5. Exportar um problema individual (boca, polygon, sqtpm ou moj)
+dsct convert_to boca meu_problema
+
+# 6. Limpar binários compilados e cache de build
+dsct clean meu_problema
 ```
 
-Onde `problem_dir` é o diretório onde o problema será inicializado e compilado. Use o comando `dsct --help` para obter mais informações sobre os comandos disponíveis.
+Execute `dsct --help` (ou `dsct <comando> --help`) para ver todas as opções disponíveis.
 
-Para o primeiro uso ao converter problemas do Polygon, será necessário definir as chaves da API do Polygon. Tais chaves são armazenadas localmente no diretório raiz da ferramenta em um arquivo JSON.
-
+Para importar ou enviar problemas do **Polygon**, configure previamente suas chaves da API com `dsct set_keys`.

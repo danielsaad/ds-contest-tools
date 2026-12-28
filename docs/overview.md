@@ -1,70 +1,104 @@
-# Guia de uso 
+# Visão Geral
 
-Estas ferramentas para preparação de *contests* são inspiradas na suíte de ferramentas `ejtools`, elaborada pelo Prof. Edson Alves (UnB/FGA), mas elas seguem uma abordagem diferente, uma vez que são baseadas na biblioteca `testlib`, utilizada na preparação de problemas do `Codeforces` e desenvolvida por Mike Mirzayanov.
+Estas ferramentas para preparação de *contests* são inspiradas na suíte `ejtools`, elaborada pelo Prof. Edson Alves (UnB/FGA), mas adotam a biblioteca [`testlib`](https://github.com/MikeMirzayanov/testlib) (utilizada no Codeforces e desenvolvida por Mike Mirzayanov) para geração, validação, interação e correção de casos de teste.
 
-Atualmente, esta coleção de ferramentas suporta a exportação de problemas para os seguintes sistemas:
+Atualmente, a ferramenta suporta exportação/conversão para os seguintes sistemas:
 
-- BOCA
-- Polygon
-- SQTPM
+- **BOCA** (pacotes individuais e de maratona inteira)
+- **Polygon** (envio e importação via API ou pacote local)
+- **SQTPM**
+- **MOJ**
 
 ## Pré-requisitos
 
-Para rodar as ferramentas é necessário ter instalado de antemão:
-* `python` >= 3.10: as principais ferramentas estão escritas nesta linguagem;
-* `pdflatex`: para geração de PDFs a partir de arquivos .tex;
-* `pdfjam`: para fazer a união de arquivos PDFs,  geralmente disponível junto com o ambiente LaTeX;
-* `g++` >= 4.8: para compilação dos fontes C++ (e `gcc`, `javac`, `kotlinc`, `rustc`, `go`, `fpc`, `ghc` ou `node` apenas quando houver soluções na respectiva linguagem).
-* `zip`: para empacotamento no formato BOCA.
+Para executar a ferramenta é necessário ter instalado:
 
-## Problemas
+- `python` >= 3.10: linguagem principal da ferramenta;
+- `g++` >= 4.8: compilação das ferramentas `testlib` (`validator`, `checker`, `interactor`, geradores) e soluções em C++;
+- `pdflatex` e `pdfjam`: geração e junção de PDFs a partir dos arquivos `.tex`;
+- `zip`: empacotamento no formato BOCA.
 
-A ferramenta oferece suporte para a criação e validação de três categorias distintas de problemas, os quais são problemas comuns, problemas com grader e problemas interativos. Para definir o tipo do problema, basta alterar os campos `grader` e `interactive` no `problem.json`, ou inicializar o problema com o tipo desejado.
+Os demais compiladores/interpretadores são **opcionais** e exigidos apenas quando um problema possui soluções na respectiva linguagem: `gcc` (C), `javac`/`java` (Java), `kotlinc`/`java` (Kotlin), `rustc` (Rust), `go` (Go), `node` (JavaScript), `fpc` (Pascal) e `ghc` (Haskell).
 
-### Problemas Comuns
+## Linguagens suportadas
 
-Esta categoria abrange problemas tradicionais que não exigem interações complexas ou avaliações personalizadas. Os participantes são solicitados a fornecer soluções que resolvam desafios específicos. 
+A ferramenta possui um **sistema de build integrado** (sem dependência de `make`), com compilação paralela e cache incremental registrado em `bin/.build_manifest.json`. As soluções são organizadas em subdiretórios por extensão dentro de `bin/`, permitindo ter arquivos com o **mesmo nome base e extensões diferentes** (ex.: `sol.c`, `sol.cpp`, `sol.py`, `sol.go`) sem colisão:
+
+| Linguagem | Extensão | Compilador / Runtime | Flags padrão (release / `--debug`) | Medição de VM |
+| --- | --- | --- | --- | --- |
+| C | `.c` | `gcc` | `-Wall -O2` / `-Wall -g` | — |
+| C++ | `.cpp` | `g++` | `-Wall -O2` / `-Wall -g` | — |
+| Java | `.java` | `javac` / `java` | *(nenhuma)* / `-g` | JVM (`VmMemoryTest`) |
+| Python 3 | `.py` | `python3` | — | Python (`vm_memory_test.py`) |
+| Kotlin | `.kt` | `kotlinc` / `java` | *(nenhuma)* / *(nenhuma)* | JVM (`VmMemoryTest`) |
+| Rust | `.rs` | `rustc` | `-O` / `-g` | — |
+| Go | `.go` | `go` | *(nenhuma)* / `-gcflags=all=-N -l` | — |
+| JavaScript | `.js` | `node` | — | Node.js (`vm_memory_test.js`) |
+| Pascal | `.pas` | `fpc` | `-O2` / `-g` | — |
+| Haskell | `.hs` | `ghc` | `-O2` / `-g` | — |
+
+Para linguagens com VM/runtime (Java, Kotlin, Python 3 e JavaScript), a ferramenta mede a memória basal do ambiente e a desconta ao verificar o limite de memória da solução.
+
+## Categorias de problemas
+
+A ferramenta oferece suporte para três categorias de problemas (definidas por `problem.grader` e `problem.interactive` no `problem.json` ou pelas flags `-g` e `-i` no `dsct init`):
+
+### Problemas comuns
+
+Problemas tradicionais com entrada/saída padrão (`stdin`/`stdout`), sem interação dinâmica ou *grader*.
 
 ### Problemas com Grader
 
-Esta categoria engloba problemas que demandam uma avaliação mais personalizada das soluções dos participantes, onde os competidores precisam criar funções específicas ao invés do código completo. Ao criar um problema com grader, a ferramenta gera automaticamente os arquivos `grader.cpp` e `grader.h` na pasta *src* do problema. Para problemas em Python, é necessário criar o arquivo `main.py`, que deve importar o arquivo `solution` como módulo, mesmo que as soluções não possuam esse nome.
+Problemas em que o competidor implementa funções específicas em vez do programa completo. Ao inicializar com `dsct init -g`, são criados `src/grader.cpp` e `src/grader.h`:
 
-### Problemas Interativos
+- Para soluções em **C++**, o sistema de build compila cada solução diretamente junto com `src/grader.cpp` (incluindo os headers `src/*.h` no rastreamento de dependências do cache incremental).
+- Para soluções em **Python**, crie `src/main.py` importando o módulo `solution` (a ferramenta isola cada execução em uma pasta temporária `src/.grader_tmp/py/<nome>/`).
 
-Nesta categoria, os problemas envolvem interações dinâmicas entre os participantes e o sistema. Ao criar problemas interativos, a plataforma gera automaticamente os arquivos `interactor.cpp` e `interactor.tex`. Problemas interativos são aqueles em que o sistema e o usuário trocam informações repetidamente, criando um ambiente de desafio mais dinâmico e imersivo.
+### Problemas interativos
 
-Essa abordagem é empregada quando os problemas requerem um nível mais profundo de interação, como simulações, jogos ou situações em que as respostas dos participantes afetam diretamente o desenrolar do problema.
+Problemas em que a solução troca mensagens dinamicamente com um programa interator. Ao inicializar com `dsct init -i`, são criados `src/interactor.cpp`, `statement/interactor.tex` e os arquivos de exemplo `.interactive` em `input/` e `output/`.
 
-A ferramenta aceita apenas problemas interativos em C++.
+- O **interator** (`src/interactor.cpp`) segue o padrão `testlib` em C++ e é compilado em `bin/interactor`.
+- As **soluções** podem ser escritas em qualquer uma das linguagens suportadas e se comunicam com `bin/interactor` via `os.pipe()`.
 
 ## Preparação dos problemas
 
-A preparação de um problema segue cinco etapas, que não precisam ser realizadas necessariamente na ordem descrita. Elas consistem em:
+A preparação de um problema envolve etapas independentes que podem ser habilitadas ou desabilitadas via `problem.json` ou flags da CLI:
 
-- Configuração do arquivo `problem.json`.
-- Elaboração do enunciado do problema.
-- Elaboração da solução esperada para o problema.
-- Elaboração dos casos de teste.
-- Elaboração do validador dos casos de teste.
-- Elaboração do corretor.
+1. **Configuração do `problem.json`**
+2. **Elaboração do enunciado** (`statement/*.tex`)
+3. **Elaboração das soluções** (`src/` + seção `solutions` do `problem.json`)
+4. **Elaboração dos casos de teste** (`src/script.sh` + geradores em C++, ou casos manuais em `input/`)
+5. **Elaboração do validador e do corretor** (`src/validator.cpp` e `src/checker.cpp`, com testes unitários opcionais em `tests/`)
 
-Não é necessário realizar todas as etapas para que o problema seja gerado, como a elaboração do validador ou do corretor. Para isso, utilize as flags necessárias na hora de construir o problema.
+### Configuração do `problem.json`
 
-### Configuração do arquivo JSON
+O arquivo `problem.json` criado pelo `dsct init` grava automaticamente a versão da ferramenta em `version` e contém as seguintes seções:
 
-O arquivo `problem.json` criado na inicialização dos problemas contém todos os metadados importantes para a geração do problema e do PDF. Os campos são bem intuitivos e basta preenchê-los manualmente.
+- **`problem`**: metadados do problema (`title`, `event`, `time_limit`, `memory_limit_mb`, `input_file`, `output_file`, `interactive`, `grader`, `subject`).
+- **`author`**: `name`, `affiliation`, `country`, `email`.
+- **`build`**: comportamento padrão do `dsct build` (sobrescritos por flags da CLI quando informadas):
+  - `run_generator`, `run_validator`, `run_validator_tests`, `produce_outputs`, `run_checker`, `run_checker_tests`: habilitam/desabilitam cada etapa.
+  - `run_all_solutions`, `run_specific_solution`: controla quais soluções executar.
+  - `generate_io_only`, `generate_pdf_only`, `build_pdf`: controla geração de IO e PDF.
+  - `cpu_count`: threads para execução de soluções (`0` = 70% das threads disponíveis).
+  - `pdf_format`: classe LaTeX padrão (`ds-contest-tools`, `polygon`, `atcoder` ou `icpc`).
+  - `io_samples`: quantidade de casos de exemplo incluídos no PDF.
+  - `compiler_flags`: dicionário opcional por linguagem compilada (`c`, `cpp`, `java`, `kt`, `rs`, `go`, `pas`, `hs`). Quando uma lista está preenchida, substitui as flags padrão da linguagem.
+- **`solutions`**: mapeamento por veredicto esperado (`main-ac`, `alternative-ac`, `wrong-answer`, `time-limit`, `time-limit-or-ac`, `time-limit-or-memory-limit`, `memory-limit`, `presentation-error`, `runtime-error`).
+- **`polygon_config`** e **`boca_config`**: configurações específicas de exportação.
 
 ### Elaboração do enunciado
 
-A elaboração do enunciado pode ser feita diretamente através dos arquivos LaTex localizados na pasta *statement* do problema. 
+Os textos do enunciado ficam divididos em arquivos LaTeX dentro de `statement/` (`description.tex`, `input.tex`, `output.tex`, `notes.tex`, `tutorial.tex`, `preamble.tex` e `interactor.tex` quando aplicável). A ferramenta suporta 4 formatos de PDF (`ds-contest-tools`, `polygon`, `atcoder` e `icpc`).
 
-### Elaboração das soluções esperadas
+### Elaboração das soluções
 
-Todo problema deve possuir uma solução principal, que deve ser codificada e colocada na pasta *src*, em conjunto com outras possíveis soluções. Após isso, os campos referentes aos tipos de soluções devem ser preenchidos no arquivo `problem.json`.
+Toda solução deve estar na pasta `src/` e ser listada na seção `solutions` do `problem.json`, sempre com uma solução principal em `main-ac`. É permitido ter soluções com o mesmo nome base e extensões diferentes (por exemplo, `sol.cpp`, `sol.c`, `sol.py`, `sol.go`).
 
 ### Elaboração dos casos de teste
 
-Para gerar os casos de teste, é necessário codificar um arquivo gerador e adicionar os argumentos necessários para a geração dos casos de teste no arquivo `src/script.sh`, como visto a seguir:
+Para gerar casos de teste automaticamente, escreva um ou mais geradores em C++ em `src/` e liste as invocações em `src/script.sh`:
 
 ```bash
 multigenerator
@@ -72,18 +106,20 @@ generator 100 123
 generator 100 987
 ```
 
-Nesse exemplo, `multigenerator` é o nome de um gerador de múltiplos casos de teste e `generator` é o nome de um gerador único. É possível utilizar quantos comandos *generator* forem necessários, cada um com seus próprios argumentos Além disso, é possível utilizar a `testlib` para codificar o gerador.
+A ferramenta suporta tanto geradores únicos (que escrevem o caso na saída padrão) quanto multigeradores (que criam vários arquivos no diretório de execução). Se preferir manter casos manuais em `input/`, use `-ng` (`--no-generator`) ou `build.run_generator: false` para não sobrescrevê-los.
 
-### Elaboração do validador dos casos de teste
+### Validador, corretor e testes unitários
 
-Para termos certeza de que não há nenhuma entrada que exceda os limites do problema ou que violem alguma propriedade do mesmo, é viável codificar o arquivo `src/validator.cpp`. É possível utilizar a `testlib` para codificar o validador. Se o problema não possuir um validador, será necessário utilizar a flag `-nv` na hora de construir o problema.
+- **Validador (`src/validator.cpp`)**: verifica se todas as entradas em `input/` obedecem às restrições do problema.
+- **Corretor (`src/checker.cpp`)**: compara a saída de cada solução com a saída esperada (`output/`).
+- **Testes unitários opcionais (`tests/`)**: criados automaticamente como boilerplate pelo `dsct init` e executados tanto no `dsct build` quanto isoladamente via `dsct test`:
+  - `tests/validator/valid/` e `tests/validator/invalid/`: cada arquivo é passado na entrada padrão do `bin/validator`, verificando retorno `0` (em `valid/`) ou diferente de `0` (em `invalid/`).
+  - `tests/checker/{ok,wa,pe,fail}/<caso>/`: cada pasta de caso contém `in`, `out` e, opcionalmente, `ans`. Quando `ans` é omitido, a ferramenta gera uma resposta temporária executando `main-ac` (inclusive via `bin/interactor` em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no `tool.log`.
 
-### Elaboração do corretor
+### Resumo no terminal e relatório HTML
 
-Para elaborar o corretor, é necessário codificar o arquivo `src/checker.cpp`. É possível criar corretores especiais de problemas utilizando a `testlib`. Se o problema não possuir um corretor, será necessário utilizar a flag `-nc` na hora de construir o problema.
+Ao final da execução das soluções, a ferramenta gera um relatório visual em HTML e imprime um resumo direto no terminal (e em texto plano no `tool.log`) com as colunas `Solution`, `Expected`, `Achieved`, `Match` (`OK` / `MISMATCH`), `Tests`, `Max Time` e `Max Mem`, usando abreviações padrão (`AC`, `WA`, `TLE`, `RE`, `MLE`, `PE`, etc.).
 
 ### Biblioteca Testlib
 
-A `testlib` facilita o processo de elaboração de corretores especiais e a geração e validação de casos de testes. Sua documentação pode ser facilmente encontrada em seu [repositório](https://github.com/MikeMirzayanov/testlib). 
-
-Além da documentação básica, há uma série de exemplos explicando as facilidades da `testlib` para geração de casos de teste, validação de problemas e elaboração dos corretores. Para esses arquivos, existem modelos simples que já estão disponíveis no repósitorio.
+A `testlib` (versão `0.9.52` embutida em `src/testlib.h`, com suporte a `BOCA_SUPPORT`) facilita a escrita de geradores, validadores, interatores e corretores especiais. Consulte o [repositório oficial da testlib](https://github.com/MikeMirzayanov/testlib) para exemplos e referência completa.

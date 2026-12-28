@@ -1,59 +1,49 @@
+# Instalação
 
-# Utilizando o `pip`
+O `ds-contest-tools` requer **Python >= 3.10** em ambiente Unix/Linux. Confira também os [pré-requisitos](overview.md#pre-requisitos) de compiladores e LaTeX.
 
-Para instalar a ferramenta pelo pip, basta executar o comando abaixo:
+## Utilizando o `pip` (recomendado)
+
+Para instalar a versão publicada no PyPI:
 
 ```bash
 pip install ds-contest-tools
 ```
 
-# Utilizando o repositório clonado
+Após a instalação, o comando `dsct` ficará disponível no terminal. Verifique com:
 
-Para utilizar a ferramenta a partir dos arquivos do repositório, siga os passos abaixo:
+```bash
+dsct --version
+```
 
-- Clone o repositório para o seu diretório local:
+## Instalação em modo desenvolvimento (editável)
+
+Se você pretende modificar o código-fonte localmente e testar as mudanças imediatamente com o comando `dsct`:
 
 ```bash
 git clone https://github.com/danielsaad/ds-contest-tools.git
-```
-
-- Navegue até a pasta raiz do repositório clonado:
-
-```bash
 cd ds-contest-tools
+pip install -e .
 ```
 
-- Utilize o comando `python3 run.py` seguido dos parâmetros e opções desejados para executar a ferramenta. Por exemplo:
+## Executando direto do repositório clonado
 
-```bash
-python3 run.py build -all example
-```
-
-
-# Utilizando o código-fonte
-
-Para instalar a ferramenta a partir do código-fonte, siga os passos abaixo:
-
-1. Instale os pré-requisitos da ferramenta e execute o comando abaixo para instalar os módulos necessários:
-
-```bash
-pip install setuptools wheel
-```
-
-2. Clone o repositório:
+Também é possível executar a CLI sem instalar o pacote utilizando `run.py`:
 
 ```bash
 git clone https://github.com/danielsaad/ds-contest-tools.git
+cd ds-contest-tools
+python3 run.py build -a example
 ```
 
-3. Na pasta raiz do repositório, execute o comando abaixo para criar o pacote da ferramenta:
+## Empacotando a partir do código-fonte
+
+Para gerar e instalar a wheel localmente:
 
 ```bash
-python -m build
-```
-
-4. Instale o pacote gerado:
-
-```bash
-pip install dist/<nome_do_pacote>.whl
+pip install build
+git clone https://github.com/danielsaad/ds-contest-tools.git
+cd ds-contest-tools
+python3 -m build
+pip install dist/ds_contest_tools-*.whl
 ```
