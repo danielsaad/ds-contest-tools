@@ -85,7 +85,7 @@ O arquivo `problem.json` criado pelo `dsct init` grava automaticamente a versão
   - `pdf_format`: classe LaTeX padrão (`ds-contest-tools`, `polygon`, `atcoder` ou `icpc`).
   - `io_samples`: quantidade de casos de exemplo incluídos no PDF.
   - `compiler_flags`: dicionário opcional por linguagem compilada (`c`, `cpp`, `java`, `kt`, `rs`, `go`, `pas`, `hs`). Quando uma lista está preenchida, substitui as flags padrão da linguagem.
-- **`solutions`**: mapeamento por veredicto esperado (`main-ac`, `alternative-ac`, `wrong-answer`, `time-limit`, `time-limit-or-ac`, `time-limit-or-memory-limit`, `memory-limit`, `presentation-error`, `runtime-error`).
+- **`solutions`**: mapeamento por veredicto esperado (`main_ac`, `alternative_ac`, `wrong_answer`, `time_limit`, `time_limit_or_ac`, `time_limit_or_memory_limit`, `memory_limit`, `presentation_error`, `runtime_error`).
 - **`polygon_config`** e **`boca_config`**: configurações específicas de exportação.
 
 ### Elaboração do enunciado
@@ -94,7 +94,7 @@ Os textos do enunciado ficam divididos em arquivos LaTeX dentro de `statement/` 
 
 ### Elaboração das soluções
 
-Toda solução deve estar na pasta `src/` e ser listada na seção `solutions` do `problem.json`, sempre com uma solução principal em `main-ac`. É permitido ter soluções com o mesmo nome base e extensões diferentes (por exemplo, `sol.cpp`, `sol.c`, `sol.py`, `sol.go`).
+Toda solução deve estar na pasta `src/` e ser listada na seção `solutions` do `problem.json`, sempre com uma solução principal em `main_ac`. É permitido ter soluções com o mesmo nome base e extensões diferentes (por exemplo, `sol.cpp`, `sol.c`, `sol.py`, `sol.go`).
 
 ### Elaboração dos casos de teste
 
@@ -115,7 +115,7 @@ A ferramenta suporta tanto geradores únicos (que escrevem o caso na saída padr
 - **Corretor (`src/checker.cpp`)**: compara a saída de cada solução com a saída esperada (`output/`).
 - **Testes unitários opcionais (`tests/`)**: criados automaticamente como boilerplate pelo `dsct init` e executados tanto no `dsct build` quanto isoladamente via `dsct test`:
   - `tests/validator/valid/` e `tests/validator/invalid/`: cada arquivo é passado na entrada padrão do `bin/validator`, verificando retorno `0` (em `valid/`) ou diferente de `0` (em `invalid/`).
-  - `tests/checker/{ok,wa,pe,fail}/<caso>/`: cada pasta de caso contém `in`, `out` e, opcionalmente, `ans`. Quando `ans` é omitido, a ferramenta gera uma resposta temporária executando `main-ac` (inclusive via `bin/interactor` em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no `tool.log`.
+  - `tests/checker/{ok,wa,pe,fail}/<caso>/`: cada pasta de caso contém `in`, `out` e, opcionalmente, `ans`. Quando `ans` é omitido, a ferramenta gera uma resposta temporária executando `main_ac` (inclusive via `bin/interactor` em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no `tool.log`.
 
 ### Resumo no terminal e relatório HTML
 

@@ -331,15 +331,15 @@ def html_test_case_info_paths(problem_obj: Problem) -> str:
 
 def set_expected_result(expected_result: str) -> str:
     convert_expected_result: dict = {
-        "main-ac": 'ACCEPTED',
-        "alternative-ac": 'ACCEPTED',
-        "wrong-answer": 'WRONG ANSWER',
-        "time-limit": 'TIME LIMIT EXCEEDED',
-        "runtime-error": 'RUNTIME ERROR',
-        "memory-limit": 'MEMORY LIMIT EXCEEDED',
-        "presentation-error": 'PRESENTATION ERROR',
-        "time-limit-or-ac": 'TIME LIMIT OR ACCEPTED',
-        "time-limit-or-memory-limit": 'TIME LIMIT OR MEMORY LIMIT  EXCEEDED'
+        "main_ac": 'ACCEPTED',
+        "alternative_ac": 'ACCEPTED',
+        "wrong_answer": 'WRONG ANSWER',
+        "time_limit": 'TIME LIMIT EXCEEDED',
+        "runtime_error": 'RUNTIME ERROR',
+        "memory_limit": 'MEMORY LIMIT EXCEEDED',
+        "presentation_error": 'PRESENTATION ERROR',
+        "time_limit_or_ac": 'TIME LIMIT OR ACCEPTED',
+        "time_limit_or_memory_limit": 'TIME LIMIT OR MEMORY LIMIT  EXCEEDED'
     }
     return convert_expected_result[expected_result]
 

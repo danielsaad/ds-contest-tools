@@ -54,15 +54,15 @@
         }
     },
     "solutions": {
-        "main-ac": "",
-        "alternative-ac": [],
-        "wrong-answer": [],
-        "time-limit": [],
-        "time-limit-or-ac": [],
-        "time-limit-or-memory-limit": [],
-        "memory-limit": [],
-        "presentation-error": [],
-        "runtime-error": []
+        "main_ac": "",
+        "alternative_ac": [],
+        "wrong_answer": [],
+        "time_limit": [],
+        "time_limit_or_ac": [],
+        "time_limit_or_memory_limit": [],
+        "memory_limit": [],
+        "presentation_error": [],
+        "runtime_error": []
     },
     "polygon_config": {
         "id": ""

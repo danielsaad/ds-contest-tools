@@ -305,15 +305,15 @@ def solution_status(problem: Problem, solution: Solution) -> None:
     statistics: Statistic = Statistic(
         ac_count, max_runtime, max_memory_usage)
     expected_status = {
-        "main-ac": [Status.AC],
-        "alternative-ac": [Status.AC],
-        'wrong-answer': [Status.WA],
-        'time-limit': [Status.HARD_TLE, Status.SOFT_TLE],
-        'time-limit-or-ac': [Status.AC, Status.SOFT_TLE, Status.HARD_TLE],
-        "time-limit-or-memory-limit": [Status.SOFT_TLE, Status.HARD_TLE, Status.MLE],
-        'runtime-error': [Status.RE],
-        'memory-limit': [Status.MLE],
-        'presentation-error': [Status.PE]
+        "main_ac": [Status.AC],
+        "alternative_ac": [Status.AC],
+        'wrong_answer': [Status.WA],
+        'time_limit': [Status.HARD_TLE, Status.SOFT_TLE],
+        'time_limit_or_ac': [Status.AC, Status.SOFT_TLE, Status.HARD_TLE],
+        "time_limit_or_memory_limit": [Status.SOFT_TLE, Status.HARD_TLE, Status.MLE],
+        'runtime_error': [Status.RE],
+        'memory_limit': [Status.MLE],
+        'presentation_error': [Status.PE]
     }
 
     for result_status, _ in test_cases_status.items():
@@ -363,7 +363,7 @@ def memory_monitor(pids: Queue, memory_limit: int, stop_monitor: Event) -> None:
 
 
 def process_cpu_number(expected_result: str, cpu_number: int) -> int:
-    return 1 if expected_result == 'main-ac' else cpu_number
+    return 1 if expected_result == 'main_ac' else cpu_number
 
 
 _STATUS_LABELS = {
@@ -381,15 +381,15 @@ _STATUS_LABELS = {
 
 
 _EXPECTED_LABELS = {
-    'main-ac': 'AC',
-    'alternative-ac': 'AC',
-    'wrong-answer': 'WA',
-    'time-limit': 'TLE',
-    'time-limit-or-ac': 'TLE/AC',
-    'time-limit-or-memory-limit': 'TLE/MLE',
-    'runtime-error': 'RE',
-    'memory-limit': 'MLE',
-    'presentation-error': 'PE',
+    'main_ac': 'AC',
+    'alternative_ac': 'AC',
+    'wrong_answer': 'WA',
+    'time_limit': 'TLE',
+    'time_limit_or_ac': 'TLE/AC',
+    'time_limit_or_memory_limit': 'TLE/MLE',
+    'runtime_error': 'RE',
+    'memory_limit': 'MLE',
+    'presentation_error': 'PE',
 }
 
 
