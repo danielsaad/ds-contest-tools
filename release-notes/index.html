@@ -64,13 +64,19 @@
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">Notas de versão</a>
     <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#171-28122026">[1.7.1] - 28/12/2026</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#corrigido">Corrigido</a>
+    </li>
+        </ul>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#170-28122026">[1.7.0] - 28/12/2026</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado">Adicionado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#removido">Removido</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido">Corrigido</a>
+    <li class="toctree-l3"><a class="reference internal" href="#corrigido_1">Corrigido</a>
     </li>
         </ul>
     </li>
@@ -84,7 +90,7 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado_2">Adicionado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_1">Corrigido</a>
+    <li class="toctree-l3"><a class="reference internal" href="#corrigido_2">Corrigido</a>
     </li>
         </ul>
     </li>
@@ -114,7 +120,7 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#modificado_2">Modificado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_2">Corrigido</a>
+    <li class="toctree-l3"><a class="reference internal" href="#corrigido_3">Corrigido</a>
     </li>
         </ul>
     </li>
@@ -122,7 +128,7 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#modificado_3">Modificado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_3">Corrigido</a>
+    <li class="toctree-l3"><a class="reference internal" href="#corrigido_4">Corrigido</a>
     </li>
         </ul>
     </li>
@@ -140,7 +146,7 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#121-01122026">[1.2.1] - 01/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_4">Corrigido</a>
+    <li class="toctree-l3"><a class="reference internal" href="#corrigido_5">Corrigido</a>
     </li>
         </ul>
     </li>
@@ -201,6 +207,11 @@
                 <h1 id="notas-de-versao">Notas de versão</h1>
 <p>Todas as alterações notáveis neste projeto estão documentadas abaixo (espelhando o <a href="https://github.com/danielsaad/ds-contest-tools/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a>).</p>
 <p>O formato baseia-se em <a href="https://keepachangelog.com/pt-BR/1.1.0/">Keep a Changelog</a>, e este projeto adere ao <a href="https://semver.org/lang/pt-BR/">Versionamento Semântico</a>.</p>
+<h2 id="171-28122026">[1.7.1] - 28/12/2026</h2>
+<h3 id="corrigido">Corrigido</h3>
+<ul>
+<li>Removido escape indevido <code>\|</code> dentro de <em>code spans</em> nas tabelas de <code>docs/problem-json.md</code>, evitando que a barra invertida literal apareça no HTML gerado pelo MkDocs.</li>
+</ul>
 <h2 id="170-28122026">[1.7.0] - 28/12/2026</h2>
 <h3 id="adicionado">Adicionado</h3>
 <ul>
@@ -214,7 +225,7 @@
 <ul>
 <li>Removida a cópia de arquivos originais (<code>copy_originals()</code> / pasta <code>original/</code>) em <code>ds_contest_tools/moj.py</code> (#108).</li>
 </ul>
-<h3 id="corrigido">Corrigido</h3>
+<h3 id="corrigido_1">Corrigido</h3>
 <ul>
 <li>Evitada a duplicação de testes públicos (<code>sample*</code>) em <code>copy_tests()</code> (<code>ds_contest_tools/moj.py</code>): os primeiros <code>io_samples</code> testes são copiados apenas como <code>sample1..sampleN</code>, e os testes privados restantes são renumerados a partir de <code>1</code> (com zero-padding), ignorando <code>*.interactive</code> (#116).</li>
 <li>Diferenciadas as mensagens de erro/timeout de compilação do <code>pdflatex</code> entre enunciado (<code>statement</code>) e tutorial (<code>tutorial</code>), incluindo o nome do arquivo <code>.tex</code> e referência ao <code>debug.log</code>, e reduzida a execução redundante de 6 para 2 passes máximos em <code>generate_pdf()</code> (<code>ds_contest_tools/util/pdfutils.py</code>) (#67).</li>
@@ -232,7 +243,7 @@
 <ul>
 <li>Cobertura informativa de limites (<code>min</code>/<code>max</code>) e <em>features</em> do validador estilo Polygon (<code>validator_overview.py</code>), passando <code>--testOverviewLogFileName</code> ao <code>bin/validator</code> durante <code>validate_inputs()</code>, exibindo tabela de cobertura no terminal/<code>tool.log</code> e seção dedicada no <code>report.html</code>, sem abortar o build quando algum limite não é atingido.</li>
 </ul>
-<h3 id="corrigido_1">Corrigido</h3>
+<h3 id="corrigido_2">Corrigido</h3>
 <ul>
 <li>Corrigida a exibição das páginas de detalhe dos casos de teste (<code>test-info-*.html</code>) geradas pelo <code>report.html</code>: corrigido o caminho quebrado de <code>app.js</code> (embutido inline em <code>DOMContentLoaded</code>), codificados parâmetros de query com <code>urllib.parse.urlencode</code>, escapado o código-fonte com <code>html.escape</code> e usados os nomes reais dos arquivos de <code>input/</code> nos links.</li>
 </ul>
@@ -284,7 +295,7 @@
 <ul>
 <li><code>init_problem()</code> grava automaticamente a versão atual do pacote no campo <code>version</code> do <code>problem.json</code>.</li>
 </ul>
-<h3 id="corrigido_2">Corrigido</h3>
+<h3 id="corrigido_3">Corrigido</h3>
 <ul>
 <li>Cálculo de <code>max_memory_usage</code> em <code>solution_status()</code>.</li>
 </ul>
@@ -293,7 +304,7 @@
 <ul>
 <li>Atualizado o <code>testlib.h</code> embutido para a versão <code>0.9.52</code> (mantendo <code>BOCA_SUPPORT</code>).</li>
 </ul>
-<h3 id="corrigido_3">Corrigido</h3>
+<h3 id="corrigido_4">Corrigido</h3>
 <ul>
 <li>Execução de problemas interativos em <code>produce_outputs()</code> e <code>run_binary()</code> via <code>os.pipe()</code>.</li>
 <li>Deadlock de interactors no <code>testlib.h</code>.</li>
@@ -311,7 +322,7 @@
 <li>Comandos executados convertidos de strings para listas.</li>
 </ul>
 <h2 id="121-01122026">[1.2.1] - 01/12/2026</h2>
-<h3 id="corrigido_4">Corrigido</h3>
+<h3 id="corrigido_5">Corrigido</h3>
 <ul>
 <li>Semântica de <code>multiprocessing</code> alterada de <code>fork</code> para <code>spawn</code>.</li>
 </ul>
