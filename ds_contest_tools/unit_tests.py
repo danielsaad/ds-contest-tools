@@ -102,7 +102,7 @@ def _generate_temp_answer(
     interactive: bool = False,
     interactor_bin: str | None = None,
 ) -> tuple[str | None, str]:
-    """Run main-ac (optionally via interactor) on in_path and return (temp_ans_path, error_message)."""
+    """Run main_ac (optionally via interactor) on in_path and return (temp_ans_path, error_message)."""
     fd, tmp_ans = tempfile.mkstemp(prefix='dsct_ans_')
     os.close(fd)
     try:
@@ -129,7 +129,7 @@ def _generate_temp_answer(
             if sol_proc.returncode != 0:
                 os.remove(tmp_ans)
                 err = _first_line(sol_err) or f'return code {sol_proc.returncode}'
-                return None, f'main-ac failed: {err}'
+                return None, f'main_ac failed: {err}'
             if interactor_proc.returncode != 0:
                 os.remove(tmp_ans)
                 err = _first_line(int_err) or f'return code {interactor_proc.returncode}'
@@ -152,7 +152,7 @@ def _generate_temp_answer(
         if os.path.exists(tmp_ans):
             os.remove(tmp_ans)
         err = _first_line(p.stderr) or f'return code {p.returncode}'
-        return None, f'main-ac failed: {err}'
+        return None, f'main_ac failed: {err}'
     return tmp_ans, ''
 
 
@@ -205,7 +205,7 @@ def run_checker_tests(problem_dir: str, main_ac_cmd: list[str] | None = None) ->
                     expected=expected,
                     achieved='ERROR',
                     matched=False,
-                    message="missing 'ans' and no main-ac solution configured",
+                    message="missing 'ans' and no main_ac solution configured",
                 ))
                 continue
             temp_ans, gen_err = _generate_temp_answer(

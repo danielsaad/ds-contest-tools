@@ -146,10 +146,10 @@ def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_n
     if not no_output:
         produce_outputs(problem_obj, problem_metadata)
     if not no_checker_tests:
-        main_ac_name = problem_metadata.get('solutions', {}).get('main-ac', '')
+        main_ac_name = problem_metadata.get('solutions', {}).get('main_ac', '')
         main_ac_cmd = None
         if main_ac_name:
-            main_sol = Solution(main_ac_name, 'main-ac', problem_folder)
+            main_sol = Solution(main_ac_name, 'main_ac', problem_folder)
             main_ac_cmd = identify_language(main_sol, grader)
         chk_results = run_checker_tests(problem_folder, main_ac_cmd=main_ac_cmd)
         if chk_results:
@@ -403,7 +403,7 @@ def produce_outputs(problem_obj: Problem, problem_metadata: dict) -> None:
     input_files: list = [f for f in os.listdir(input_folder)
                          if not f.endswith('.interactive')]
     main_solution = Solution(
-        problem_metadata["solutions"]["main-ac"], 'main-ac', problem_obj.problem_dir)
+        problem_metadata["solutions"]["main_ac"], 'main_ac', problem_obj.problem_dir)
     base_command = identify_language(main_solution)
     interactive = problem_metadata["problem"]["interactive"]
 
@@ -459,7 +459,7 @@ def parse_solutions(problem_obj: Problem, solutions: dict, all_solutions, specif
         specific_solution: String containing name of the solution to run.
     """
     if not specific_solution and not all_solutions:
-        specific_solution = solutions['main-ac']
+        specific_solution = solutions['main_ac']
 
     for expected_result, files in solutions.items():
         if len(files) == 0:

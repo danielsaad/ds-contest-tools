@@ -445,10 +445,10 @@ class moj_converter:
         """Remove sols/good/sol.py only if it is not a legitimate AC solution."""
         solutions = self.problem_metadata.get('solutions', {})
         legitimate_ac: set[str] = set()
-        main_ac = solutions.get('main-ac', '')
+        main_ac = solutions.get('main_ac', '')
         if isinstance(main_ac, str) and main_ac:
             legitimate_ac.add(os.path.basename(main_ac))
-        for alt in solutions.get('alternative-ac', []):
+        for alt in solutions.get('alternative_ac', []):
             if isinstance(alt, str) and alt:
                 legitimate_ac.add(os.path.basename(alt))
 
@@ -540,16 +540,16 @@ class moj_converter:
     def copy_solutions(self) -> None:
         info_log('Copying Solutions')
         main_ac_file = os.path.join(
-            self.problem_folder, 'src', self.problem_metadata['solutions']['main-ac'])
+            self.problem_folder, 'src', self.problem_metadata['solutions']['main_ac'])
         alternative_ac_files = [
             os.path.join(self.problem_folder, 'src', x)
-            for x in self.problem_metadata['solutions']['alternative-ac']]
+            for x in self.problem_metadata['solutions']['alternative_ac']]
         tle_files = [
             os.path.join(self.problem_folder, 'src', x)
-            for x in self.problem_metadata['solutions']['time-limit']]
+            for x in self.problem_metadata['solutions']['time_limit']]
         wa_files = [
             os.path.join(self.problem_folder, 'src', x)
-            for x in self.problem_metadata['solutions']['wrong-answer']]
+            for x in self.problem_metadata['solutions']['wrong_answer']]
         shutil.copyfile(main_ac_file, os.path.join(
             self.output_folder, 'sols', 'good', os.path.basename(main_ac_file)))
         for aac in alternative_ac_files:

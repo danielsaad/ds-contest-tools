@@ -26,7 +26,7 @@ Opções:
 
 ## `build`
 
-Compila os fontes (via sistema de build integrado com cache incremental em `bin/.build_manifest.json`), executa testes unitários opcionais, gera e valida os casos de teste, produz saídas com `main-ac`, verifica as soluções com o *checker* e gera os PDFs.
+Compila os fontes (via sistema de build integrado com cache incremental em `bin/.build_manifest.json`), executa testes unitários opcionais, gera e valida os casos de teste, produz saídas com `main_ac`, verifica as soluções com o *checker* e gera os PDFs.
 
 As opções não informadas na linha de comando herdam os valores da seção `build` do `problem.json` (por exemplo, `run_all_solutions`, `cpu_count` e `pdf_format`).
 

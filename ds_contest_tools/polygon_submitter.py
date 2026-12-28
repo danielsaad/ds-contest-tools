@@ -254,15 +254,15 @@ def save_solution(file_path: str, tag: str) -> Tuple[str, dict]:
         file_content = f.read()
 
     solution_tags: dict = {
-        'main-ac': 'MA',
-        'alternative-ac': 'OK',
-        'wrong-answer': 'WA',
-        'time-limit': 'TL',
-        'time-limit-or-ac': 'TO',
-        'time-limit-or-memory-limit': 'TM',
-        'memory-limit': 'ML',
-        'presentation-error': 'PE',
-        'runtime-error': 'RE'
+        'main_ac': 'MA',
+        'alternative_ac': 'OK',
+        'wrong_answer': 'WA',
+        'time_limit': 'TL',
+        'time_limit_or_ac': 'TO',
+        'time_limit_or_memory_limit': 'TM',
+        'memory_limit': 'ML',
+        'presentation_error': 'PE',
+        'runtime_error': 'RE'
     }
 
     tag = solution_tags.get(tag)
@@ -294,7 +294,7 @@ def save_files(solutions: dict, interactive: bool, grader: bool) -> List[Dict[st
     solutions_saved = set()
     solutions_parameters: list = []
     for key, solution_list in solutions.items():
-        if key == 'main-ac':
+        if key == 'main_ac':
             solution_list = [solution_list]
 
         for solution in solution_list:

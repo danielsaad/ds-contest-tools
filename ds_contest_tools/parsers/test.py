@@ -35,9 +35,9 @@ def cli_handler(problem_dir: str, only_validator: bool = False, only_checker: bo
         if os.path.isfile(json_path):
             problem_metadata = parse_json(json_path)
             check_problem_metadata(problem_metadata, require_limits=False)
-            main_ac_name = problem_metadata.get('solutions', {}).get('main-ac', '')
+            main_ac_name = problem_metadata.get('solutions', {}).get('main_ac', '')
             if main_ac_name:
-                main_sol = Solution(main_ac_name, 'main-ac', problem_dir)
+                main_sol = Solution(main_ac_name, 'main_ac', problem_dir)
                 main_ac_cmd = identify_language(main_sol, problem_metadata['problem']['grader'])
 
         chk_results = run_checker_tests(problem_dir, main_ac_cmd=main_ac_cmd)

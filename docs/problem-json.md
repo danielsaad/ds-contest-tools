@@ -54,7 +54,7 @@ Opções padrão do comando `dsct build` (sobrescritas por flags de linha de com
 | `build.run_generator` | `bool` | `true` | Executa geradores de `src/script.sh` e copia `tests/manual/{samples,hidden}/`. |
 | `build.run_validator` | `bool` | `true` | Valida todos os arquivos de `input/` com `bin/validator`. |
 | `build.run_validator_tests` | `bool` | `true` | Executa testes unitários em `tests/validator/{valid,invalid}/`. |
-| `build.produce_outputs` | `bool` | `true` | Gera arquivos de `output/` executando `solutions.main-ac`. |
+| `build.produce_outputs` | `bool` | `true` | Gera arquivos de `output/` executando `solutions.main_ac`. |
 | `build.run_checker` | `bool` | `true` | Executa e avalia as soluções declaradas em `solutions`. |
 | `build.run_checker_tests` | `bool` | `true` | Executa testes unitários em `tests/checker/{ok,wa,pe,fail}/`. |
 | `build.run_all_solutions` | `bool` | `true` | Executa todas as soluções de `solutions`. |
@@ -75,15 +75,15 @@ Mapa de veredictos esperados para nomes de arquivos em `src/`.
 
 | Campo | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `solutions.main-ac` | `string` | `""` | Solução correta principal usada para produzir `output/`. |
-| `solutions.alternative-ac` | `list[string]` | `[]` | Outras soluções corretas (`AC`). |
-| `solutions.wrong-answer` | `list[string]` | `[]` | Soluções esperadas com `WA`. |
-| `solutions.time-limit` | `list[string]` | `[]` | Soluções esperadas com `TLE`. |
-| `solutions.time-limit-or-ac` | `list[string]` | `[]` | Soluções esperadas com `AC` ou `TLE`. |
-| `solutions.time-limit-or-memory-limit` | `list[string]` | `[]` | Soluções esperadas com `TLE` ou `MLE`. |
-| `solutions.memory-limit` | `list[string]` | `[]` | Soluções esperadas com `MLE`. |
-| `solutions.presentation-error` | `list[string]` | `[]` | Soluções esperadas com `PE`. |
-| `solutions.runtime-error` | `list[string]` | `[]` | Soluções esperadas com `RE`. |
+| `solutions.main_ac` | `string` | `""` | Solução correta principal usada para produzir `output/`. |
+| `solutions.alternative_ac` | `list[string]` | `[]` | Outras soluções corretas (`AC`). |
+| `solutions.wrong_answer` | `list[string]` | `[]` | Soluções esperadas com `WA`. |
+| `solutions.time_limit` | `list[string]` | `[]` | Soluções esperadas com `TLE`. |
+| `solutions.time_limit_or_ac` | `list[string]` | `[]` | Soluções esperadas com `AC` ou `TLE`. |
+| `solutions.time_limit_or_memory_limit` | `list[string]` | `[]` | Soluções esperadas com `TLE` ou `MLE`. |
+| `solutions.memory_limit` | `list[string]` | `[]` | Soluções esperadas com `MLE`. |
+| `solutions.presentation_error` | `list[string]` | `[]` | Soluções esperadas com `PE`. |
+| `solutions.runtime_error` | `list[string]` | `[]` | Soluções esperadas com `RE`. |
 
 ---
 

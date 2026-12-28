@@ -193,7 +193,7 @@ def convert_to_sqtpm() -> None:
 
     copy_pdf(pdf_name)
     copy_generator_script()
-    copy_source_files(problem_metadata['solutions']['main-ac'])
+    copy_source_files(problem_metadata['solutions']['main_ac'])
 
     create_makefile()
     create_html_statement(os.path.basename(

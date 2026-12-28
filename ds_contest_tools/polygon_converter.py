@@ -356,16 +356,16 @@ def get_package_data(interactive: bool) -> dict:
 def get_solution_tags() -> dict:
     """Get dictionary with every solution tag."""
     tags = {
-        'main': 'main-ac',
-        'failed': 'runtime-error',
-        'rejected': 'runtime-error',
-        'accepted': 'alternative-ac',
-        'wrong-answer': 'wrong-answer',
-        'memory-limit-exceeded': 'memory-limit',
-        'presentation-error': 'presentation-error',
-        'time-limit-exceeded': 'time-limit',
-        'time-limit-exceeded-or-accepted': 'time-limit-or-ac',
-        'time-limit-exceeded-or-memory-limit-exceeded': 'time-limit-or-memory-limit'
+        'main': 'main_ac',
+        'failed': 'runtime_error',
+        'rejected': 'runtime_error',
+        'accepted': 'alternative_ac',
+        'wrong-answer': 'wrong_answer',
+        'memory-limit-exceeded': 'memory_limit',
+        'presentation-error': 'presentation_error',
+        'time-limit-exceeded': 'time_limit',
+        'time-limit-exceeded-or-accepted': 'time_limit_or_ac',
+        'time-limit-exceeded-or-memory-limit-exceeded': 'time_limit_or_memory_limit'
     }
     return tags
 
@@ -395,8 +395,8 @@ def get_solutions_xml(root: ET.Element) -> dict:
 
     Returns:
         A dictionary with parsed solution files. The keys are string codes for the solution type
-        ('main-ac', 'main-wa', 'checker', 'validator', 'interactor', and 'solution'). The values are
-        either a single string (for the 'main-ac' key) or a list of strings (for the other keys).
+        ('main_ac', 'main-wa', 'checker', 'validator', 'interactor', and 'solution'). The values are
+        either a single string (for the 'main_ac' key) or a list of strings (for the other keys).
     """
     solutions: dict = {}
     tags = get_solution_tags()
@@ -412,7 +412,7 @@ def get_solutions_xml(root: ET.Element) -> dict:
                 solutions.setdefault(tags[solution_tag], []).append(
                     os.path.basename(name))
     # Convert main solution to a string
-    solutions['main-ac'] = ''.join(solutions['main-ac'])
+    solutions['main_ac'] = ''.join(solutions['main_ac'])
 
     return solutions
 
