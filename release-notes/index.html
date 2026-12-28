@@ -64,6 +64,12 @@
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">Notas de versão</a>
     <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#200-28122026">[2.0.0] - 28/12/2026</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado">Modificado</a>
+    </li>
+        </ul>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#171-28122026">[1.7.1] - 28/12/2026</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#corrigido">Corrigido</a>
@@ -98,7 +104,7 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado_3">Adicionado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_1">Modificado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#removido_1">Removido</a>
     </li>
@@ -108,7 +114,7 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado_4">Adicionado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_1">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_2">Modificado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#removido_2">Removido</a>
     </li>
@@ -118,7 +124,7 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado_5">Adicionado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_2">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_3">Modificado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#corrigido_3">Corrigido</a>
     </li>
@@ -126,7 +132,7 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#124-27122026">[1.2.4] - 27/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_3">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_4">Modificado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#corrigido_4">Corrigido</a>
     </li>
@@ -134,13 +140,13 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#123-01122026">[1.2.3] - 01/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_4">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_5">Modificado</a>
     </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#122-01122026">[1.2.2] - 01/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_5">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_6">Modificado</a>
     </li>
         </ul>
     </li>
@@ -207,6 +213,11 @@
                 <h1 id="notas-de-versao">Notas de versão</h1>
 <p>Todas as alterações notáveis neste projeto estão documentadas abaixo (espelhando o <a href="https://github.com/danielsaad/ds-contest-tools/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a>).</p>
 <p>O formato baseia-se em <a href="https://keepachangelog.com/pt-BR/1.1.0/">Keep a Changelog</a>, e este projeto adere ao <a href="https://semver.org/lang/pt-BR/">Versionamento Semântico</a>.</p>
+<h2 id="200-28122026">[2.0.0] - 28/12/2026</h2>
+<h3 id="modificado">Modificado</h3>
+<ul>
+<li><strong>BREAKING CHANGE:</strong> Uniformizadas todas as chaves de <code>solutions</code> no <code>problem.json</code> para <code>snake_case</code> (<code>main_ac</code>, <code>alternative_ac</code>, <code>wrong_answer</code>, <code>time_limit</code>, <code>time_limit_or_ac</code>, <code>time_limit_or_memory_limit</code>, <code>memory_limit</code>, <code>presentation_error</code>, <code>runtime_error</code>) em <code>ds_contest_tools/files/problem.json</code>, <code>checker.py</code>, <code>moj.py</code>, <code>parsers/test.py</code>, <code>polygon_converter.py</code>, <code>polygon_submitter.py</code>, <code>sqtpm.py</code>, <code>toolchain.py</code>, <code>util/htmlutils.py</code> e documentação (<code>docs/problem-json.md</code>, <code>docs/commands.md</code>, <code>docs/overview.md</code>) (#123). Problemas antigos precisam ter as chaves de <code>solutions</code> atualizadas de hífen (<code>-</code>) para underscore (<code>_</code>).</li>
+</ul>
 <h2 id="171-28122026">[1.7.1] - 28/12/2026</h2>
 <h3 id="corrigido">Corrigido</h3>
 <ul>
@@ -254,7 +265,7 @@
 <li>Adicionado workflow <code>.github/workflows/deploy-docs.yml</code> para publicar automaticamente a documentação MkDocs na branch <code>gh-pages</code> a cada nova tag <code>vX.Y.Z</code> (ou via <code>workflow_dispatch</code>), integrado ao disparo automático de <code>.github/workflows/tag-release.yml</code> e documentado em <code>docs/release-process.md</code>.</li>
 <li>Adicionada no <code>AGENTS.md</code> política obrigatória de revisão e atualização da documentação (<code>README.md</code>, <code>docs/</code> e sincronização de <code>docs/release-notes.md</code>) sempre que uma nova release/tag for preparada.</li>
 </ul>
-<h3 id="modificado">Modificado</h3>
+<h3 id="modificado_1">Modificado</h3>
 <ul>
 <li>Alterada a licença do projeto de MIT para <strong>GNU GPL v3 (<code>GPL-3.0-or-later</code>)</strong> em <code>LICENSE</code>, <code>pyproject.toml</code>, <code>README.md</code>, <code>docs/license.md</code> e <code>docs/documentation.md</code> (versões <code>&lt;= 1.4.0</code> já publicadas permanecem sob MIT).</li>
 <li>Revisão geral do <code>README.md</code> e da documentação em <code>docs/</code> (<code>index.md</code>, <code>installation.md</code>, <code>overview.md</code>, <code>commands.md</code>, <code>documentation.md</code> e <code>release-notes.md</code>), alinhando todas as páginas com os recursos atuais da ferramenta.</li>
@@ -274,7 +285,7 @@
 <li>Flag <code>--debug</code> em <code>dsct build</code> e <code>dsct test</code> para compilar em modo debug sem criar <code>bin/debug/</code>.</li>
 <li>Suporte às linguagens <strong>Kotlin</strong> (<code>.kt</code>), <strong>Rust</strong> (<code>.rs</code>), <strong>Go</strong> (<code>.go</code>), <strong>JavaScript</strong> (<code>.js</code>), <strong>Pascal</strong> (<code>.pas</code>) e <strong>Haskell</strong> (<code>.hs</code>), com medição de memória basal para Node.js (<code>vm_memory_test.js</code>) e reutilização de <code>VmMemoryTest</code> (JVM) para Kotlin.</li>
 </ul>
-<h3 id="modificado_1">Modificado</h3>
+<h3 id="modificado_2">Modificado</h3>
 <ul>
 <li>Layout híbrido de <code>bin/</code>: ferramentas <code>testlib</code> (<code>validator</code>, <code>checker</code>, <code>interactor</code>), <code>checker-boca</code> e geradores C++ ficam na raiz de <code>bin/</code>; soluções ficam em subdiretórios por extensão (<code>bin/cpp/</code>, <code>bin/c/</code>, <code>bin/java/</code>, <code>bin/kt/</code>, <code>bin/rs/</code>, <code>bin/go/</code>, <code>bin/pas/</code>, <code>bin/hs/</code>), permitindo arquivos com mesmo nome base e extensões diferentes.</li>
 <li><code>bin/checker-boca</code> compilado sob demanda apenas na exportação BOCA (<code>boca.py</code>, <code>contest.py</code>); fator de tempo (3×) aplicado também a <code>kt</code>.</li>
@@ -291,7 +302,7 @@
 <ul>
 <li>Resumo das soluções no terminal (<code>print_cli_summary</code>) ao final do build (<code>Solution</code>, <code>Expected</code>, <code>Achieved</code>, <code>Match</code>, <code>Tests</code>, <code>Max Time</code>, <code>Max Mem</code>) com cópia em texto plano no <code>tool.log</code>.</li>
 </ul>
-<h3 id="modificado_2">Modificado</h3>
+<h3 id="modificado_3">Modificado</h3>
 <ul>
 <li><code>init_problem()</code> grava automaticamente a versão atual do pacote no campo <code>version</code> do <code>problem.json</code>.</li>
 </ul>
@@ -300,7 +311,7 @@
 <li>Cálculo de <code>max_memory_usage</code> em <code>solution_status()</code>.</li>
 </ul>
 <h2 id="124-27122026">[1.2.4] - 27/12/2026</h2>
-<h3 id="modificado_3">Modificado</h3>
+<h3 id="modificado_4">Modificado</h3>
 <ul>
 <li>Atualizado o <code>testlib.h</code> embutido para a versão <code>0.9.52</code> (mantendo <code>BOCA_SUPPORT</code>).</li>
 </ul>
@@ -311,12 +322,12 @@
 <li>Erro de serialização (<code>pickle</code>) no <code>multiprocessing</code> em Python 3.14+/3.15 (<code>Solution._execute_command</code>).</li>
 </ul>
 <h2 id="123-01122026">[1.2.3] - 01/12/2026</h2>
-<h3 id="modificado_4">Modificado</h3>
+<h3 id="modificado_5">Modificado</h3>
 <ul>
 <li>Ajustes em <code>config.py</code> para impressão de autor, evento e limites.</li>
 </ul>
 <h2 id="122-01122026">[1.2.2] - 01/12/2026</h2>
-<h3 id="modificado_5">Modificado</h3>
+<h3 id="modificado_6">Modificado</h3>
 <ul>
 <li><code>pdflatex</code> em <code>pdfutils.py</code> passa a executar 2×.</li>
 <li>Comandos executados convertidos de strings para listas.</li>
