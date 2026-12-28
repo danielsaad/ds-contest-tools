@@ -165,7 +165,8 @@ class LatexFormatter:
 
         patterns = {"#": "\\#", "$": "\\$", "%": "\\%", "&": "\\&", "_": "\\_",
                     "{": "\\{", "}": "\\}", ">": "\\textgreater{}", "<": "\\textless{}",
-                    "^": "\\textasciicircum{}", "\\": "\\textbackslash{}", " ": "~"}
+                    "^": "\\textasciicircum{}", "\\": "\\textbackslash{}", 
+                    "-": "{-{}}", " ": "~"}
 
         def multiple_replace(patterns_dict, text):
             regex = re.compile("(%s)" % "|".join(
