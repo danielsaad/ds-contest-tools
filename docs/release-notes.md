@@ -4,6 +4,12 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.7.1] - 28/12/2026
+
+### Corrigido
+
+- Removido escape indevido `\|` dentro de *code spans* nas tabelas de `docs/problem-json.md`, evitando que a barra invertida literal apareça no HTML gerado pelo MkDocs.
+
 ## [1.7.0] - 28/12/2026
 
 ### Adicionado
