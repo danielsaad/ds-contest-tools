@@ -4,6 +4,12 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.0.0] - 28/12/2026
+
+### Modificado
+
+- **BREAKING CHANGE:** Uniformizadas todas as chaves de `solutions` no `problem.json` para `snake_case` (`main_ac`, `alternative_ac`, `wrong_answer`, `time_limit`, `time_limit_or_ac`, `time_limit_or_memory_limit`, `memory_limit`, `presentation_error`, `runtime_error`) em `ds_contest_tools/files/problem.json`, `checker.py`, `moj.py`, `parsers/test.py`, `polygon_converter.py`, `polygon_submitter.py`, `sqtpm.py`, `toolchain.py`, `util/htmlutils.py` e documentação (`docs/problem-json.md`, `docs/commands.md`, `docs/overview.md`) (#123). Problemas antigos precisam ter as chaves de `solutions` atualizadas de hífen (`-`) para underscore (`_`).
+
 ## [1.7.1] - 28/12/2026
 
 ### Corrigido
