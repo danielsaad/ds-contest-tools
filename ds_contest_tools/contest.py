@@ -3,7 +3,9 @@ import shutil
 import subprocess
 
 from .boca import boca_pack
+from .compiler import ensure_boca_checker
 from . import config
+from .util.jsonutils import parse_json
 from .util.latexutils import clean_auxiliary_files
 from .logger import info_log, muted_info_log
 from .metadata import Paths
@@ -143,21 +145,24 @@ def verify_problem(problem: str) -> None:
 
     input_dir = os.path.join(problem, 'input')
     output_dir = os.path.join(problem, 'output')
-    checker_path = os.path.join(problem, 'bin', 'checker-boca')
     tool_directory = os.path.dirname(os.path.abspath(__file__))
 
     problem_name = os.path.basename(problem)
+    needs_build = False
     if not os.path.exists(input_dir):
         info_log(f"Input folder not found. Building {problem_name} problem.")
+        needs_build = True
     elif not os.path.exists(output_dir):
         info_log(f"Output folder not found. Building {problem_name} problem.")
-    elif not os.path.exists(checker_path):
-        info_log(f"BOCA checker not found. Building {problem_name} problem.")
-    else:
-        return
+        needs_build = True
 
-    command = ['python3', '-m',
-               'ds_contest_tools.ds_contest_tools', 'build', problem]
-    p = subprocess.run(
-        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=os.path.dirname(tool_directory))
-    check_subprocess_output(p, f"Error building problem {problem_name}.")
+    if needs_build:
+        command = ['python3', '-m',
+                   'ds_contest_tools.ds_contest_tools', 'build', problem]
+        p = subprocess.run(
+            command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=os.path.dirname(tool_directory))
+        check_subprocess_output(p, f"Error building problem {problem_name}.")
+
+    problem_metadata = parse_json(os.path.join(problem, 'problem.json'))
+    if not problem_metadata.get('problem', {}).get('interactive', False):
+        ensure_boca_checker(problem)

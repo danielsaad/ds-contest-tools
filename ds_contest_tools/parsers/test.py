@@ -13,13 +13,13 @@ from ds_contest_tools.util.utils import check_problem_metadata
 from .common import *
 
 
-def cli_handler(problem_dir: str, only_validator: bool = False, only_checker: bool = False) -> None:
+def cli_handler(problem_dir: str, only_validator: bool = False, only_checker: bool = False, debug: bool = False) -> None:
     """Run validator and/or checker unit tests for a problem."""
     setup_and_validate_paths(problem_dir)
     run_val = only_validator or not only_checker
     run_chk = only_checker or not only_validator
 
-    build_executables(no_checker=not run_chk)
+    build_executables(no_checker=not run_chk, debug=debug)
 
     problem_name = get_basename(problem_dir)
     if run_val:
@@ -60,9 +60,11 @@ def add_parser(subparsers) -> None:
         '--checker', action='store_true', default=False,
         help='run only checker unit tests')
 
+    parser_test.add_argument('--debug', action='store_true', help='compile executables with debug flags')
     parser_test.add_argument('problem_dir', help='path to the problem directory')
     parser_test.set_defaults(function=lambda options: cli_handler(
         problem_dir=options.problem_dir,
         only_validator=options.validator,
         only_checker=options.checker,
+        debug=options.debug,
     ))

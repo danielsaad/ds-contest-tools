@@ -66,7 +66,7 @@ def verify_binaries(additional_verification: list = []) -> None:
     Args:
         additional_verification: Additional binaries to be verified. Defaults to [].
     """
-    binaries = ['pdflatex', 'make', 'g++', 'zip'] + additional_verification
+    binaries = ['pdflatex', 'g++', 'zip'] + additional_verification
     for binary in binaries:
         if not which(binary):
             print(f'{binary} is not installed.')

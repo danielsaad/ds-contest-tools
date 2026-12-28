@@ -58,10 +58,24 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Adicionados testes unitários opcionais para `validator` e `checker` (`ds_contest_tools/unit_tests.py`) no formato de pastas `tests/validator/{valid,invalid}/` e `tests/checker/{ok,wa,pe,fail}/<caso>/{in,out[,ans]}`. Nos testes de checker sem `ans`, o arquivo é gerado temporariamente executando `main-ac` (inclusive via `bin/interactor` com `os.pipe()` em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no `tool.log`.
 - Adicionado subcomando dedicado `dsct test [--validator | --checker] <problem_dir>` (`ds_contest_tools/parsers/test.py`).
 - Adicionadas chaves `run_validator_tests` / `run_checker_tests` no `problem.json` e flags `-nvt`/`--no-validator-tests` e `-nct`/`--no-checker-tests` no `dsct build`, executando os testes unitários de forma independente de `no_validator` e `no_checker`.
+- Adicionado registry declarativo de linguagens (`ds_contest_tools/languages.py`) e compilador em Python (`ds_contest_tools/compiler.py`), substituindo o `Makefile` no build dos problemas com compilação paralela (`ThreadPoolExecutor`), cache incremental via manifesto `bin/.build_manifest.json` (`cmd` + `sha256` das dependências) e remoção automática de artefatos órfãos.
+- Adicionado suporte à chave opcional `build.compiler_flags` (`c`, `cpp`, `java`) no boilerplate `ds_contest_tools/files/problem.json`: quando preenchida, substitui as flags padrão da linguagem (flags `-l...` posicionadas após os fontes em `gcc`/`g++`; `-static` e `-DBOCA_SUPPORT` sempre mantidas no `checker-boca`). Quando vazia ou ausente, usam-se as flags padrão.
+- Adicionada flag `--debug` em `dsct build` e `dsct test` (`models/build_options.py`, `parsers/build.py`, `parsers/test.py`) para compilar com flags de debug sem criar diretório `bin/debug/`.
 
 ### Modificado
 
 - `init_problem()` (`toolchain.py`) agora cria o boilerplate dos diretórios `input/`, `output/`, `tests/validator/{valid,invalid}` e `tests/checker/{ok,wa,pe,fail}`.
+- Layout híbrido de `bin/`: ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` e geradores C++ de `src/script.sh` permanecem na raiz de `bin/`, enquanto soluções e demais fontes são compilados em `bin/cpp/`, `bin/c/` e `bin/java/`, permitindo arquivos com mesmo basename e extensões diferentes.
+- `bin/checker-boca` passa a ser compilado sob demanda via `ensure_boca_checker()` apenas na exportação BOCA (`boca.py`, `contest.py`).
+- `verify_solutions()` e `verify_supported_languages()` (`util/utils.py`) agora permitem soluções com mesmo basename e extensões diferentes e usam `os.path.splitext` (via `languages.py`).
+- `build_executables()`, `clean_files()` e `identify_language()` (`toolchain.py`) delegam para `compiler.py` e `languages.py`; o modo grader não cria mais `src/handler/` e isola temporários Python em `src/.grader_tmp/py/<stem>/`.
+- `Solution` (`models/solution.py`) delega caminhos de artefato e comandos de medição de VM para `languages.py` (corrigindo `Paths().get_problem_dir()` em `get_binary_file_path()`).
+- Removida a dependência obrigatória de `make` em `parsers/common.py` (`verify_binaries()`).
+- Atualizada documentação em `docs/commands.md`, `docs/documentation.md`, `docs/overview.md` e `README.md`.
+
+### Removido
+
+- Removido o template `ds_contest_tools/files/Makefile` (problemas antigos que ainda possuam `Makefile` continuam funcionando normalmente, pois o arquivo é ignorado).
 
 ## [1.3.0] - 27/12/2026
 

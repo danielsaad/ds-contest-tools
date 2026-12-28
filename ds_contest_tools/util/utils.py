@@ -114,11 +114,10 @@ def verify_solutions(solutions_dict: dict) -> None:
 
         # Verify others solutions
         for file in solutions:
-            file_name = file.split('.')[0]
-            if file_name in problem_names:
+            if file in problem_names:
                 error_log(
-                    f'Solution {file_name} has the same name of another solution without the type.')
-            problem_names.add(file_name)
+                    f'Solution {file} is duplicated in problem.json.')
+            problem_names.add(file)
             verify_path(os.path.join(problem_folder, 'src', file))
             verify_file(os.path.join(problem_folder, 'src', file))
             verify_supported_languages(file)
@@ -130,14 +129,8 @@ def verify_file(filepath: str) -> None:
 
 
 def verify_supported_languages(solution_file: str):
-    suported_languages: dict[str, bool] = {
-        'c': True,
-        'cpp': True,
-        'java': True,
-        'py': True
-    }
-    _, ext = solution_file.split('.')
-    if not suported_languages.get(ext, False):
+    from ..languages import is_supported_extension
+    if not is_supported_extension(solution_file):
         error_log(
             f'Programming language for solution {solution_file} is not supported or has an invalid extension')
 

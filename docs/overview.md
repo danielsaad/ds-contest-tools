@@ -14,8 +14,7 @@ Para rodar as ferramentas é necessário ter instalado de antemão:
 * `python` >= 3.10: as principais ferramentas estão escritas nesta linguagem;
 * `pdflatex`: para geração de PDFs a partir de arquivos .tex;
 * `pdfjam`: para fazer a união de arquivos PDFs,  geralmente disponível junto com o ambiente LaTeX;
-* `make`, para compilação dos fontes e instalação dos executáveis a partir dos makefiles gerados;
-* `g++` >= 4.8: para compilação dos fontes.
+* `g++` >= 4.8: para compilação dos fontes C++ (e `gcc` / `javac` quando houver soluções em C / Java).
 * `zip`: para empacotamento no formato BOCA.
 
 ## Problemas

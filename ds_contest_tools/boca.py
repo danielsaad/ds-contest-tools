@@ -2,6 +2,7 @@ import os
 import shutil
 import subprocess
 
+from .compiler import ensure_boca_checker
 from .util.fileutils import recursive_overwrite, rename_io
 from .util.jsonutils import parse_json
 from .logger import error_log, info_log
@@ -73,10 +74,10 @@ def boca_pack(problem_folder: str, output_folder: str) -> None:
     shutil.copy2(pdf_file, boca_description_folder)
 
     # Compare
-    checker_boca = os.path.join(problem_folder, 'bin', 'checker-boca')
-    verify_path(checker_boca)
     compare_folder = os.path.join(boca_folder, 'compare')
     if problem_metadata['problem']['interactive'] == False:
+        checker_boca = ensure_boca_checker(problem_folder)
+        verify_path(checker_boca)
         checker_compare = os.path.join(compare_folder, 'checker-boca')
         shutil.copy2(checker_boca, checker_compare)
         shutil.copy2(checker_compare, os.path.join(compare_folder, 'c'))

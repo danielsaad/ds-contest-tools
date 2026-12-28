@@ -34,6 +34,33 @@ Opções de construção:
 - **-lc, --latex-class `<formato>`**: Define o formato usado para gerar o PDF. Os formatos aceitos são `ds-contest-tools`, `polygon` e `atcoder`; `ds-contest-tools` utiliza internamente `maratona.cls` e é a opção padrão.
 - **--page-numbers**: Numera as páginas dos PDFs do problema no rodapé, no formato "Página X de Y" (no formato `polygon`, "Page X of Y"). Sem a flag, nenhum formato numera as páginas.
 - **--limits**: Exibe os limites de tempo e de memória no cabeçalho do PDF do problema. Sem a flag, os limites seguem a opção `display_limits` do `config.py`, que por padrão os oculta. Um limite ausente no `problem.json` não aparece no PDF; a construção completa, que roda o *checker*, continua exigindo os dois.
+- **--debug**: Compila os executáveis em modo debug (`-Wall -g` para C/C++ e `-g` para Java) nos mesmos caminhos em `bin/` (sem criar `bin/debug/`). O manifesto `bin/.build_manifest.json` detecta automaticamente a troca entre `release` e `--debug` e recompila apenas quando necessário.
+
+### Flags de compilação (`build.compiler_flags`)
+
+O `problem.json` inicializado pelo `dsct init` inclui a chave opcional `build.compiler_flags`:
+
+```json
+"compiler_flags": {
+    "c": [],
+    "cpp": [],
+    "java": []
+}
+```
+
+Quando uma lista em `build.compiler_flags` está **preenchida**, ela é passada exatamente como está, **substituindo** as flags padrão da linguagem. Apenas quando a lista está vazia (ou ausente em problemas antigos) são usadas as flags padrão (`-Wall -O2` em release e `-Wall -g` em debug para C/C++; nenhuma em release e `-g` em debug para Java). Para C e C++, flags de linker iniciadas por `-l` (como `-lm`) são posicionadas automaticamente após os arquivos-fonte. Na compilação sob demanda do `checker-boca`, as flags `-static` e `-DBOCA_SUPPORT` são sempre mantidas.
+
+## test
+
+Executa os testes unitários opcionais de `validator` e/ou `checker` localizados em `tests/`.
+
+Uso: `dsct test [--validator | --checker] [--debug] <problem_dir>`
+
+Opções:
+
+- **--validator**: Executa apenas os testes unitários do `validator`.
+- **--checker**: Executa apenas os testes unitários do `checker`.
+- **--debug**: Compila os executáveis necessários em modo debug.
 
 ## contest
 

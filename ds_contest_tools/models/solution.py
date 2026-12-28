@@ -171,20 +171,8 @@ class Solution:
         return self.__tests
 
     def set_solution_file_path(self, problem_folder: str) -> str:
-        ext: str = self.get_file_extension()
-        binary_file: str = self.get_binary_name()
-        file_path: str = ''
-
-        if ext == 'py':
-            src_folder: str = os.path.join(problem_folder, 'src')
-            file_path = os.path.join(
-                src_folder, binary_file)
-        else:
-            bin_folder: str = os.path.join(problem_folder, 'bin')
-            file_path = os.path.join(
-                bin_folder, binary_file)
-
-        return file_path
+        from ds_contest_tools.languages import get_artifact_path
+        return get_artifact_path(problem_folder, self.__solution_name)
 
     def add_tests(self, tests: dict) -> None:
         """
@@ -229,7 +217,8 @@ class Solution:
         Returns:
             str: The path to the binary file generated from the solution.
         """
-        return os.path.join(Paths().get_problem_dir, 'bin', self.get_binary_name())
+        from ds_contest_tools.languages import get_artifact_path
+        return get_artifact_path(Paths().get_problem_dir(), self.__solution_name)
 
     def get_source_file_path(self, problem_obj: 'Problem') -> str:
         """
@@ -294,24 +283,13 @@ class Solution:
         """
         from math import inf
         from ds_contest_tools.checker import memory_monitor
+        from ds_contest_tools.languages import get_vm_test_command
         from multiprocessing import Process, Event, Manager, Queue, Value
 
-        ext: str = self.get_file_extension()
-        exec_args: list[str] = list()
+        exec_args: list[str] | None = get_vm_test_command(self.get_file_extension())
         memory_used: Value = Value('i', 0)
-        if ext == 'c' or ext == 'cpp':
+        if exec_args is None:
             return memory_used.value
-
-        elif ext == 'py':
-            from ds_contest_tools.config import PYTHON3_INTERPRETER, PYTHON_VM_MEMORY_TEST_FILE_PATH
-
-            exec_args = [PYTHON3_INTERPRETER,
-                         PYTHON_VM_MEMORY_TEST_FILE_PATH]
-
-        elif ext == 'java':
-            from ds_contest_tools.config import JAVA_INTERPRETER, JAVA_FLAG, JAVA_VM_MEMORY_TEST_FOLDER, JAVA_VM_TEST_FILE
-            exec_args = [JAVA_INTERPRETER, JAVA_FLAG,
-                         JAVA_VM_MEMORY_TEST_FOLDER, JAVA_VM_TEST_FILE]
 
         with Manager() as manager:
             pid: Queue = manager.Queue(maxsize=1)

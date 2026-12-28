@@ -71,6 +71,7 @@ def resolve_options(options: BuildOptions) -> BuildOptions:
         page_numbers=options.page_numbers,
         limits=options.limits,
         build_pdf=config['build_pdf'],
+        debug=options.debug,
     )
 
 
@@ -89,7 +90,7 @@ def execute_build(options: BuildOptions) -> None:
         info_log('Problem PDF generated successfully')
     elif options.io:
         info_log("Generating input/output")
-        build_executables(options.no_checker)
+        build_executables(options.no_checker, debug=options.debug)
         if not options.ngvoc:
             run_programs(all_solutions=options.all_solutions, specific_solution=options.specific_solution,
                          cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_output=options.no_output,
@@ -97,7 +98,7 @@ def execute_build(options: BuildOptions) -> None:
         info_log("Input/output generated successfully")
     else:
         info_log(f'Building problem {problem_name}')
-        build_executables(options.no_checker)
+        build_executables(options.no_checker, debug=options.debug)
         if not options.ngvoc:
             run_programs(all_solutions=options.all_solutions, specific_solution=options.specific_solution,
                          cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_checker=options.no_checker, no_output=options.no_output,

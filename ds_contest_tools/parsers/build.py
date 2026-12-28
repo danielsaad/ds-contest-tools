@@ -4,7 +4,7 @@ from ds_contest_tools.models.build_options import BuildOptions
 
 from .common import *
 
-def cli_handler(problem_dir, all, specific, cpu_count, io, pdf, no_validator, no_generator, no_checker, no_output, ngvoc, latex_class, page_numbers=False, limits=False, no_validator_tests=False, no_checker_tests=False) -> None:
+def cli_handler(problem_dir, all, specific, cpu_count, io, pdf, no_validator, no_generator, no_checker, no_output, ngvoc, latex_class, page_numbers=False, limits=False, no_validator_tests=False, no_checker_tests=False, debug=False) -> None:
     """
     Handle the command line interface for the build command.
 
@@ -27,7 +27,7 @@ def cli_handler(problem_dir, all, specific, cpu_count, io, pdf, no_validator, no
     logger.info_log(f"Building problem in {problem_dir}")
     setup_and_validate_paths(problem_dir)
     options: BuildOptions = BuildOptions(all_solutions=all, specific_solution=specific,
-                                         cpu_count=cpu_count, io=io, pdf=pdf, no_validator=no_validator, no_validator_tests=no_validator_tests, no_generator=no_generator, no_checker=no_checker, no_checker_tests=no_checker_tests, no_output=no_output, ngvoc=ngvoc, latex_class=latex_class, problem_dir=problem_dir, page_numbers=page_numbers, limits=limits)
+                                         cpu_count=cpu_count, io=io, pdf=pdf, no_validator=no_validator, no_validator_tests=no_validator_tests, no_generator=no_generator, no_checker=no_checker, no_checker_tests=no_checker_tests, no_output=no_output, ngvoc=ngvoc, latex_class=latex_class, problem_dir=problem_dir, page_numbers=page_numbers, limits=limits, debug=debug)
 
     execute_build(options)
 
@@ -77,6 +77,7 @@ def add_parser(subparsers) -> None:
         choices=LATEX_CLASSES, default=None)
     parser_build.add_argument('--page-numbers', action='store_true', help='number the PDF pages')
     parser_build.add_argument('--limits', action='store_true', help='show the time and memory limits in the PDF')
+    parser_build.add_argument('--debug', action='store_true', help='compile executables with debug flags')
     parser_build.add_argument('problem_dir', help='path to the problem directory')
     parser_build.set_defaults(function=lambda options: cli_handler(
-        problem_dir=options.problem_dir, all=options.all, specific=options.specific, cpu_count=options.cpu_count, io=options.io, pdf=options.pdf, no_validator=options.no_validator, no_validator_tests=options.no_validator_tests, no_generator=options.no_generator, no_checker=options.no_checker, no_checker_tests=options.no_checker_tests, no_output=options.no_output, ngvoc=options.ngvoc, latex_class=options.latex_class, page_numbers=options.page_numbers, limits=options.limits))
+        problem_dir=options.problem_dir, all=options.all, specific=options.specific, cpu_count=options.cpu_count, io=options.io, pdf=options.pdf, no_validator=options.no_validator, no_validator_tests=options.no_validator_tests, no_generator=options.no_generator, no_checker=options.no_checker, no_checker_tests=options.no_checker_tests, no_output=options.no_output, ngvoc=options.ngvoc, latex_class=options.latex_class, page_numbers=options.page_numbers, limits=options.limits, debug=options.debug))
