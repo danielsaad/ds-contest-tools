@@ -4,6 +4,12 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.1] - 28/12/2026
+
+### Adicionado
+
+- Adicionada no `AGENTS.md` convenção exigindo o trailer `Co-authored-by: Google Antigravity <antigravity@google.com>` nos commits realizados pelo agente.
+
 ## [1.6.0] - 28/12/2026
 
 ### Adicionado

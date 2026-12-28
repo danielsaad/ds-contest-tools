@@ -51,7 +51,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
-## [Não lançado]
+## [1.6.1] - 28/12/2026
 
 ### Adicionado
 
