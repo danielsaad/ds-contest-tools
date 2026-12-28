@@ -1,40 +1,58 @@
 # Comandos
 
-Bem-vindo à página de comandos da ferramenta! Aqui você encontrará informações detalhadas sobre as funcionalidades e recursos dos comandos disponíveis para criar e converter problemas. 
+Referência completa dos comandos e opções da CLI `dsct`.
 
-## init
+## Opções globais
 
-O comando `init` é utilizado para inicializar um problema com os arquivos e diretórios necessários para começar a construção do problema.
+Uso: `dsct [-h] [-v] <comando> ...`
 
-Uso: `dsct init <problem_dir>`
+- **-h, --help**: Exibe a ajuda geral ou de um subcomando específico (`dsct <comando> --help`).
+- **-v, --version**: Exibe a versão instalada do `ds-contest-tools`.
 
-Opções de inicialização:
+---
 
-- **-i**, **--interactive**: Inicializa um problema interativo. Nesses problemas, os casos de teste utilizados na descrição do problema são definidos por arquivos de entrada/saída com a extensão `.interactive`, caso sejam necessários.
-- **-g**, **--grader**: Inicializa um problema com grader.
+## `init`
 
-## build
+Inicializa um problema com os arquivos, templates e diretórios boilerplate (`src/`, `statement/`, `input/`, `output/`, `tests/validator/{valid,invalid}`, `tests/checker/{ok,wa,pe,fail}` e `problem.json` com a versão atual do pacote).
 
-O comando `build` é utilizado para construir os problemas, ou seja, gerar e validar os casos de teste e verificar as soluções com o *checker*. Por padrão, constrói um problema utilizando apenas a solução principal.
+Uso: `dsct init [-i] [-g] <problem_dir>`
 
-Uso: `dsct build <problem_dir>`
+Opções:
 
-Opções de construção:
+- **-i, --interactive**: Inicializa um problema interativo, criando `src/interactor.cpp`, `statement/interactor.tex` e os arquivos `.interactive` de exemplo em `input/` e `output/`.
+- **-g, --grader**: Inicializa um problema com *grader*, mantendo `src/grader.cpp` e `src/grader.h`.
 
-- **-a, --all**: Constrói o problema utilizando todas as soluções.
-- **-s, --specific `<solucao>`**: Constrói o problema utilizando apenas uma solução específica, indicada pelo *solucao*.
+---
+
+## `build`
+
+Compila os fontes (via sistema de build integrado com cache incremental em `bin/.build_manifest.json`), executa testes unitários opcionais, gera e valida os casos de teste, produz saídas com `main-ac`, verifica as soluções com o *checker* e gera os PDFs.
+
+As opções não informadas na linha de comando herdam os valores da seção `build` do `problem.json` (por exemplo, `run_all_solutions`, `cpu_count` e `pdf_format`).
+
+Uso: `dsct build [opções] <problem_dir>`
+
+Opções de modo (mutuamente exclusivas):
+
+- **-a, --all**: Executa todas as soluções declaradas em `problem.json`.
+- **-s, --specific `<solucao>`**: Executa apenas a solução especificada (nome completo do arquivo em `src/`, ex.: `sol.cpp` ou `sol.py`).
 - **-p, --pdf**: Gera apenas os PDFs do problema.
-- **-i, --io**: Gera apenas os arquivos de entrada/saída do problema.
-- **-nv, --no-validator**: Constrói o problema sem validar os casos de teste.
-- **-ng, --no-generator**: Ao compilar um problema, os casos de teste são redefinidos no diretório input. Ao usar essa opção, os casos de teste são mantidos, pois o gerador não é chamado. É importante usá-la caso os testes sejam criados manualmente, caso contrário, eles serão apagados.
-- **-no, --no-output**: Constrói o problema sem gerar as saídas dos casos de teste.
-- **-nc, --no-checker**: Constrói o problema sem utilizar o checker nas soluções.
-- **-ngvoc**: Gera apenas os executáveis e os PDFs do problema. É a união entre as opções *-ng*, *-no* e *-nc*.
-- **-c, --cpu-count `<qtde-threads>`**: Define a quantidade de *threads* a serem criadas na execução do checker, indicado por *qtde-threads*.
-- **-lc, --latex-class `<formato>`**: Define o formato usado para gerar o PDF. Os formatos aceitos são `ds-contest-tools`, `polygon` e `atcoder`; `ds-contest-tools` utiliza internamente `maratona.cls` e é a opção padrão.
-- **--page-numbers**: Numera as páginas dos PDFs do problema no rodapé, no formato "Página X de Y" (no formato `polygon`, "Page X of Y"). Sem a flag, nenhum formato numera as páginas.
-- **--limits**: Exibe os limites de tempo e de memória no cabeçalho do PDF do problema. Sem a flag, os limites seguem a opção `display_limits` do `config.py`, que por padrão os oculta. Um limite ausente no `problem.json` não aparece no PDF; a construção completa, que roda o *checker*, continua exigindo os dois.
-- **--debug**: Compila os executáveis em modo debug (`-Wall -g` para C/C++ e `-g` para Java) nos mesmos caminhos em `bin/` (sem criar `bin/debug/`). O manifesto `bin/.build_manifest.json` detecta automaticamente a troca entre `release` e `--debug` e recompila apenas quando necessário.
+- **-i, --io**: Gera apenas os arquivos de entrada e saída do problema.
+
+Outras opções:
+
+- **-c, --cpu-count `<qtde-threads>`**: Define a quantidade de *threads* usadas na execução das soluções. Padrão: `build.cpu_count` do `problem.json` (`0` = 70% das *threads* disponíveis).
+- **-nv, --no-validator**: Pula a validação dos casos de teste em `input/`.
+- **-nvt, --no-validator-tests**: Pula os testes unitários do `validator` em `tests/validator/`.
+- **-ng, --no-generator**: Pula a execução do gerador (`src/script.sh`), preservando casos de teste já existentes em `input/`.
+- **-no, --no-output**: Pula a geração dos arquivos de saída em `output/`.
+- **-nc, --no-checker**: Pula a execução e verificação das soluções.
+- **-nct, --no-checker-tests**: Pula os testes unitários do `checker` em `tests/checker/`.
+- **-ngvoc**: Compila apenas os executáveis e gera os PDFs (equivalente a pular gerador, validador, saídas e checker).
+- **-lc, --latex-class `<formato>`**: Define o formato LaTeX do PDF. Valores aceitos: `ds-contest-tools` (padrão, usa `maratona.cls`), `polygon`, `atcoder` e `icpc`. Padrão: `build.pdf_format` do `problem.json` ou `ds-contest-tools`.
+- **--page-numbers**: Numera as páginas dos PDFs no rodapé (`Página X de Y`, ou `Page X of Y` no formato `polygon`).
+- **--limits**: Força a exibição dos limites de tempo e memória no cabeçalho do PDF (por padrão, `DEFAULT_PDF_OPTIONS['display_limits']` já é `True`).
+- **--debug**: Compila os executáveis em modo debug nos mesmos caminhos em `bin/` (sem criar `bin/debug/`). O manifesto `bin/.build_manifest.json` detecta automaticamente a troca entre `release` e `--debug` e recompila apenas o necessário.
 
 ### Flags de compilação (`build.compiler_flags`)
 
@@ -64,73 +82,83 @@ Quando uma lista em `build.compiler_flags` está **preenchida**, ela é passada 
 
 Para C e C++, flags de linker iniciadas por `-l` (como `-lm`) são posicionadas automaticamente após os arquivos-fonte. Na compilação sob demanda do `checker-boca`, as flags `-static` e `-DBOCA_SUPPORT` são sempre mantidas.
 
-## test
+---
 
-Executa os testes unitários opcionais de `validator` e/ou `checker` localizados em `tests/`.
+## `test`
+
+Compila os binários necessários e executa os testes unitários opcionais de `validator` e/ou `checker` localizados em `tests/`.
 
 Uso: `dsct test [--validator | --checker] [--debug] <problem_dir>`
 
 Opções:
 
-- **--validator**: Executa apenas os testes unitários do `validator`.
-- **--checker**: Executa apenas os testes unitários do `checker`.
+- **--validator**: Executa apenas os testes unitários do `validator` (`tests/validator/{valid,invalid}/`).
+- **--checker**: Executa apenas os testes unitários do `checker` (`tests/checker/{ok,wa,pe,fail}/`).
 - **--debug**: Compila os executáveis necessários em modo debug.
 
-## contest
+---
 
-O comando `contest` é utilizado para gerar um diretório com *n* problemas a serem utilizados em uma maratona. 
+## `contest`
 
-Uso: `dsct contest <problem_dir [problem_dir...]> <contest_dir>`
+Gera um diretório de maratona a partir de *n* problemas, produzindo o caderno em PDF (`maratona.pdf` e `tutoriais.pdf`, quando houver), pacotes BOCA e/ou cópias organizadas de entrada/saída.
+
+Uso: `dsct contest [opções] <problem_dir [problem_dir...]> <contest_dir>`
 
 Opções:
 
 - **-p, --pdf**: Gera apenas os PDFs da maratona.
 - **-i, --io**: Gera apenas os arquivos de entrada/saída dos problemas da maratona.
-- **--author**: Adiciona o nome do autor no cabeçalho dos PDFs da maratona.
-- **--no-event**: Omite o nome do evento (campo `event` do `problem.json`) no cabeçalho dos PDFs da maratona e dos pacotes BOCA. Sem a flag, o nome aparece em todos os formatos.
-- **--page-numbers**: Numera as páginas dos PDFs da maratona e dos pacotes BOCA no rodapé, no formato "Página X de Y" (no formato `polygon`, "Page X of Y"). No caderno da maratona e no de tutoriais, a numeração é contínua entre os problemas; nos pacotes BOCA, cada problema é numerado separadamente. Sem a flag, nenhum formato numera as páginas.
-- **--limits**: Exibe os limites de tempo e de memória no cabeçalho dos PDFs da maratona e dos pacotes BOCA. Sem a flag, os limites seguem a opção `display_limits` do `config.py`, que por padrão os oculta. Um limite ausente no `problem.json` não aparece nos PDFs; os pacotes BOCA, gerados sem `-p`, continuam exigindo os dois, porque o BOCA os usa na correção.
-- **-lc, --latex-class `<formato>`**: Define o formato usado para gerar os PDFs. Os formatos aceitos são `ds-contest-tools`, `polygon` e `atcoder`; `ds-contest-tools` utiliza internamente `maratona.cls` e é a opção padrão.
+- **--author**: Força a exibição do nome do autor no cabeçalho dos PDFs.
+- **--no-event**: Omite o nome do evento (`problem.event`) no cabeçalho dos PDFs da maratona e dos pacotes BOCA.
+- **--page-numbers**: Numera as páginas dos PDFs da maratona (numeração contínua) e dos pacotes BOCA (numeração individual por problema).
+- **--limits**: Força a exibição dos limites de tempo e memória no cabeçalho dos PDFs.
+- **-nv, --no-verify**: Não verifica nem recompila automaticamente problemas com `input/` ou `output/` ausentes antes de gerar a maratona.
+- **-lc, --latex-class `<formato>`**: Define o formato LaTeX dos PDFs (`ds-contest-tools`, `polygon`, `atcoder` ou `icpc`).
 
-## convert_to
+---
 
-Converte o problema para um dos seguintes formatos:
+## `convert_to`
 
-- **BOCA**: Converte o problema para o formato BOCA em um arquivo *zippado*.
-- **SQTPM**: Converte o problema para o formato SQTPM em um novo diretório.
-- **Polygon**: Envia o problema para o Polygon. Várias requisições são feitas para converter o problema. Durante a conversão para o Polygon, as seguintes alterações são feitas no problema online:
-    - As informações gerais e textos do enunciado são alterados.
-    - Os arquivos de origem, recursos, auxiliares e solução com o mesmo nome dos arquivos a serem enviados serão sobrescritos.
-    - Caso haja casos de teste com índices idênticos, esses serão substituídos pelo novo conjunto de casos de teste.
-    - Se houver uma requisição de *script* do gerador, o antigo será substituído pelo novo.
+Converte um problema para um dos formatos suportados:
 
-Uso: `dsct convert_to <format> <problem_dir>`
+- **`boca`**: Gera o pacote compactado `.zip` pronto para importação no BOCA (compilando `bin/checker-boca` sob demanda para problemas não-interativos).
+- **`polygon`**: Envia o problema para o Polygon via API (atualizando metadados, enunciado, arquivos-fonte, soluções, casos de teste e script gerador).
+- **`sqtpm`**: Exporta o problema no formato SQTPM em um novo diretório.
+- **`moj`**: Exporta o problema no formato MOJ.
 
-Opções:
-
-- **-o, --output-dir `<diretorio>`**: Define um diretório de saída para o problema convertido. No caso da conversão para o Polygon, define o ID do problema no arquivo `problem.json` para uso futuro.
-- **-m, --manual-tests**: Converte os casos de teste para o Polygon sem utilizar o script gerador.
-
-## convert_from
-
-Converte para o formato da ferramenta o problema com um dos seguintes formatos:
-
-- **Polygon**: Baixa o pacote mais recente e pronto do Linux na pasta do problema e o utiliza para a conversão. Requisições adicionais à API do Polygon são feitas para encontrar o nome dos arquivos fonte e o tipo do problema.
-
-Uso: `dsct convert_from <format> <problem_dir> <package_dir>`
+Uso: `dsct convert_to [-o <diretorio_ou_id>] [-m] {boca,polygon,sqtpm,moj} <problem_dir>`
 
 Opções:
 
-- **-l, --local `<diretorio>`**: Converte um pacote local do Polygon para o formato da ferramenta. É possível converter pacotes *FULL* e *STANDARD*. Nenhuma requisição é feita para a API do Polygon, dessa forma, é necessário identificar o tipo do problema e alterar o nome dos arquivos de origem para o padrão da ferramenta, ou seja, o validador deve ser renomeado para `validator.cpp`, o verificador deve ser renomeado para `checker.cpp` e o interador deve ser renomeado para `interactor.cpp`.
+- **-o, --output_dir `<destino>`**: Diretório de saída para o problema convertido ou ID do problema no Polygon (salvo no `problem.json` para envios futuros). Por padrão, salva no próprio diretório do problema (exceto `polygon`, que envia online).
+- **-m, --manual_tests**: Envia os casos de teste para o Polygon manualmente, sem usar o script gerador.
 
-## set_keys
+---
 
-o comando `set_keys` é responsável por definir as chaves da API do Polygon que serão utilizadas para a conversão dos problemas. Essas chaves são necessárias para acessar e interagir com o Polygon, e são armazenadas localmente no repositório da ferramenta.
+## `convert_from`
+
+Converte um problema externo para o formato da ferramenta.
+
+- **`polygon`**: Baixa o pacote Linux mais recente do Polygon (usando a API) ou lê um pacote local e o converte para o formato `ds-contest-tools`.
+
+Uso: `dsct convert_from [-l] {polygon} <problem_dir> <package_dir>`
+
+Opções:
+
+- **-l, --local**: Converte um pacote local do Polygon (`FULL` ou `STANDARD`) sem consultar a API. Nesse modo, informe o caminho do pacote em `<package_dir>` e renomeie os arquivos de origem para o padrão da ferramenta (`validator.cpp`, `checker.cpp` e `interactor.cpp`).
+
+---
+
+## `set_keys`
+
+Configura e armazena localmente as chaves de API do Polygon (`api_key` e `secret_key`) usadas nos comandos `convert_to polygon` e `convert_from polygon`.
 
 Uso: `dsct set_keys`
 
-## clean
+---
 
-Remove executáveis ​​criados após a construção do problema.
+## `clean`
+
+Remove o diretório `bin/` com todos os executáveis compilados e o manifesto `bin/.build_manifest.json`.
 
 Uso: `dsct clean <problem_dir>`

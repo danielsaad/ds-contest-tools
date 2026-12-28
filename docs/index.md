@@ -1,20 +1,25 @@
 # DS Contest Tools
 
-Bem-vindo à página inicial da ferramenta de criação de problemas competitivos!
+Bem-vindo à documentação do **DS Contest Tools** (`dsct`), uma ferramenta de linha de comando para preparação de problemas e maratonas de programação competitiva baseada na biblioteca [`testlib`](https://github.com/MikeMirzayanov/testlib).
 
-Se você é um organizador de competições, um criador de problemas ou um professor interessado em projetar desafios de programação para seus alunos, você veio ao lugar certo. Nossa ferramenta de linha de comando oferece todas as informações necessárias para que você possa aproveitá-la ao máximo e criar problemas competitivos de forma fácil e eficiente!
+Com ela você pode estruturar problemas (comuns, com *grader* ou interativos), validar e testar `validator` e `checker`, compilar e julgar soluções em até **10 linguagens** sem depender de `make`, gerar cadernos em PDF em **4 formatos LaTeX** e exportar pacotes para **BOCA**, **Polygon**, **SQTPM** e **MOJ**.
 
-## Documentação Detalhada
+## Por onde começar
 
-Através desta wiki, você terá acesso a tutoriais detalhados, guias de utilização e exemplos práticos da nossa ferramenta. Você será guiado passo a passo para aprender a estruturar problemas, definir casos de teste, criar restrições e gerar problemas ou maratonas em vários formatos.
+- [Visão Geral](overview.md) — pré-requisitos, linguagens suportadas, tipos de problemas, estrutura do `problem.json` e testes unitários.
+- [Instalação](installation.md) — instalação via `pip`, execução direta do repositório e instalação a partir do código-fonte.
+- [Comandos](commands.md) — referência completa de `init`, `build`, `test`, `contest`, `convert_to`, `convert_from`, `set_keys` e `clean`.
+- [Notas de versão](release-notes.md) — histórico de mudanças de cada lançamento.
+- [Documentação Técnica](documentation.md) — arquitetura dos diretórios, módulos e parsers.
+- [Contribuindo](contributing.md), [Diretrizes de Pull Requests](pull-requests.md) e [Processo de Lançamento](release-process.md).
 
-## Suporte e Assistência
+## Suporte e assistência
 
-Se você encontrar qualquer erro ou bug na ferramenta, abra uma issue no nosso repositório do Github. Em caso de dúvidas, entre em contato conosco pelos emails:
+Se encontrar algum bug ou quiser sugerir melhorias, abra uma issue no [repositório do GitHub](https://github.com/danielsaad/ds-contest-tools/issues). Para dúvidas diretas, entre em contato pelos emails:
 
-- danielsaad@ifb.edu.br
-- matheusloiolapinto@gmail.com
+- `danielsaad@ifb.edu.br`
+- `matheusloiolapinto@gmail.com`
 
-## Contribua e Colabore
+## Contribua e colabore
 
-Sinta-se à vontade para contribuir para nossa ferramenta e melhorá-la ainda mais. Estamos sempre abertos a sugestões, correções de bugs e novas funcionalidades, e sua contribuição também ficará registrada nos créditos da ferramenta!
+Sugestões, correções de bugs e novas funcionalidades são sempre bem-vindas! Confira as [diretrizes de contribuição](contributing.md) e de [Pull Requests](pull-requests.md).

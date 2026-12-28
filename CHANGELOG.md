@@ -51,6 +51,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Modificado
+
+- Revisão geral do `README.md` e da documentação em `docs/` (`index.md`, `installation.md`, `overview.md`, `commands.md`, `documentation.md` e `release-notes.md`), alinhando todas as páginas com a versão `1.4.0`: inclusão de MOJ, 10 linguagens suportadas, sistema de build integrado (sem dependência de `make`), `build.compiler_flags`, `--debug`, `dsct test` e testes unitários, formato `icpc`, correção de exemplos/flags (`-a`, `--output_dir`, `--manual_tests`, `-nv`/`--no-verify` no `contest`, `display_limits`) e sincronização de `docs/release-notes.md`.
+
 ## [1.4.0] - 28/12/2026
 
 ### Adicionado
