@@ -83,8 +83,11 @@ class LatexFormatter:
         class_name = os.path.splitext(
             config.LATEX_FORMATS[latex_class]['class_file'])[0]
 
-        self.f_out.write(f"\\documentclass{{{class_name}}}")
-        self.f_out.write("\\begin{document}")
+        self.f_out.write(f"\\documentclass{{{class_name}}}\n")
+        if has_lines(self.statement_folder, StatementFiles.PREAMBLE):
+            self.f_out.write(self.__get_latex_input(
+                self.statement_folder, StatementFiles.PREAMBLE.file_name))
+        self.f_out.write("\\begin{document}\n")
 
         if self.options.get('page_numbers'):
             self.f_out.write("\\NumerarPaginas\n")
