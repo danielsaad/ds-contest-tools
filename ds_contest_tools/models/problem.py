@@ -1,8 +1,9 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 from ds_contest_tools.logger import error_log
 
 if TYPE_CHECKING:
     from ds_contest_tools.models.solution import Solution
+    from ds_contest_tools.validator_overview import ValidatorOverview
 
 class Problem:
     """
@@ -42,6 +43,7 @@ class Problem:
         self.__time_limit = time_limit
         self.__memory_limit = memory_limit * 1000000
         self.__solutions: list['Solution'] = []
+        self.__validator_overview: Optional['ValidatorOverview'] = None
 
     @property
     def problem_name(self) -> str:
@@ -94,6 +96,15 @@ class Problem:
             float: The maximum memory limit allowed for each algorithm in bytes.
         """
         return self.__memory_limit
+
+    @property
+    def validator_overview(self) -> Optional['ValidatorOverview']:
+        """Return aggregated testlib validator bounds/features coverage, if collected."""
+        return self.__validator_overview
+
+    @validator_overview.setter
+    def validator_overview(self, overview: Optional['ValidatorOverview']) -> None:
+        self.__validator_overview = overview
 
     def add_solution(self, solution: 'Solution') -> None:
         """

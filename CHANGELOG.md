@@ -51,6 +51,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Adicionado
+
+- Adicionada cobertura informativa de limites (`min`/`max`) e *features* do validador estilo Polygon (`ds_contest_tools/validator_overview.py`), passando `--testOverviewLogFileName` ao `bin/validator` em `validate_inputs()` (`toolchain.py`), exibindo tabela de cobertura no terminal/`tool.log` (`print_validator_overview_cli`) e seção dedicada no `report.html` (`write_validator_overview_table` em `util/htmlutils.py`), sem abortar o build quando algum limite não é atingido.
+
+### Corrigido
+
+- Corrigida a exibição das páginas de detalhe dos casos de teste (`test-info-*.html`) geradas pelo `report.html` (`util/htmlutils.py`, `files/assets/test-case-info.html`): o caminho de `app.js` apontava erroneamente para `ds_contest_tools/util/files/...` (inexistente), fazendo com que apenas o código-fonte fosse exibido e todos os campos (Input, Output, Answer, Veredict, Time, Memory, Checker Output) ficassem vazios. Agora `app.js` é embutido inline em `DOMContentLoaded`, os parâmetros de URL são codificados com `urllib.parse.urlencode`, o código-fonte é escapado com `html.escape` (preservando `#include <...>` e operadores `<`/`>`), e os nomes reais dos arquivos em `input/` são usados nos links.
+
 ## [1.5.0] - 28/12/2026
 
 ### Adicionado

@@ -1,9 +1,12 @@
+import html
 import io
 import os
 from math import floor, inf
-from ds_contest_tools.config import ROOT_DIR
+from urllib.parse import urlencode
+from ds_contest_tools.config import ROOT_DIR, custom_key
 
 from ..logger import info_log
+from ..validator_overview import format_test_list
 from ds_contest_tools.models.problem import Problem
 from ds_contest_tools.models.solution import Solution
 from ds_contest_tools.models.tests import Test
@@ -159,11 +162,20 @@ def write_test_cases_tbody(problem_obj: Problem, f_out: io.TextIOWrapper) -> Non
     time_limit: float = problem_obj.time_limit
     test_cases_number: int = problem_obj.get_number_of_tests()
     href_paths: str = html_test_case_info_paths(problem_obj)
+    input_files: list[str] = []
+    if os.path.isdir(problem_obj.input_folder):
+        input_files = [
+            f for f in os.listdir(problem_obj.input_folder)
+            if os.path.isfile(os.path.join(problem_obj.input_folder, f))
+            and not f.endswith('.interactive')
+        ]
+        input_files.sort(key=custom_key)
     execution_time: float = None
     solution: Solution
     for i in range(test_cases_number):
+        test_filename: str = input_files[i] if i < len(input_files) else str(i + 1)
         f_out.write('<tr class="text-center">')
-        f_out.write(f'\t<td class="fw-bolder">{i + 1}</td>')
+        f_out.write(f'\t<td class="fw-bolder">{html.escape(test_filename)}</td>')
         for solution in problem_obj.get_list_solution():
             memory_usage = problem_obj.memory_limit
             test_case: Test = solution.tests[i]
@@ -173,9 +185,23 @@ def write_test_cases_tbody(problem_obj: Problem, f_out: io.TextIOWrapper) -> Non
             execution_time = min(test_case.exec_time, time_limit)
             expected_result: str = set_expected_result(
                 solution.expected_result)
-            url_params = f'id={i + 1}&solution={solution.solution_name}&veredict={test_status}&expected-result={expected_result}&time={test_case.exec_time:.2f}&memory={(test_case.memory_usage / 1000):.2f}&checker-output={test_case.checker_output}'
-            url_link_params = f'title={problem_obj.problem_name}&input={os.path.join(problem_obj.input_folder, str(i + 1))}&output={os.path.join(solution.output_path, str(i + 1))}&answer={os.path.join(problem_obj.problem_dir, "output", str(i + 1))}&report-link={os.path.join(problem_obj.problem_dir, REPORT_NAME)}'
-            table_data_info = f'\t<td class="{test_color_class}"><a href="{href_paths[solution.solution_name]}?{url_params}&{url_link_params}" {tooltip_msg}>{test_status} </a> <br>{execution_time:.2f} s / {(memory_usage):.1f} MB </td>'
+            checker_out = (test_case.checker_output or '').strip()
+            query = urlencode({
+                'id': test_filename,
+                'solution': solution.solution_name,
+                'veredict': test_status,
+                'expected-result': expected_result,
+                'time': f'{test_case.exec_time:.2f}',
+                'memory': f'{(test_case.memory_usage / 1000):.2f}',
+                'checker-output': checker_out,
+                'title': problem_obj.problem_name,
+                'input': os.path.join(problem_obj.input_folder, test_filename),
+                'output': os.path.join(solution.output_path, test_filename),
+                'answer': os.path.join(problem_obj.problem_dir, 'output', test_filename),
+                'report-link': os.path.join(problem_obj.problem_dir, REPORT_NAME),
+            })
+            href = html.escape(f'{href_paths[solution.solution_name]}?{query}', quote=True)
+            table_data_info = f'\t<td class="{test_color_class}"><a href="{href}" {tooltip_msg}>{test_status} </a> <br>{execution_time:.2f} s / {(memory_usage):.1f} MB </td>'
             f_out.write(table_data_info)
         f_out.write('</tr>')
 
@@ -194,9 +220,103 @@ def write_test_cases_tbody(problem_obj: Problem, f_out: io.TextIOWrapper) -> Non
     tbody = """
                             </tbody>
                         </table>
-                    </div>
     """
     f_out.write(tbody)
+    write_validator_overview_table(problem_obj, f_out)
+    f_out.write("""
+                    </div>
+    """)
+
+
+def write_validator_overview_table(problem_obj: Problem, f_out: io.TextIOWrapper) -> None:
+    """Write the testlib validator bounds and features coverage tables to report.html."""
+    overview = problem_obj.validator_overview
+    if overview is None or not overview.has_data:
+        return
+
+    if overview.variables:
+        covered_vars = sum(1 for v in overview.variables.values() if v.fully_covered)
+        total_vars = len(overview.variables)
+        summary_cls = 'text-success' if covered_vars == total_vars else 'text-warning-emphasis'
+        f_out.write(f"""
+                    <div class="mt-4">
+                        <h5 class="mb-2">Validator Bounds Coverage ({overview.tests_analyzed} tests)</h5>
+                        <p class="small {summary_cls} mb-2">{covered_vars}/{total_vars} variables hit both min and max bounds.</p>
+                        <table class="table table-bordered table-hover table-sm align-middle">
+                            <thead>
+                                <tr class="text-center table-light">
+                                    <th>Variable</th>
+                                    <th>Bounds</th>
+                                    <th>Min Hit</th>
+                                    <th>Max Hit</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-group-divider">
+        """)
+        for cov in overview.variables.values():
+            var_name = html.escape(cov.name)
+            bounds = html.escape(cov.bounds_label())
+            if cov.min_hit:
+                min_cls = 'table-success'
+                min_val = f'OK ({html.escape(format_test_list(cov.min_hit_tests))})'
+            else:
+                min_cls = 'table-warning'
+                min_val = 'MISSING'
+            if cov.max_hit:
+                max_cls = 'table-success'
+                max_val = f'OK ({html.escape(format_test_list(cov.max_hit_tests))})'
+            else:
+                max_cls = 'table-warning'
+                max_val = 'MISSING'
+            f_out.write(
+                f'<tr class="text-center">'
+                f'<td class="fw-semibold">{var_name}</td>'
+                f'<td><code>{bounds}</code></td>'
+                f'<td class="{min_cls}">{min_val}</td>'
+                f'<td class="{max_cls}">{max_val}</td>'
+                f'</tr>\n'
+            )
+        f_out.write("""
+                            </tbody>
+                        </table>
+                    </div>
+        """)
+
+    if overview.features:
+        hit_features = sum(1 for f in overview.features.values() if f.hit)
+        total_features = len(overview.features)
+        summary_cls = 'text-success' if hit_features == total_features else 'text-warning-emphasis'
+        f_out.write(f"""
+                    <div class="mt-4">
+                        <h5 class="mb-2">Validator Features Coverage</h5>
+                        <p class="small {summary_cls} mb-2">{hit_features}/{total_features} features hit.</p>
+                        <table class="table table-bordered table-hover table-sm align-middle">
+                            <thead>
+                                <tr class="text-center table-light">
+                                    <th>Feature</th>
+                                    <th>Status</th>
+                                    <th>Tests</th>
+                                </tr>
+                            </thead>
+                            <tbody class="table-group-divider">
+        """)
+        for fcov in overview.features.values():
+            feat_name = html.escape(fcov.name)
+            cls = 'table-success' if fcov.hit else 'table-warning'
+            status = 'HIT' if fcov.hit else 'MISSING'
+            tests_str = html.escape(format_test_list(fcov.hit_tests))
+            f_out.write(
+                f'<tr class="text-center">'
+                f'<td class="fw-semibold">{feat_name}</td>'
+                f'<td class="{cls}">{status}</td>'
+                f'<td>{tests_str}</td>'
+                f'</tr>\n'
+            )
+        f_out.write("""
+                            </tbody>
+                        </table>
+                    </div>
+        """)
 
 
 def html_test_case_info_paths(problem_obj: Problem) -> str:
@@ -428,13 +548,16 @@ def create_test_info_file(problem_obj: Problem) -> None:
     html_tmp_folder: str = os.path.join(Paths().get_tmp_output_dir(), 'html')
     os.makedirs(html_tmp_folder, exist_ok=True)
     solution: Solution = None
+    pkg_dir: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     default_html_file: str = os.path.join(
-        ROOT_DIR,'ds_contest_tools', 'files', 'assets', 'test-case-info.html')
+        pkg_dir, 'files', 'assets', 'test-case-info.html')
 
     script_line: int = find_html_line(
         default_html_file, '<script id="ds-script-app"')
     script_file: str = os.path.join(
-        os.path.dirname(__file__), 'files', 'assets', 'scripts', 'app.js')
+        pkg_dir, 'files', 'assets', 'scripts', 'app.js')
+    with open(script_file, 'r', encoding='utf-8') as f_js:
+        app_js_source = f_js.read()
     code_line: int = find_html_line(
         default_html_file, '<code id="ds-src-code">')
 
@@ -446,12 +569,12 @@ def create_test_info_file(problem_obj: Problem) -> None:
             for i, line in enumerate(f):
                 if i == script_line:
                     f_out.write(
-                        f'<script id="ds-script-app" src="{script_file}" defer></script>')
+                        f'<script id="ds-script-app">window.addEventListener("DOMContentLoaded", () => {{\n{app_js_source}\n}});</script>\n')
                 elif i == code_line:
                     f_out.write(
                         f'<code class="language-{solution.get_file_extension()}">\n')
                     with open(solution.get_source_file_path(problem_obj), 'r', encoding='utf-8') as f_code:
-                        f_out.write(f_code.read())
+                        f_out.write(html.escape(f_code.read()))
                 else:
                     f_out.write(line)
 

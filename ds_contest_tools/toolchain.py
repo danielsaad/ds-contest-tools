@@ -3,6 +3,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import tempfile
 from typing import Dict
 
 from .checker import print_cli_summary, run_solutions
@@ -15,6 +16,7 @@ from .logger import debug_log, error_log, info_log, warning_log
 from .metadata import Paths
 from .unit_tests import (print_unit_test_summary, run_checker_tests,
                          run_validator_tests)
+from .validator_overview import ValidatorOverview, print_validator_overview_cli
 from .util.utils import (check_problem_metadata, check_subprocess_output,
                     copy_files, verify_path)
 
@@ -135,7 +137,10 @@ def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_n
     if not no_generator:
         generate_inputs()
     if not no_validator:
-        validate_inputs()
+        overview = validate_inputs()
+        problem_obj.validator_overview = overview
+        if overview.has_data:
+            print_validator_overview_cli(overview, problem_obj.problem_name)
     if not no_output:
         produce_outputs(problem_obj, problem_metadata)
     if not no_checker_tests:
@@ -193,8 +198,8 @@ def encode_tests(files: list) -> Dict[str, bytes]:
     return tests
 
 
-def validate_inputs() -> None:
-    """Validate input files by running the validator file."""
+def validate_inputs() -> ValidatorOverview:
+    """Validate input files by running the validator and collect testlib bounds coverage."""
     problem_dir = Paths().get_problem_dir()
     validator_path = os.path.join(problem_dir, 'bin', 'validator')
     input_folder = os.path.join(problem_dir, 'input')
@@ -205,13 +210,24 @@ def validate_inputs() -> None:
         input_folder) if not f.endswith('.interactive')]
     input_files.sort(key=custom_key)
     input_files = [os.path.join(input_folder, f) for f in input_files]
-    for fpath in input_files:
-        with open(fpath) as f:
-            p = subprocess.run([validator_path],
-                               stdin=f, stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE)
-            check_subprocess_output(
-                p, "Failed validation on input " + os.path.basename(fpath))
+    overview = ValidatorOverview()
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        overview_log_path = os.path.join(tmp_dir, 'overview.log')
+        for fpath in input_files:
+            if os.path.exists(overview_log_path):
+                os.remove(overview_log_path)
+            test_name = os.path.basename(fpath)
+            with open(fpath) as f:
+                p = subprocess.run(
+                    [validator_path, '--testOverviewLogFileName', overview_log_path],
+                    stdin=f, stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE)
+                check_subprocess_output(
+                    p, "Failed validation on input " + test_name)
+            if os.path.isfile(overview_log_path):
+                with open(overview_log_path, 'r', encoding='utf-8', errors='replace') as lf:
+                    overview.merge_log(test_name, lf.read())
 
     # Check for equal test cases
     equal_tests = 0
@@ -224,6 +240,8 @@ def validate_inputs() -> None:
     if equal_tests:
         warning_log(
             f"There are {equal_tests} equal tests. Check debug.log for more information.")
+
+    return overview
 
 
 def move_inputs(temporary_folder: str) -> None:
