@@ -83,11 +83,8 @@ class LatexFormatter:
         class_name = os.path.splitext(
             config.LATEX_FORMATS[latex_class]['class_file'])[0]
 
-        self.f_out.write(f"\\documentclass{{{class_name}}}\n")
-        if has_lines(self.statement_folder, StatementFiles.PREAMBLE):
-            self.f_out.write(self.__get_latex_input(
-                self.statement_folder, StatementFiles.PREAMBLE.file_name))
-        self.f_out.write("\\begin{document}\n")
+        self.f_out.write(f"\\documentclass{{{class_name}}}")
+        self.f_out.write("\\begin{document}")
 
         if self.options.get('page_numbers'):
             self.f_out.write("\\NumerarPaginas\n")
@@ -166,16 +163,15 @@ class LatexFormatter:
         in_list = get_io(input_folder, self.problem_metadata)
         out_list = get_io(output_folder, self.problem_metadata)
 
-        # Escapa '-' como '{-}' para impedir ligaduras do TeX ('--' -> en-dash,
-        # '---' -> em-dash) em fontes T1/monoespaçadas sem afetar \seqsplit.
         patterns = {"#": "\\#", "$": "\\$", "%": "\\%", "&": "\\&", "_": "\\_",
                     "{": "\\{", "}": "\\}", ">": "\\textgreater{}", "<": "\\textless{}",
-                    "^": "\\textasciicircum{}", "\\": "\\textbackslash{}", "-": "{-}",
-                    " ": "~"}
-        regex = re.compile("(%s)" % "|".join(map(re.escape, patterns.keys())))
+                    "^": "\\textasciicircum{}", "\\": "\\textbackslash{}", " ": "~",
+                    "-": "{-}"}
 
-        def escape_sample_line(text: str) -> str:
-            return regex.sub(lambda mo: patterns[mo.group(0)], text)
+        def multiple_replace(patterns_dict, text):
+            regex = re.compile("(%s)" % "|".join(
+                map(re.escape, patterns_dict.keys())))
+            return regex.sub(lambda mo: patterns_dict[mo.string[mo.start():mo.end()]], text)
 
         self.f_out.write("\n\n\\ExemploEntrada\n")
         self.f_out.write("\\begin{Exemplo}")
@@ -185,10 +181,10 @@ class LatexFormatter:
             self.f_out.write('\\CasoExemplo\n')
             max_lines = max(len(tc_input), len(tc_output))
             for i in range(0, max_lines):
-                left = escape_sample_line(
-                    tc_input[i]) if i < len(tc_input) else ''
-                right = escape_sample_line(
-                    tc_output[i]) if i < len(tc_output) else ''
+                left = multiple_replace(
+                    patterns, tc_input[i]) if i < len(tc_input) else ''
+                right = multiple_replace(
+                    patterns, tc_output[i]) if i < len(tc_output) else ''
                 self.f_out.write(f'\\LinhaExemplo{{{left}}}{{{right}}}\n')
         self.f_out.write("\\end{Exemplo}\n\n")
 
