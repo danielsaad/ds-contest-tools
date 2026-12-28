@@ -9,9 +9,9 @@ import tempfile
 from pathlib import Path
 from typing import Optional
 
+from .config import custom_key
 from .enumarate.statement_files import StatementFiles
 from .logger import error_log, info_log, warning_log
-from .util import fileutils
 from .util.fileutils import has_lines
 from .util.jsonutils import parse_json
 from .util.utils import check_problem_metadata, check_subprocess_output, get_io_samples
@@ -279,21 +279,48 @@ class moj_converter:
         output_folder = os.path.join(self.problem_folder, 'output')
         moj_input_folder = os.path.join(self.output_folder, 'tests', 'input')
         moj_output_folder = os.path.join(self.output_folder, 'tests', 'output')
-        fileutils.recursive_overwrite(input_folder, moj_input_folder)
-        fileutils.recursive_overwrite(output_folder, moj_output_folder)
-        fileutils.rename_io(moj_input_folder)
-        fileutils.rename_io(moj_output_folder)
-        info_log('Creating sample files')
+
+        for folder in (moj_input_folder, moj_output_folder):
+            if os.path.isdir(folder):
+                for existing in os.listdir(folder):
+                    existing_path = os.path.join(folder, existing)
+                    if os.path.isfile(existing_path):
+                        os.remove(existing_path)
+
+        test_files = [
+            f for f in os.listdir(input_folder)
+            if os.path.isfile(os.path.join(input_folder, f)) and not f.endswith('.interactive')
+        ]
+        test_files.sort(key=custom_key)
+
         io_samples = get_io_samples(self.problem_metadata) or 0
-        for i in range(io_samples):
-            shutil.copyfile(
-                os.path.join(input_folder, f'{i + 1}'),
-                os.path.join(moj_input_folder, f'sample{i + 1}'))
-            info_log(f'Created sample{i + 1} in {moj_input_folder}')
-            shutil.copyfile(
-                os.path.join(output_folder, f'{i + 1}'),
-                os.path.join(moj_output_folder, f'sample{i + 1}'))
-            info_log(f'Created sample{i + 1} in {moj_output_folder}')
+        if io_samples > len(test_files):
+            warning_log(
+                f'build.io_samples is {io_samples}, but only {len(test_files)} test file(s) exist in input/.')
+            io_samples = len(test_files)
+
+        sample_files = test_files[:io_samples]
+        private_files = test_files[io_samples:]
+
+        info_log('Creating sample files')
+        for idx, fname in enumerate(sample_files, start=1):
+            shutil.copy2(
+                os.path.join(input_folder, fname),
+                os.path.join(moj_input_folder, f'sample{idx}'))
+            shutil.copy2(
+                os.path.join(output_folder, fname),
+                os.path.join(moj_output_folder, f'sample{idx}'))
+            info_log(f'Created sample{idx} from test {fname}')
+
+        pad = len(str(len(private_files))) if private_files else 1
+        for idx, fname in enumerate(private_files, start=1):
+            dst_name = str(idx).zfill(pad)
+            shutil.copy2(
+                os.path.join(input_folder, fname),
+                os.path.join(moj_input_folder, dst_name))
+            shutil.copy2(
+                os.path.join(output_folder, fname),
+                os.path.join(moj_output_folder, dst_name))
 
     def copy_solutions(self) -> None:
         info_log('Copying Solutions')

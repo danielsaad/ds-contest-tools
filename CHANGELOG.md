@@ -64,6 +64,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
+- Evitada a duplicação de testes públicos (`sample*`) em `copy_tests()` (`ds_contest_tools/moj.py`): os primeiros `io_samples` testes são copiados apenas como `sample1..sampleN`, e os testes privados restantes são renumerados a partir de `1` (com zero-padding), ignorando `*.interactive` (#116).
 - Diferenciadas as mensagens de erro/timeout de compilação do `pdflatex` entre enunciado (`statement`) e tutorial (`tutorial`), incluindo o nome do arquivo `.tex` e referência ao `debug.log`, e reduzida a execução redundante de 6 para 2 passes máximos em `generate_pdf()` (`ds_contest_tools/util/pdfutils.py`) (#67).
 - Corrigida a compilação de soluções em C (`.c`) em problemas `grader` (`ds_contest_tools/compiler.py` e `ds_contest_tools/languages.py`), compilando a solução com `gcc -c` e `src/grader.cpp` com `g++ -c` em `bin/c/.build/<stem>/` (preservando as flags de cada linguagem) e realizando a linkagem com `g++` (#79).
 - Escapado o caractere `-` como `{-}` nos exemplos de entrada e saída gerados por `LatexFormatter` (`ds_contest_tools/core/latex_formatter.py`), impedindo que sequências como `--` e `---` sejam convertidas em ligaduras tipográficas (*en-dash* / *em-dash*) pelo compilador LaTeX (#82).
