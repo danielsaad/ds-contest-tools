@@ -57,6 +57,7 @@ Cada subcomando da CLI possui um módulo próprio em `ds_contest_tools/parsers/`
 - **`toolchain.py`**: Inicialização de problemas (`init_problem()`), geração e validação de entradas (`generate_inputs()`, `validate_inputs()`), produção de saídas (`produce_outputs()`), preparação de temporários Python em modo *grader* e orquestração de `run_programs()`.
 - **`checker.py`**: Execução paralela das soluções com `multiprocessing` (semântica `spawn`), suporte a interatores via `os.pipe()`, monitoramento de tempo e memória (`memory_monitor`), verificação via `bin/checker` e resumo no terminal (`print_cli_summary`).
 - **`unit_tests.py`**: Execução e tabela de resultados dos testes unitários de `validator` e `checker` (`run_validator_tests`, `run_checker_tests`, `print_unit_test_summary`).
+- **`validator_overview.py`**: Parsing e agregação dos logs `--testOverviewLogFileName` gerados pela `testlib` durante `validate_inputs()` (`ValidatorOverview`, `print_validator_overview_cli`), alimentando tanto a tabela informativa no terminal quanto a seção de cobertura de limites/*features* no `report.html`.
 
 ### Exportadores, conversores e maratonas
 

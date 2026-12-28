@@ -111,6 +111,7 @@ A ferramenta suporta tanto geradores únicos (que escrevem o caso na saída padr
 ### Validador, corretor e testes unitários
 
 - **Validador (`src/validator.cpp`)**: verifica se todas as entradas em `input/` obedecem às restrições do problema.
+  - **Cobertura de limites e *features* (estilo Polygon):** quando o validador usa `registerValidation(argc, argv)` e nomeia variáveis nas leituras da `testlib` (ex.: `inf.readInt(1, 100000, "n")`) ou declara *features* (`validator.addFeature(...)`), a ferramenta passa `--testOverviewLogFileName` automaticamente durante a validação e exibe, de forma informativa (sem abortar o build), quais variáveis atingiram os limites mínimo e máximo e em quais casos de teste — tanto em tabela no terminal (`tool.log`) quanto no `report.html`.
 - **Corretor (`src/checker.cpp`)**: compara a saída de cada solução com a saída esperada (`output/`).
 - **Testes unitários opcionais (`tests/`)**: criados automaticamente como boilerplate pelo `dsct init` e executados tanto no `dsct build` quanto isoladamente via `dsct test`:
   - `tests/validator/valid/` e `tests/validator/invalid/`: cada arquivo é passado na entrada padrão do `bin/validator`, verificando retorno `0` (em `valid/`) ou diferente de `0` (em `invalid/`).
