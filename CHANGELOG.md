@@ -55,6 +55,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- Adicionado workflow `.github/workflows/deploy-docs.yml` para publicar automaticamente a documentação MkDocs na branch `gh-pages` a cada nova tag `vX.Y.Z` (ou via `workflow_dispatch`), integrado ao disparo automático de `.github/workflows/tag-release.yml` e documentado em `docs/release-process.md`.
 - Adicionada no `AGENTS.md` política obrigatória de revisão e atualização da documentação (`README.md`, `docs/` e sincronização de `docs/release-notes.md`) sempre que uma nova release/tag for preparada.
 
 ### Modificado

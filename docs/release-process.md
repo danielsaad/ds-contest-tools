@@ -21,6 +21,7 @@ flowchart LR
     D -- Aprovado --> E["Merge na master"]
     E --> F["Action: tag-release (vX.Y.Z)"]
     F --> G["Action: publish-pypi (PyPI)"]
+    F --> H["Action: deploy-docs (gh-pages)"]
 ```
 
 ---
@@ -90,14 +91,16 @@ Após a aprovação oficial, faça o **Merge** do Pull Request na branch `master
 
 ### Passo 5: A automação faz o resto! (CD)
 
-Assim que o merge for concluído, duas esteiras são disparadas em sequência:
+Assim que o merge for concluído, três esteiras são disparadas em sequência:
 
-1. **Criação da Tag:** A esteira `tag-release` detecta que um PR com título `Release vX.Y.Z` foi mergeado, cria automaticamente a tag `v1.2.0` no repositório e aciona o workflow de publicação.
+1. **Criação da Tag:** A esteira `tag-release` detecta que um PR com título `Release vX.Y.Z` foi mergeado, cria automaticamente a tag `v1.2.0` no repositório e aciona os workflows de publicação.
 
-2. **Build e Deploy:** A esteira `publish-pypi` é executada sobre a tag criada e:
+2. **Build e Deploy no PyPI:** A esteira `publish-pypi` é executada sobre a tag criada e:
    - Gera os artefatos (`.whl` e `.tar.gz`) usando o `setuptools_scm` com a versão da tag.
    - Valida os artefatos com `twine check`.
    - Publica automaticamente no **PyPI** oficial (via Trusted Publishing OIDC).
+
+3. **Deploy da Documentação:** A esteira `deploy-docs` é executada sobre a tag criada e publica automaticamente a documentação MkDocs na branch `gh-pages` (`mkdocs gh-deploy --force`). Também pode ser disparada manualmente via *Actions → Deploy Documentation → Run workflow*.
 
 Pronto! Em alguns minutos a nova versão estará disponível para todo o mundo via `pip install ds-contest-tools`.
 
