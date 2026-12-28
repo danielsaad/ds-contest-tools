@@ -51,6 +51,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Corrigido
+
+- Removido escape indevido `\|` dentro de *code spans* nas tabelas de `docs/problem-json.md`, evitando que a barra invertida literal apareça no HTML gerado pelo MkDocs.
+
 ## [1.7.0] - 28/12/2026
 
 ### Adicionado
