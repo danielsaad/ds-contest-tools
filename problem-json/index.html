@@ -176,7 +176,7 @@
 </tr>
 <tr>
 <td><code>problem.time_limit</code></td>
-<td><code>int \| float</code></td>
+<td><code>int | float</code></td>
 <td><code>1.0</code></td>
 <td>Tempo-limite em segundos.</td>
 </tr>
@@ -473,19 +473,19 @@
 </tr>
 <tr>
 <td><code>boca_config.number_of_repetitions</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>1</code></td>
 <td>Número de repetições por caso de teste (fallback <code>1</code>).</td>
 </tr>
 <tr>
 <td><code>boca_config.maximum_memory_mb</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>512</code></td>
 <td>Limite máximo de memória em MB (fallback <code>512</code>).</td>
 </tr>
 <tr>
 <td><code>boca_config.maximum_output_size_kb</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>24096</code></td>
 <td>Tamanho máximo de saída em KB (fallback <code>4096</code> se <code>null</code>).</td>
 </tr>
@@ -518,55 +518,55 @@
 <tr>
 <td><code>memory_limit_mb</code></td>
 <td><code>MEMLIMITMB</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>&gt;= 1</code>. Quando omitido/<code>null</code>, usa <code>problem.memory_limit_mb</code>.</td>
 </tr>
 <tr>
 <td><code>stack_limit_mb</code></td>
 <td><code>STACKLIMITMB</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>&gt;= 1</code> (em MB; default MOJ: <code>128</code>).</td>
 </tr>
 <tr>
 <td><code>compile_memory_limit_mb</code></td>
 <td><code>COMPILEMEMLIMIT</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>&gt;= 1</code> (em MB; default MOJ: <code>2048</code>).</td>
 </tr>
 <tr>
 <td><code>ulimits.u</code></td>
 <td><code>ULIMITS[-u]</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>&gt;= 1</code> (máximo de processos; template: <code>10000</code>).</td>
 </tr>
 <tr>
 <td><code>ulimits.f</code></td>
 <td><code>ULIMITS[-f]</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>&gt;= 1</code> (tamanho máximo de arquivo escrito).</td>
 </tr>
 <tr>
 <td><code>allow_parallel_test</code></td>
 <td><code>ALLOWPARALLELTEST</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (template: <code>true</code>).</td>
 </tr>
 <tr>
 <td><code>max_parallel_tests</code></td>
 <td><code>MAXPARALLELTESTS</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>&gt;= 1</code> (teto de testes simultâneos).</td>
 </tr>
 <tr>
 <td><code>cpu_needed</code></td>
 <td><code>CPUNEEDED</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>1..64</code> (CPUs por teste para problemas paralelos).</td>
 </tr>
 <tr>
 <td><code>same_numa</code></td>
 <td><code>SAMENUMA</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (uso com <code>cpu_needed &gt; 1</code>).</td>
 </tr>
 </tbody>
@@ -585,73 +585,73 @@
 <tr>
 <td><code>calibra_factor</code></td>
 <td><code>TLMOD[calibrafactor]</code></td>
-<td><code>number \| null</code></td>
+<td><code>number | null</code></td>
 <td><code>&gt; 0</code> (template: <code>2.0</code>).</td>
 </tr>
 <tr>
 <td><code>tl_method</code></td>
 <td><code>TLMETHOD</code></td>
-<td><code>"moj" \| "kattis" \| null</code></td>
+<td><code>"moj" | "kattis" | null</code></td>
 <td>Método de cálculo de tempo-limite.</td>
 </tr>
 <tr>
 <td><code>tl_clock</code></td>
 <td><code>TLCLOCK</code></td>
-<td><code>"wall" \| "cpu" \| null</code></td>
+<td><code>"wall" | "cpu" | null</code></td>
 <td>Relógio do tempo-limite.</td>
 </tr>
 <tr>
 <td><code>wall_tl</code></td>
 <td><code>WALLTL</code></td>
-<td><code>int \| null</code></td>
+<td><code>int | null</code></td>
 <td><code>1..60</code> (teto de parede em segundos, usado com <code>tl_clock="cpu"</code>).</td>
 </tr>
 <tr>
 <td><code>tl_unified</code></td>
 <td><code>TLUNIFIED</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (TL único para todas as linguagens).</td>
 </tr>
 <tr>
 <td><code>kattis.ac_to_time_limit</code></td>
 <td><code>KATTIS_AC_TO_TIME_LIMIT</code></td>
-<td><code>number \| null</code></td>
+<td><code>number | null</code></td>
 <td><code>1..100</code>.</td>
 </tr>
 <tr>
 <td><code>kattis.time_limit_to_tle</code></td>
 <td><code>KATTIS_TIME_LIMIT_TO_TLE</code></td>
-<td><code>number \| null</code></td>
+<td><code>number | null</code></td>
 <td><code>1..100</code>.</td>
 </tr>
 <tr>
 <td><code>kattis.time_resolution</code></td>
 <td><code>KATTIS_TIME_RESOLUTION</code></td>
-<td><code>number \| null</code></td>
+<td><code>number | null</code></td>
 <td><code>&gt; 0</code> e <code>&lt;= 10</code>.</td>
 </tr>
 <tr>
 <td><code>tle_rerun</code></td>
 <td><code>TLERERUN</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (reexecuta TLE próximo do limite).</td>
 </tr>
 <tr>
 <td><code>tle_rerun_band</code></td>
 <td><code>TLERERUN_BAND</code></td>
-<td><code>number \| null</code></td>
+<td><code>number | null</code></td>
 <td><code>&gt; 1</code>.</td>
 </tr>
 <tr>
 <td><code>calibration_tl</code></td>
 <td><code>CALIBRATIONTL</code></td>
-<td><code>number \| null</code></td>
+<td><code>number | null</code></td>
 <td><code>&gt; 0</code> (tempo-limite durante calibração).</td>
 </tr>
 <tr>
 <td><code>allow_tle_during_calibration</code></td>
 <td><code>ALLOWTLEDURINGCALIBRATION</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code>.</td>
 </tr>
 </tbody>
@@ -710,31 +710,31 @@
 <tr>
 <td><code>stop_when.wa</code></td>
 <td><code>STOPWHEN_WA</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (para no primeiro WA).</td>
 </tr>
 <tr>
 <td><code>stop_when.tle</code></td>
 <td><code>STOPWHEN_TLE</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (para no primeiro TLE).</td>
 </tr>
 <tr>
 <td><code>stop_when.re</code></td>
 <td><code>STOPWHEN_RE</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Emite <code>y</code> ou <code>n</code> (para no primeiro RE/MLE).</td>
 </tr>
 <tr>
 <td><code>sample</code></td>
 <td><code>SAMPLE</code></td>
-<td><code>bool \| null</code></td>
+<td><code>bool | null</code></td>
 <td>Quando <code>false</code>, emite <code>SAMPLE=no</code>; caso contrário omite.</td>
 </tr>
 <tr>
 <td><code>function_langs</code></td>
 <td><code>FUNCTION_LANGS</code></td>
-<td><code>list[str] \| null</code></td>
+<td><code>list[str] | null</code></td>
 <td>Lista de linguagens separada por vírgula (ex.: <code>["c", "py"]</code> → <code>FUNCTION_LANGS=c,py</code>).</td>
 </tr>
 </tbody>
