@@ -22,7 +22,7 @@ Metadados principais do problema.
 | --- | --- | --- | --- |
 | `problem.title` | `string` | `""` | Título do problema (obrigatório para gerar PDF e `.moj-id`). |
 | `problem.event` | `string` | `""` | Nome do evento/competição exibido no cabeçalho do PDF e no `author` do MOJ. |
-| `problem.time_limit` | `int \| float` | `1.0` | Tempo-limite em segundos. |
+| `problem.time_limit` | `int | float` | `1.0` | Tempo-limite em segundos. |
 | `problem.memory_limit_mb` | `int` | `256` | Limite de memória em MB (também usado como fallback de `MEMLIMITMB` no MOJ). |
 | `problem.input_file` | `string` | `"stdin"` | Fonte de entrada do problema. |
 | `problem.output_file` | `string` | `"stdout"` | Destino de saída do problema. |
@@ -104,9 +104,9 @@ Configuração utilizada na exportação para o BOCA (`dsct convert_to boca`).
 | Campo | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `boca_config.time_limit` | `int` | `1` | Tempo-limite em segundos gravado em `limits/` (3× para `java`, `py2`, `py3`, `kt`). |
-| `boca_config.number_of_repetitions` | `int \| null` | `1` | Número de repetições por caso de teste (fallback `1`). |
-| `boca_config.maximum_memory_mb` | `int \| null` | `512` | Limite máximo de memória em MB (fallback `512`). |
-| `boca_config.maximum_output_size_kb` | `int \| null` | `24096` | Tamanho máximo de saída em KB (fallback `4096` se `null`). |
+| `boca_config.number_of_repetitions` | `int | null` | `1` | Número de repetições por caso de teste (fallback `1`). |
+| `boca_config.maximum_memory_mb` | `int | null` | `512` | Limite máximo de memória em MB (fallback `512`). |
+| `boca_config.maximum_output_size_kb` | `int | null` | `24096` | Tamanho máximo de saída em KB (fallback `4096` se `null`). |
 
 ---
 
@@ -132,32 +132,32 @@ No template padrão criado por `dsct init`:
 
 | Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
-| `memory_limit_mb` | `MEMLIMITMB` | `int \| null` | `>= 1`. Quando omitido/`null`, usa `problem.memory_limit_mb`. |
-| `stack_limit_mb` | `STACKLIMITMB` | `int \| null` | `>= 1` (em MB; default MOJ: `128`). |
-| `compile_memory_limit_mb` | `COMPILEMEMLIMIT` | `int \| null` | `>= 1` (em MB; default MOJ: `2048`). |
-| `ulimits.u` | `ULIMITS[-u]` | `int \| null` | `>= 1` (máximo de processos; template: `10000`). |
-| `ulimits.f` | `ULIMITS[-f]` | `int \| null` | `>= 1` (tamanho máximo de arquivo escrito). |
-| `allow_parallel_test` | `ALLOWPARALLELTEST` | `bool \| null` | Emite `y` ou `n` (template: `true`). |
-| `max_parallel_tests` | `MAXPARALLELTESTS` | `int \| null` | `>= 1` (teto de testes simultâneos). |
-| `cpu_needed` | `CPUNEEDED` | `int \| null` | `1..64` (CPUs por teste para problemas paralelos). |
-| `same_numa` | `SAMENUMA` | `bool \| null` | Emite `y` ou `n` (uso com `cpu_needed > 1`). |
+| `memory_limit_mb` | `MEMLIMITMB` | `int | null` | `>= 1`. Quando omitido/`null`, usa `problem.memory_limit_mb`. |
+| `stack_limit_mb` | `STACKLIMITMB` | `int | null` | `>= 1` (em MB; default MOJ: `128`). |
+| `compile_memory_limit_mb` | `COMPILEMEMLIMIT` | `int | null` | `>= 1` (em MB; default MOJ: `2048`). |
+| `ulimits.u` | `ULIMITS[-u]` | `int | null` | `>= 1` (máximo de processos; template: `10000`). |
+| `ulimits.f` | `ULIMITS[-f]` | `int | null` | `>= 1` (tamanho máximo de arquivo escrito). |
+| `allow_parallel_test` | `ALLOWPARALLELTEST` | `bool | null` | Emite `y` ou `n` (template: `true`). |
+| `max_parallel_tests` | `MAXPARALLELTESTS` | `int | null` | `>= 1` (teto de testes simultâneos). |
+| `cpu_needed` | `CPUNEEDED` | `int | null` | `1..64` (CPUs por teste para problemas paralelos). |
+| `same_numa` | `SAMENUMA` | `bool | null` | Emite `y` ou `n` (uso com `cpu_needed > 1`). |
 
 ### Tempo-limite e calibração
 
 | Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
-| `calibra_factor` | `TLMOD[calibrafactor]` | `number \| null` | `> 0` (template: `2.0`). |
-| `tl_method` | `TLMETHOD` | `"moj" \| "kattis" \| null` | Método de cálculo de tempo-limite. |
-| `tl_clock` | `TLCLOCK` | `"wall" \| "cpu" \| null` | Relógio do tempo-limite. |
-| `wall_tl` | `WALLTL` | `int \| null` | `1..60` (teto de parede em segundos, usado com `tl_clock="cpu"`). |
-| `tl_unified` | `TLUNIFIED` | `bool \| null` | Emite `y` ou `n` (TL único para todas as linguagens). |
-| `kattis.ac_to_time_limit` | `KATTIS_AC_TO_TIME_LIMIT` | `number \| null` | `1..100`. |
-| `kattis.time_limit_to_tle` | `KATTIS_TIME_LIMIT_TO_TLE` | `number \| null` | `1..100`. |
-| `kattis.time_resolution` | `KATTIS_TIME_RESOLUTION` | `number \| null` | `> 0` e `<= 10`. |
-| `tle_rerun` | `TLERERUN` | `bool \| null` | Emite `y` ou `n` (reexecuta TLE próximo do limite). |
-| `tle_rerun_band` | `TLERERUN_BAND` | `number \| null` | `> 1`. |
-| `calibration_tl` | `CALIBRATIONTL` | `number \| null` | `> 0` (tempo-limite durante calibração). |
-| `allow_tle_during_calibration` | `ALLOWTLEDURINGCALIBRATION` | `bool \| null` | Emite `y` ou `n`. |
+| `calibra_factor` | `TLMOD[calibrafactor]` | `number | null` | `> 0` (template: `2.0`). |
+| `tl_method` | `TLMETHOD` | `"moj" | "kattis" | null` | Método de cálculo de tempo-limite. |
+| `tl_clock` | `TLCLOCK` | `"wall" | "cpu" | null` | Relógio do tempo-limite. |
+| `wall_tl` | `WALLTL` | `int | null` | `1..60` (teto de parede em segundos, usado com `tl_clock="cpu"`). |
+| `tl_unified` | `TLUNIFIED` | `bool | null` | Emite `y` ou `n` (TL único para todas as linguagens). |
+| `kattis.ac_to_time_limit` | `KATTIS_AC_TO_TIME_LIMIT` | `number | null` | `1..100`. |
+| `kattis.time_limit_to_tle` | `KATTIS_TIME_LIMIT_TO_TLE` | `number | null` | `1..100`. |
+| `kattis.time_resolution` | `KATTIS_TIME_RESOLUTION` | `number | null` | `> 0` e `<= 10`. |
+| `tle_rerun` | `TLERERUN` | `bool | null` | Emite `y` ou `n` (reexecuta TLE próximo do limite). |
+| `tle_rerun_band` | `TLERERUN_BAND` | `number | null` | `> 1`. |
+| `calibration_tl` | `CALIBRATIONTL` | `number | null` | `> 0` (tempo-limite durante calibração). |
+| `allow_tle_during_calibration` | `ALLOWTLEDURINGCALIBRATION` | `bool | null` | Emite `y` ou `n`. |
 
 ### Modificadores por linguagem
 
@@ -174,8 +174,8 @@ No template padrão criado por `dsct init`:
 
 | Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
-| `stop_when.wa` | `STOPWHEN_WA` | `bool \| null` | Emite `y` ou `n` (para no primeiro WA). |
-| `stop_when.tle` | `STOPWHEN_TLE` | `bool \| null` | Emite `y` ou `n` (para no primeiro TLE). |
-| `stop_when.re` | `STOPWHEN_RE` | `bool \| null` | Emite `y` ou `n` (para no primeiro RE/MLE). |
-| `sample` | `SAMPLE` | `bool \| null` | Quando `false`, emite `SAMPLE=no`; caso contrário omite. |
-| `function_langs` | `FUNCTION_LANGS` | `list[str] \| null` | Lista de linguagens separada por vírgula (ex.: `["c", "py"]` → `FUNCTION_LANGS=c,py`). |
+| `stop_when.wa` | `STOPWHEN_WA` | `bool | null` | Emite `y` ou `n` (para no primeiro WA). |
+| `stop_when.tle` | `STOPWHEN_TLE` | `bool | null` | Emite `y` ou `n` (para no primeiro TLE). |
+| `stop_when.re` | `STOPWHEN_RE` | `bool | null` | Emite `y` ou `n` (para no primeiro RE/MLE). |
+| `sample` | `SAMPLE` | `bool | null` | Quando `false`, emite `SAMPLE=no`; caso contrário omite. |
+| `function_langs` | `FUNCTION_LANGS` | `list[str] | null` | Lista de linguagens separada por vírgula (ex.: `["c", "py"]` → `FUNCTION_LANGS=c,py`). |
