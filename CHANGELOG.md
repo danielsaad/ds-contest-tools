@@ -53,62 +53,24 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 -->
 ## [Não lançado]
 
-### Corrigido
-
-- Escapado o caractere `-` como `{-}` nos exemplos de entrada e saída gerados por `LatexFormatter` (`ds_contest_tools/core/latex_formatter.py`), impedindo que sequências como `--` e `---` sejam convertidas em ligaduras tipográficas (*en-dash* / *em-dash*) pelo compilador LaTeX (#82).
-- Incluído `statement/preamble.tex` no preâmbulo dos arquivos `.tex` gerados (enunciado e tutorial) quando o arquivo existir e tiver conteúdo (`has_lines`), adicionando `StatementFiles.PREAMBLE` (`ds_contest_tools/enumarate/statement_files.py`) e inserindo `\input{statement/preamble}` entre `\documentclass{...}` e `\begin{document}` em `LatexFormatter.__write_preamble()` (`ds_contest_tools/core/latex_formatter.py`) (#111).
-
-## [1.6.1] - 28/12/2026
-
-### Adicionado
-
-- Adicionada no `AGENTS.md` convenção exigindo o trailer `Co-authored-by: Google Antigravity <antigravity@google.com>` nos commits realizados pelo agente.
-
-## [1.6.0] - 28/12/2026
-
-### Adicionado
-
-- Adicionada cobertura informativa de limites (`min`/`max`) e *features* do validador estilo Polygon (`ds_contest_tools/validator_overview.py`), passando `--testOverviewLogFileName` ao `bin/validator` em `validate_inputs()` (`toolchain.py`), exibindo tabela de cobertura no terminal/`tool.log` (`print_validator_overview_cli`) e seção dedicada no `report.html` (`write_validator_overview_table` em `util/htmlutils.py`), sem abortar o build quando algum limite não é atingido.
-
-### Corrigido
-
-- Corrigida a exibição das páginas de detalhe dos casos de teste (`test-info-*.html`) geradas pelo `report.html` (`util/htmlutils.py`, `files/assets/test-case-info.html`): o caminho de `app.js` apontava erroneamente para `ds_contest_tools/util/files/...` (inexistente), fazendo com que apenas o código-fonte fosse exibido e todos os campos (Input, Output, Answer, Veredict, Time, Memory, Checker Output) ficassem vazios. Agora `app.js` é embutido inline em `DOMContentLoaded`, os parâmetros de URL são codificados com `urllib.parse.urlencode`, o código-fonte é escapado com `html.escape` (preservando `#include <...>` e operadores `<`/`>`), e os nomes reais dos arquivos em `input/` são usados nos links.
-
-## [1.5.0] - 28/12/2026
-
-### Adicionado
-
-- Adicionado arquivo `CITATION.cff` na raiz do repositório com Daniel Saad Nogueira Nunes como autor principal e Matheus Loiola Pinto Curado Silva e Leonam Knupp como colaboradores, ativando o botão *Cite this repository* no GitHub.
-- Adicionado workflow `.github/workflows/deploy-docs.yml` para publicar automaticamente a documentação MkDocs na branch `gh-pages` a cada nova tag `vX.Y.Z` (ou via `workflow_dispatch`), integrado ao disparo automático de `.github/workflows/tag-release.yml` e documentado em `docs/release-process.md`.
-- Adicionada no `AGENTS.md` política obrigatória de revisão e atualização da documentação (`README.md`, `docs/` e sincronização de `docs/release-notes.md`) sempre que uma nova release/tag for preparada.
-
-### Modificado
-
-- Alterada a licença do projeto de MIT para **GNU GPL v3 (`GPL-3.0-or-later`)** em `LICENSE`, `pyproject.toml`, `README.md`, `docs/license.md` e `docs/documentation.md` (versões `<= 1.4.0` já publicadas permanecem sob MIT).
-- Revisão geral do `README.md` e da documentação em `docs/` (`index.md`, `installation.md`, `overview.md`, `commands.md`, `documentation.md` e `release-notes.md`), alinhando todas as páginas com a versão `1.4.0`: inclusão de MOJ, 10 linguagens suportadas, sistema de build integrado (sem dependência de `make`), `build.compiler_flags`, `--debug`, `dsct test` e testes unitários, formato `icpc`, correção de exemplos/flags (`-a`, `--output_dir`, `--manual_tests`, `-nv`/`--no-verify` no `contest`, `display_limits`) e sincronização de `docs/release-notes.md`.
-
-### Removido
-
-- Removida a medição basal de memória da VM (`vm_memory_usage`, `Solution.__measure_vm_usage()`, `Solution._execute_command()`, `languages.get_vm_test_command()` e os assets `VmMemoryTest.{java,class}`, `vm_memory_test.py` e `vm_memory_test.js`). O monitoramento em `checker.py` e o relatório HTML em `util/htmlutils.py` agora utilizam exclusivamente o RSS real do processo, alinhado ao comportamento de juízes online e eliminando a inconsistência entre casos individuais e totais.
-
-## [1.4.0] - 28/12/2026
-
 ### Adicionado
 
 - Adicionados testes unitários opcionais para `validator` e `checker` (`ds_contest_tools/unit_tests.py`) no formato de pastas `tests/validator/{valid,invalid}/` e `tests/checker/{ok,wa,pe,fail}/<caso>/{in,out[,ans]}`. Nos testes de checker sem `ans`, o arquivo é gerado temporariamente executando `main-ac` (inclusive via `bin/interactor` com `os.pipe()` em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no `tool.log`.
 - Adicionado subcomando dedicado `dsct test [--validator | --checker] <problem_dir>` (`ds_contest_tools/parsers/test.py`).
 - Adicionadas chaves `run_validator_tests` / `run_checker_tests` no `problem.json` e flags `-nvt`/`--no-validator-tests` e `-nct`/`--no-checker-tests` no `dsct build`, executando os testes unitários de forma independente de `no_validator` e `no_checker`.
 - Adicionado registry declarativo de linguagens (`ds_contest_tools/languages.py`) e compilador em Python (`ds_contest_tools/compiler.py`), substituindo o `Makefile` no build dos problemas com compilação paralela (`ThreadPoolExecutor`), cache incremental via manifesto `bin/.build_manifest.json` (`cmd` + `sha256` das dependências) e remoção automática de artefatos órfãos.
-- Adicionado suporte à chave opcional `build.compiler_flags` (`c`, `cpp`, `java`, `kt`, `rs`, `go`, `pas`, `hs`) no boilerplate `ds_contest_tools/files/problem.json`: quando preenchida, substitui as flags padrão da linguagem (flags `-l...` posicionadas após os fontes em `gcc`/`g++`; `-static` e `-DBOCA_SUPPORT` sempre mantidas no `checker-boca`). Quando vazia ou ausente, usam-se as flags padrão.
+- Adicionado suporte à chave opcional `build.compiler_flags` (`c`, `cpp`, `java`) no boilerplate `ds_contest_tools/files/problem.json`: quando preenchida, substitui as flags padrão da linguagem (flags `-l...` posicionadas após os fontes em `gcc`/`g++`; `-static` e `-DBOCA_SUPPORT` sempre mantidas no `checker-boca`). Quando vazia ou ausente, usam-se as flags padrão.
 - Adicionada flag `--debug` em `dsct build` e `dsct test` (`models/build_options.py`, `parsers/build.py`, `parsers/test.py`) para compilar com flags de debug sem criar diretório `bin/debug/`.
 - Adicionado suporte às linguagens **Kotlin** (`.kt`), **Rust** (`.rs`), **Go** (`.go`), **JavaScript** (`.js`), **Pascal** (`.pas`) e **Haskell** (`.hs`) em `ds_contest_tools/languages.py` e `ds_contest_tools/config.py`, incluindo `ds_contest_tools/files/assets/vm_memory_test.js` para medição de memória basal em Node.js e reutilização de `VmMemoryTest` (JVM) em Kotlin.
 
 ### Modificado
 
 - `compiler.py` agora cria diretórios intermediários isolados (`.build/<stem>`) para `fpc` e `ghc` (evitando arquivos auxiliares em `src/` e colisões em compilação paralela) e trata `FileNotFoundError` com mensagem amigável quando um compilador não está instalado no `PATH`.
+- `ds_contest_tools/files/problem.json` inclui `kt`, `rs`, `go`, `pas` e `hs` em `build.compiler_flags`.
 - `boca.py` passa a aplicar o fator de tempo (3×) também a `kt` na geração de limites BOCA.
+
 - `init_problem()` (`toolchain.py`) agora cria o boilerplate dos diretórios `input/`, `output/`, `tests/validator/{valid,invalid}` e `tests/checker/{ok,wa,pe,fail}`.
-- Layout híbrido de `bin/`: ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` e geradores C++ de `src/script.sh` permanecem na raiz de `bin/`, enquanto soluções e demais fontes são compilados em subdiretórios por extensão (`bin/cpp/`, `bin/c/`, `bin/java/`, `bin/kt/`, `bin/rs/`, `bin/go/`, `bin/pas/`, `bin/hs/`), permitindo arquivos com mesmo basename e extensões diferentes.
+- Layout híbrido de `bin/`: ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` e geradores C++ de `src/script.sh` permanecem na raiz de `bin/`, enquanto soluções e demais fontes são compilados em `bin/cpp/`, `bin/c/` e `bin/java/`, permitindo arquivos com mesmo basename e extensões diferentes.
 - `bin/checker-boca` passa a ser compilado sob demanda via `ensure_boca_checker()` apenas na exportação BOCA (`boca.py`, `contest.py`).
 - `verify_solutions()` e `verify_supported_languages()` (`util/utils.py`) agora permitem soluções com mesmo basename e extensões diferentes e usam `os.path.splitext` (via `languages.py`).
 - `build_executables()`, `clean_files()` e `identify_language()` (`toolchain.py`) delegam para `compiler.py` e `languages.py`; o modo grader não cria mais `src/handler/` e isola temporários Python em `src/.grader_tmp/py/<stem>/`.
@@ -119,6 +81,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Removido
 
 - Removido o template `ds_contest_tools/files/Makefile` (problemas antigos que ainda possuam `Makefile` continuam funcionando normalmente, pois o arquivo é ignorado).
+
+### Corrigido
+
+- Corrigidas as ligaduras de hífens nos exemplos de entrada/saída emitidos por `LatexFormatter.__write_examples` (`ds_contest_tools/core/latex_formatter.py`): cada `-` passa a ser escrito como `{-}`, impedindo que fontes monoespaçadas com ligaduras (ex.: Latin Modern) fundam `--`/`---` em travessões (en dash) no PDF e alterem o conteúdo dos exemplos em formatos que não usam `\seqsplit` (ex.: `atcoder.cls`).
 
 ## [1.3.0] - 27/12/2026
 
