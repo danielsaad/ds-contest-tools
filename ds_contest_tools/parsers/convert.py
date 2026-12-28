@@ -42,7 +42,7 @@ def verify_problem_type(problem_format: str) -> None:
         error_log(f'Grader problems are not supported by {problem_format.upper()}.')
 
 
-def process_convert_to(problem_format: str, problem_dir: str, output_dir: Union[str, None], manual_testcases: bool) -> None:
+def process_convert_to(problem_format: str, problem_dir: str, output_dir: Union[str, None], manual_testcases: bool, moj_bin: Union[str, None] = None) -> None:
     """Convert problem from DS to Polygon, SQTPM or BOCA.
 
     Args:
@@ -73,7 +73,7 @@ def process_convert_to(problem_format: str, problem_dir: str, output_dir: Union[
             output_dir = os.path.join(problem_dir,'moj') 
         setup_and_validate_paths(problem_dir,output_dir)
         verify_problem_type(problem_format)
-        convert_to_moj(os.path.abspath(problem_dir),os.path.abspath(output_dir))
+        convert_to_moj(os.path.abspath(problem_dir), os.path.abspath(output_dir), moj_bin=moj_bin)
     info_log('Problem converted successfully.')
 
 
@@ -120,8 +120,10 @@ def add_parser(subparsers) -> None:
                            'except for polygon problems, which are saved online')
     to_parser.add_argument('-m', '--manual_tests', action='store_true',
                            help='send testcases without the script')
+    to_parser.add_argument('--moj-bin',
+                           help='path to MOJ CLI binary (overrides MOJ_BIN and PATH)')
     to_parser.set_defaults(function=lambda options: process_convert_to(
-        options.format, options.problem_dir, options.output_dir, options.manual_tests))
+        options.format, options.problem_dir, options.output_dir, options.manual_tests, options.moj_bin))
 
     from_parser = subparsers.add_parser(
         'convert_from', help='convert problem to ds format')

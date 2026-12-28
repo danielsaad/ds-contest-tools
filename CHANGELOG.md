@@ -55,10 +55,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- Integrado o fluxo de conversão MOJ em `ds_contest_tools/moj.py` (`#108`): geração de `docs/enunciado.md` via `pandoc` com filtro Lua embutido (`ds_contest_tools/files/moj/moj_convert_filters.lua`) e remoção de seções vazias, ajuste de `src/checker.cpp` via CLI `moj` (resolvida por `--moj-bin` > `MOJ_BIN` > `PATH`, abortando se `pandoc` ou `moj` não estiverem disponíveis), atualização de `title` em `.moj-id` quando presente e remoção condicional de `sols/good/sol.py` apenas quando não for uma solução `main-ac`/`alternative-ac`.
 - Suporte a arquivos de testes manuais em `tests/manual/samples/` (copiados antes dos testes gerados) e `tests/manual/hidden/` (copiados após os testes gerados) em `generate_inputs()` (`ds_contest_tools/toolchain.py`), criação do boilerplate dessas pastas em `init_problem()` e aviso (`warning_log`) quando `tests/manual/samples/` tiver mais arquivos do que `build.io_samples` (#69).
+
+### Removido
+
+- Removida a cópia de arquivos originais (`copy_originals()` / pasta `original/`) em `ds_contest_tools/moj.py` (#108).
 
 ### Corrigido
 
+- Evitada a duplicação de testes públicos (`sample*`) em `copy_tests()` (`ds_contest_tools/moj.py`): os primeiros `io_samples` testes são copiados apenas como `sample1..sampleN`, e os testes privados restantes são renumerados a partir de `1` (com zero-padding), ignorando `*.interactive` (#116).
 - Diferenciadas as mensagens de erro/timeout de compilação do `pdflatex` entre enunciado (`statement`) e tutorial (`tutorial`), incluindo o nome do arquivo `.tex` e referência ao `debug.log`, e reduzida a execução redundante de 6 para 2 passes máximos em `generate_pdf()` (`ds_contest_tools/util/pdfutils.py`) (#67).
 - Corrigida a compilação de soluções em C (`.c`) em problemas `grader` (`ds_contest_tools/compiler.py` e `ds_contest_tools/languages.py`), compilando a solução com `gcc -c` e `src/grader.cpp` com `g++ -c` em `bin/c/.build/<stem>/` (preservando as flags de cada linguagem) e realizando a linkagem com `g++` (#79).
 - Escapado o caractere `-` como `{-}` nos exemplos de entrada e saída gerados por `LatexFormatter` (`ds_contest_tools/core/latex_formatter.py`), impedindo que sequências como `--` e `---` sejam convertidas em ligaduras tipográficas (*en-dash* / *em-dash*) pelo compilador LaTeX (#82).
