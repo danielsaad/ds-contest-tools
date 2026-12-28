@@ -72,5 +72,12 @@
         "number_of_repetitions": 1,
         "maximum_memory_mb": 512,
         "maximum_output_size_kb": 24096
+    },
+    "moj": {
+        "calibra_factor": 2.0,
+        "allow_parallel_test": true,
+        "ulimits": {
+            "u": 10000
+        }
     }
 }
