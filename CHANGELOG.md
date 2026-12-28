@@ -55,6 +55,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
+- Corrigida a compilação de soluções em C (`.c`) em problemas `grader` (`ds_contest_tools/compiler.py` e `ds_contest_tools/languages.py`), compilando a solução com `gcc -c` e `src/grader.cpp` com `g++ -c` em `bin/c/.build/<stem>/` (preservando as flags de cada linguagem) e realizando a linkagem com `g++` (#79).
 - Escapado o caractere `-` como `{-}` nos exemplos de entrada e saída gerados por `LatexFormatter` (`ds_contest_tools/core/latex_formatter.py`), impedindo que sequências como `--` e `---` sejam convertidas em ligaduras tipográficas (*en-dash* / *em-dash*) pelo compilador LaTeX (#82).
 - Incluído `statement/preamble.tex` no preâmbulo dos arquivos `.tex` gerados (enunciado e tutorial) quando o arquivo existir e tiver conteúdo (`has_lines`), adicionando `StatementFiles.PREAMBLE` (`ds_contest_tools/enumarate/statement_files.py`) e inserindo `\input{statement/preamble}` entre `\documentclass{...}` e `\begin{document}` em `LatexFormatter.__write_preamble()` (`ds_contest_tools/core/latex_formatter.py`) (#111).
 

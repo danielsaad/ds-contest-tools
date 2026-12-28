@@ -18,6 +18,7 @@ from .languages import (
     get_artifact_path,
     get_intermediate_build_dir,
     get_language_spec,
+    split_compiler_flags,
     split_source_name,
 )
 from .logger import debug_log, error_log, info_log
@@ -40,6 +41,7 @@ class BuildTarget:
     deps: tuple[str, ...]
     source_label: str
     intermediate_dir: Optional[str] = None
+    pre_cmds: tuple[tuple[str, ...], ...] = ()
 
 
 def _sha256_file(path: str, cache: dict[str, str]) -> str:
@@ -177,7 +179,7 @@ def discover_targets(
             continue
 
         src_path = os.path.join(src_dir, fname)
-        is_grader_solution = grader and ext == 'cpp' and fname in solutions
+        is_grader_solution = grader and ext in ('c', 'cpp') and fname in solutions
         is_root = (
             ext == 'cpp'
             and not is_grader_solution
@@ -186,7 +188,7 @@ def discover_targets(
 
         output_dir = get_artifact_dir(problem_dir, ext, root=is_root)
         output_path = get_artifact_path(problem_dir, fname, root=is_root)
-        intermediate_dir = get_intermediate_build_dir(output_dir, fname)
+        intermediate_dir = get_intermediate_build_dir(output_dir, fname, is_grader=is_grader_solution)
         sources = [src_path, grader_cpp] if is_grader_solution else [src_path]
         include_dirs = [src_dir] if is_grader_solution else []
 
@@ -197,16 +199,40 @@ def discover_targets(
             deps.append(testlib_path)
         unique_deps = tuple(sorted(set(deps)))
 
-        cmd = build_compile_command(
-            ext=ext,
-            sources=sources,
-            output_path=output_path,
-            output_dir=output_dir,
-            debug=debug,
-            extra_flags=extra_flags_by_lang.get(ext, ()),
-            include_dirs=include_dirs,
-            intermediate_dir=intermediate_dir,
-        )
+        pre_cmds: tuple[tuple[str, ...], ...] = ()
+        if is_grader_solution and ext == 'c':
+            c_spec = get_language_spec('c')
+            cpp_spec = get_language_spec('cpp')
+            assert c_spec is not None and c_spec.compiler is not None
+            assert cpp_spec is not None and cpp_spec.compiler is not None
+            assert intermediate_dir is not None
+
+            c_flags = tuple(extra_flags_by_lang.get('c', ())) or (
+                c_spec.debug_flags if debug else c_spec.release_flags)
+            cpp_flags = tuple(extra_flags_by_lang.get('cpp', ())) or (
+                cpp_spec.debug_flags if debug else cpp_spec.release_flags)
+            c_compile_flags, c_linker_flags = split_compiler_flags(c_flags)
+            cpp_compile_flags, cpp_linker_flags = split_compiler_flags(cpp_flags)
+            linker_flags = list(dict.fromkeys([*c_linker_flags, *cpp_linker_flags]))
+
+            sol_obj = os.path.join(intermediate_dir, f'{stem}.o')
+            grader_obj = os.path.join(intermediate_dir, 'grader.o')
+            pre_cmds = (
+                (c_spec.compiler, *c_compile_flags, '-I', src_dir, '-c', src_path, '-o', sol_obj),
+                (cpp_spec.compiler, *cpp_compile_flags, '-I', src_dir, '-c', grader_cpp, '-o', grader_obj),
+            )
+            cmd = [cpp_spec.compiler, sol_obj, grader_obj, '-o', output_path, *linker_flags]
+        else:
+            cmd = build_compile_command(
+                ext=ext,
+                sources=sources,
+                output_path=output_path,
+                output_dir=output_dir,
+                debug=debug,
+                extra_flags=extra_flags_by_lang.get(ext, ()),
+                include_dirs=include_dirs,
+                intermediate_dir=intermediate_dir,
+            )
         key = os.path.relpath(output_path, problem_dir)
         targets.append(
             BuildTarget(
@@ -218,23 +244,27 @@ def discover_targets(
                 deps=unique_deps,
                 source_label=os.path.join('src', fname),
                 intermediate_dir=intermediate_dir,
+                pre_cmds=pre_cmds,
             )
         )
     return targets
 
 
 def _run_compile(target: BuildTarget) -> tuple[BuildTarget, Optional[subprocess.CompletedProcess], Optional[str]]:
-    try:
-        proc = subprocess.run(
-            target.cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        return target, proc, None
-    except FileNotFoundError:
-        compiler = target.cmd[0] if target.cmd else '<unknown>'
-        return target, None, f"Compiler '{compiler}' is not installed or not found in PATH."
+    for step_cmd in (*target.pre_cmds, tuple(target.cmd)):
+        try:
+            proc = subprocess.run(
+                list(step_cmd),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+        except FileNotFoundError:
+            compiler = step_cmd[0] if step_cmd else '<unknown>'
+            return target, None, f"Compiler '{compiler}' is not installed or not found in PATH."
+        if proc.returncode != 0:
+            return target, proc, None
+    return target, proc, None
 
 
 def compile_targets(
@@ -277,10 +307,12 @@ def compile_targets(
         target_hashes[target.key] = deps_map
 
         entry = manifest.get(target.key)
+        pre_cmds_list = [list(c) for c in target.pre_cmds]
         up_to_date = (
             os.path.isfile(target.output_path)
             and isinstance(entry, dict)
             and entry.get('cmd') == target.cmd
+            and entry.get('pre_cmds', []) == pre_cmds_list
             and entry.get('deps') == deps_map
         )
         if up_to_date:
@@ -315,10 +347,13 @@ def compile_targets(
                 details = proc.stderr.strip() or f'return code {proc.returncode}'
                 failures.append(f"{target.source_label}: {details}")
             else:
-                manifest[target.key] = {
+                new_entry = {
                     'cmd': target.cmd,
                     'deps': target_hashes[target.key],
                 }
+                if target.pre_cmds:
+                    new_entry['pre_cmds'] = [list(c) for c in target.pre_cmds]
+                manifest[target.key] = new_entry
                 compiled += 1
 
     save_manifest(problem_dir, manifest)
