@@ -55,10 +55,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- Adicionado arquivo `CITATION.cff` na raiz do repositório com Daniel Saad Nogueira Nunes como autor principal e Matheus Loiola Pinto Curado Silva e Leonam Knupp como colaboradores, ativando o botão *Cite this repository* no GitHub.
 - Adicionado workflow `.github/workflows/deploy-docs.yml` para publicar automaticamente a documentação MkDocs na branch `gh-pages` a cada nova tag `vX.Y.Z` (ou via `workflow_dispatch`), integrado ao disparo automático de `.github/workflows/tag-release.yml` e documentado em `docs/release-process.md`.
 - Adicionada no `AGENTS.md` política obrigatória de revisão e atualização da documentação (`README.md`, `docs/` e sincronização de `docs/release-notes.md`) sempre que uma nova release/tag for preparada.
 
 ### Modificado
+
+- Alterada a licença do projeto de MIT para **GNU GPL v3 (`GPL-3.0-or-later`)** em `LICENSE`, `pyproject.toml`, `README.md`, `docs/license.md` e `docs/documentation.md` (versões `<= 1.4.0` já publicadas permanecem sob MIT).
 
 - Revisão geral do `README.md` e da documentação em `docs/` (`index.md`, `installation.md`, `overview.md`, `commands.md`, `documentation.md` e `release-notes.md`), alinhando todas as páginas com a versão `1.4.0`: inclusão de MOJ, 10 linguagens suportadas, sistema de build integrado (sem dependência de `make`), `build.compiler_flags`, `--debug`, `dsct test` e testes unitários, formato `icpc`, correção de exemplos/flags (`-a`, `--output_dir`, `--manual_tests`, `-nv`/`--no-verify` no `contest`, `display_limits`) e sincronização de `docs/release-notes.md`.
 

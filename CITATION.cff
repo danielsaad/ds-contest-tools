@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "DS Contest Tools"
+message: "Se você utilizar o DS Contest Tools em competições, disciplinas ou trabalhos acadêmicos, por favor cite este repositório."
+type: software
+authors:
+  - family-names: "Nunes"
+    given-names: "Daniel Saad Nogueira"
+    email: "daniel.nunes@ifb.edu.br"
+    affiliation: "Instituto Federal de Brasília (IFB)"
+  - family-names: "Silva"
+    given-names: "Matheus Loiola Pinto Curado"
+    email: "matheusloiolapinto@gmail.com"
+  - family-names: "Knupp"
+    given-names: "Leonam"
+    email: "leonamknupp@hotmail.com"
+repository-code: "https://github.com/danielsaad/ds-contest-tools"
+url: "https://danielsaad.com/ds-contest-tools/"
+license: GPL-3.0-or-later
+keywords:
+  - competitive-programming
+  - contest-tools
+  - testlib
+  - boca
+  - polygon
