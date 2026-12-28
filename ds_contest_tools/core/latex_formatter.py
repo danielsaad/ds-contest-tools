@@ -163,14 +163,16 @@ class LatexFormatter:
         in_list = get_io(input_folder, self.problem_metadata)
         out_list = get_io(output_folder, self.problem_metadata)
 
+        # Escapa '-' como '{-}' para impedir ligaduras do TeX ('--' -> en-dash,
+        # '---' -> em-dash) em fontes T1/monoespaçadas sem afetar \seqsplit.
         patterns = {"#": "\\#", "$": "\\$", "%": "\\%", "&": "\\&", "_": "\\_",
                     "{": "\\{", "}": "\\}", ">": "\\textgreater{}", "<": "\\textless{}",
-                    "^": "\\textasciicircum{}", "\\": "\\textbackslash{}", " ": "~"}
+                    "^": "\\textasciicircum{}", "\\": "\\textbackslash{}", "-": "{-}",
+                    " ": "~"}
+        regex = re.compile("(%s)" % "|".join(map(re.escape, patterns.keys())))
 
-        def multiple_replace(patterns_dict, text):
-            regex = re.compile("(%s)" % "|".join(
-                map(re.escape, patterns_dict.keys())))
-            return regex.sub(lambda mo: patterns_dict[mo.string[mo.start():mo.end()]], text)
+        def escape_sample_line(text: str) -> str:
+            return regex.sub(lambda mo: patterns[mo.group(0)], text)
 
         self.f_out.write("\n\n\\ExemploEntrada\n")
         self.f_out.write("\\begin{Exemplo}")
@@ -180,10 +182,10 @@ class LatexFormatter:
             self.f_out.write('\\CasoExemplo\n')
             max_lines = max(len(tc_input), len(tc_output))
             for i in range(0, max_lines):
-                left = multiple_replace(
-                    patterns, tc_input[i]) if i < len(tc_input) else ''
-                right = multiple_replace(
-                    patterns, tc_output[i]) if i < len(tc_output) else ''
+                left = escape_sample_line(
+                    tc_input[i]) if i < len(tc_input) else ''
+                right = escape_sample_line(
+                    tc_output[i]) if i < len(tc_output) else ''
                 self.f_out.write(f'\\LinhaExemplo{{{left}}}{{{right}}}\n')
         self.f_out.write("\\end{Exemplo}\n\n")
 
