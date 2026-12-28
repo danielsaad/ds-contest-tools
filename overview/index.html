@@ -33,43 +33,47 @@
           <a href=".." class="icon icon-home"> DS Contest Tools
         </a><div role="search">
   <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
-      <input type="text" name="q" placeholder="Buscar documentos" aria-label="Buscar documentos" title="Digite o termo a ser buscado aqui" />
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
   </form>
 </div>
       </div>
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navegação">
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul>
                 <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
                 </li>
               </ul>
               <p class="caption"><span class="caption-text">Guia de Uso</span></p>
               <ul class="current">
-                  <li class="toctree-l1 current"><a class="reference internal current" href="./">Visão Geral</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Visão Geral</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#problemas">Problemas</a>
+    <li class="toctree-l2"><a class="reference internal" href="#pre-requisitos">Pré-requisitos</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#linguagens-suportadas">Linguagens suportadas</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#categorias-de-problemas">Categorias de problemas</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#problemas-comuns">Problemas Comuns</a>
+    <li class="toctree-l3"><a class="reference internal" href="#problemas-comuns">Problemas comuns</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#problemas-com-grader">Problemas com Grader</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#problemas-interativos">Problemas Interativos</a>
+    <li class="toctree-l3"><a class="reference internal" href="#problemas-interativos">Problemas interativos</a>
     </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#preparacao-dos-problemas">Preparação dos problemas</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#configuracao-do-arquivo-json">Configuração do arquivo JSON</a>
+    <li class="toctree-l3"><a class="reference internal" href="#configuracao-do-problemjson">Configuração do problem.json</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#elaboracao-do-enunciado">Elaboração do enunciado</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#elaboracao-das-solucoes-esperadas">Elaboração das soluções esperadas</a>
+    <li class="toctree-l3"><a class="reference internal" href="#elaboracao-das-solucoes">Elaboração das soluções</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#elaboracao-dos-casos-de-teste">Elaboração dos casos de teste</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#elaboracao-do-validador-dos-casos-de-teste">Elaboração do validador dos casos de teste</a>
+    <li class="toctree-l3"><a class="reference internal" href="#validador-corretor-e-testes-unitarios">Validador, corretor e testes unitários</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#elaboracao-do-corretor">Elaboração do corretor</a>
+    <li class="toctree-l3"><a class="reference internal" href="#resumo-no-terminal-e-relatorio-html">Resumo no terminal e relatório HTML</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#biblioteca-testlib">Biblioteca Testlib</a>
     </li>
@@ -85,6 +89,10 @@
               <p class="caption"><span class="caption-text">Sobre</span></p>
               <ul>
                   <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contribuindo</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../pull-requests/">Diretrizes de Pull Requests</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../release-process/">Processo de Lançamento</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../release-notes/">Notas de versão</a>
                   </li>
@@ -103,7 +111,7 @@
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
-      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navegação em dispositivo móvel">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
           <a href="..">DS Contest Tools</a>
         
@@ -111,8 +119,8 @@
       <div class="wy-nav-content">
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Documentos"></a> &raquo;</li>
-          <li>Guia de Uso &raquo;</li>
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Guia de Uso</li>
       <li class="breadcrumb-item active">Visão Geral</li>
     <li class="wy-breadcrumbs-aside">
     </li>
@@ -122,60 +130,180 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="guia-de-uso">Guia de uso</h1>
-<p>Estas ferramentas para preparação de <em>contests</em> são inspiradas na suíte de ferramentas <code>ejtools</code>, elaborada pelo Prof. Edson Alves (UnB/FGA), mas elas seguem uma abordagem diferente, uma vez que são baseadas na biblioteca <code>testlib</code>, utilizada na preparação de problemas do <code>Codeforces</code> e desenvolvida por Mike Mirzayanov.</p>
-<p>Atualmente, esta coleção de ferramentas suporta a exportação de problemas para os seguintes sistemas:</p>
+                <h1 id="visao-geral">Visão Geral</h1>
+<p>Estas ferramentas para preparação de <em>contests</em> são inspiradas na suíte <code>ejtools</code>, elaborada pelo Prof. Edson Alves (UnB/FGA), mas adotam a biblioteca <a href="https://github.com/MikeMirzayanov/testlib"><code>testlib</code></a> (utilizada no Codeforces e desenvolvida por Mike Mirzayanov) para geração, validação, interação e correção de casos de teste.</p>
+<p>Atualmente, a ferramenta suporta exportação/conversão para os seguintes sistemas:</p>
 <ul>
-<li>BOCA</li>
-<li>Polygon</li>
-<li>SQTPM</li>
+<li><strong>BOCA</strong> (pacotes individuais e de maratona inteira)</li>
+<li><strong>Polygon</strong> (envio e importação via API ou pacote local)</li>
+<li><strong>SQTPM</strong></li>
+<li><strong>MOJ</strong></li>
 </ul>
-<h2 id="problemas">Problemas</h2>
-<p>A ferramenta oferece suporte para a criação e validação de três categorias distintas de problemas, os quais são problemas comuns, problemas com grader e problemas interativos. Para definir o tipo do problema, basta alterar os campos <code>grader</code> e <code>interactive</code> no <code>problem.json</code>, ou inicializar o problema com o tipo desejado.</p>
-<h3 id="problemas-comuns">Problemas Comuns</h3>
-<p>Esta categoria abrange problemas tradicionais que não exigem interações complexas ou avaliações personalizadas. Os participantes são solicitados a fornecer soluções que resolvam desafios específicos. </p>
+<h2 id="pre-requisitos">Pré-requisitos</h2>
+<p>Para executar a ferramenta é necessário ter instalado:</p>
+<ul>
+<li><code>python</code> &gt;= 3.10: linguagem principal da ferramenta;</li>
+<li><code>g++</code> &gt;= 4.8: compilação das ferramentas <code>testlib</code> (<code>validator</code>, <code>checker</code>, <code>interactor</code>, geradores) e soluções em C++;</li>
+<li><code>pdflatex</code> e <code>pdfjam</code>: geração e junção de PDFs a partir dos arquivos <code>.tex</code>;</li>
+<li><code>zip</code>: empacotamento no formato BOCA.</li>
+</ul>
+<p>Os demais compiladores/interpretadores são <strong>opcionais</strong> e exigidos apenas quando um problema possui soluções na respectiva linguagem: <code>gcc</code> (C), <code>javac</code>/<code>java</code> (Java), <code>kotlinc</code>/<code>java</code> (Kotlin), <code>rustc</code> (Rust), <code>go</code> (Go), <code>node</code> (JavaScript), <code>fpc</code> (Pascal) e <code>ghc</code> (Haskell).</p>
+<h2 id="linguagens-suportadas">Linguagens suportadas</h2>
+<p>A ferramenta possui um <strong>sistema de build integrado</strong> (sem dependência de <code>make</code>), com compilação paralela e cache incremental registrado em <code>bin/.build_manifest.json</code>. As soluções são organizadas em subdiretórios por extensão dentro de <code>bin/</code>, permitindo ter arquivos com o <strong>mesmo nome base e extensões diferentes</strong> (ex.: <code>sol.c</code>, <code>sol.cpp</code>, <code>sol.py</code>, <code>sol.go</code>) sem colisão:</p>
+<table>
+<thead>
+<tr>
+<th>Linguagem</th>
+<th>Extensão</th>
+<th>Compilador / Runtime</th>
+<th>Flags padrão (release / <code>--debug</code>)</th>
+<th>Medição de VM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td><code>.c</code></td>
+<td><code>gcc</code></td>
+<td><code>-Wall -O2</code> / <code>-Wall -g</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>C++</td>
+<td><code>.cpp</code></td>
+<td><code>g++</code></td>
+<td><code>-Wall -O2</code> / <code>-Wall -g</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>.java</code></td>
+<td><code>javac</code> / <code>java</code></td>
+<td><em>(nenhuma)</em> / <code>-g</code></td>
+<td>JVM (<code>VmMemoryTest</code>)</td>
+</tr>
+<tr>
+<td>Python 3</td>
+<td><code>.py</code></td>
+<td><code>python3</code></td>
+<td>—</td>
+<td>Python (<code>vm_memory_test.py</code>)</td>
+</tr>
+<tr>
+<td>Kotlin</td>
+<td><code>.kt</code></td>
+<td><code>kotlinc</code> / <code>java</code></td>
+<td><em>(nenhuma)</em> / <em>(nenhuma)</em></td>
+<td>JVM (<code>VmMemoryTest</code>)</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>.rs</code></td>
+<td><code>rustc</code></td>
+<td><code>-O</code> / <code>-g</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>.go</code></td>
+<td><code>go</code></td>
+<td><em>(nenhuma)</em> / <code>-gcflags=all=-N -l</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td><code>.js</code></td>
+<td><code>node</code></td>
+<td>—</td>
+<td>Node.js (<code>vm_memory_test.js</code>)</td>
+</tr>
+<tr>
+<td>Pascal</td>
+<td><code>.pas</code></td>
+<td><code>fpc</code></td>
+<td><code>-O2</code> / <code>-g</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Haskell</td>
+<td><code>.hs</code></td>
+<td><code>ghc</code></td>
+<td><code>-O2</code> / <code>-g</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Para linguagens com VM/runtime (Java, Kotlin, Python 3 e JavaScript), a ferramenta mede a memória basal do ambiente e a desconta ao verificar o limite de memória da solução.</p>
+<h2 id="categorias-de-problemas">Categorias de problemas</h2>
+<p>A ferramenta oferece suporte para três categorias de problemas (definidas por <code>problem.grader</code> e <code>problem.interactive</code> no <code>problem.json</code> ou pelas flags <code>-g</code> e <code>-i</code> no <code>dsct init</code>):</p>
+<h3 id="problemas-comuns">Problemas comuns</h3>
+<p>Problemas tradicionais com entrada/saída padrão (<code>stdin</code>/<code>stdout</code>), sem interação dinâmica ou <em>grader</em>.</p>
 <h3 id="problemas-com-grader">Problemas com Grader</h3>
-<p>Esta categoria engloba problemas que demandam uma avaliação mais personalizada das soluções dos participantes, onde os competidores precisam criar funções específicas ao invés do código completo. Ao criar um problema com grader, a ferramenta gera automaticamente os arquivos <code>grader.cpp</code> e <code>grader.h</code> na pasta <em>src</em> do problema. Para problemas em Python, é necessário criar o arquivo <code>main.py</code>, que deve importar o arquivo <code>solution</code> como módulo, mesmo que as soluções não possuam esse nome.</p>
-<h3 id="problemas-interativos">Problemas Interativos</h3>
-<p>Nesta categoria, os problemas envolvem interações dinâmicas entre os participantes e o sistema. Ao criar problemas interativos, a plataforma gera automaticamente os arquivos <code>interactor.cpp</code> e <code>interactor.tex</code>. Problemas interativos são aqueles em que o sistema e o usuário trocam informações repetidamente, criando um ambiente de desafio mais dinâmico e imersivo.</p>
-<p>Essa abordagem é empregada quando os problemas requerem um nível mais profundo de interação, como simulações, jogos ou situações em que as respostas dos participantes afetam diretamente o desenrolar do problema.</p>
-<h2 id="preparacao-dos-problemas">Preparação dos problemas</h2>
-<p>A preparação de um problema segue cinco etapas, que não precisam ser realizadas necessariamente na ordem descrita. Elas consistem em:</p>
+<p>Problemas em que o competidor implementa funções específicas em vez do programa completo. Ao inicializar com <code>dsct init -g</code>, são criados <code>src/grader.cpp</code> e <code>src/grader.h</code>:</p>
 <ul>
-<li>Configuração do arquivo <code>problem.json</code>.</li>
-<li>Elaboração do enunciado do problema.</li>
-<li>Elaboração da solução esperada para o problema.</li>
-<li>Elaboração dos casos de teste.</li>
-<li>Elaboração do validador dos casos de teste.</li>
-<li>Elaboração do corretor.</li>
+<li>Para soluções em <strong>C++</strong>, o sistema de build compila cada solução diretamente junto com <code>src/grader.cpp</code> (incluindo os headers <code>src/*.h</code> no rastreamento de dependências do cache incremental).</li>
+<li>Para soluções em <strong>Python</strong>, crie <code>src/main.py</code> importando o módulo <code>solution</code> (a ferramenta isola cada execução em uma pasta temporária <code>src/.grader_tmp/py/&lt;nome&gt;/</code>).</li>
 </ul>
-<p>Não é necessário realizar todas as etapas para que o problema seja gerado, como a elaboração do validador ou do corretor. Para isso, utilize as flags necessárias na hora de construir o problema.</p>
-<h3 id="configuracao-do-arquivo-json">Configuração do arquivo JSON</h3>
-<p>O arquivo <code>problem.json</code> criado na inicialização dos problemas contém todos os metadados importantes para a geração do problema e do PDF. Os campos são bem intuitivos e basta preenchê-los manualmente.</p>
+<h3 id="problemas-interativos">Problemas interativos</h3>
+<p>Problemas em que a solução troca mensagens dinamicamente com um programa interator. Ao inicializar com <code>dsct init -i</code>, são criados <code>src/interactor.cpp</code>, <code>statement/interactor.tex</code> e os arquivos de exemplo <code>.interactive</code> em <code>input/</code> e <code>output/</code>.</p>
+<ul>
+<li>O <strong>interator</strong> (<code>src/interactor.cpp</code>) segue o padrão <code>testlib</code> em C++ e é compilado em <code>bin/interactor</code>.</li>
+<li>As <strong>soluções</strong> podem ser escritas em qualquer uma das linguagens suportadas e se comunicam com <code>bin/interactor</code> via <code>os.pipe()</code>.</li>
+</ul>
+<h2 id="preparacao-dos-problemas">Preparação dos problemas</h2>
+<p>A preparação de um problema envolve etapas independentes que podem ser habilitadas ou desabilitadas via <code>problem.json</code> ou flags da CLI:</p>
+<ol>
+<li><strong>Configuração do <code>problem.json</code></strong></li>
+<li><strong>Elaboração do enunciado</strong> (<code>statement/*.tex</code>)</li>
+<li><strong>Elaboração das soluções</strong> (<code>src/</code> + seção <code>solutions</code> do <code>problem.json</code>)</li>
+<li><strong>Elaboração dos casos de teste</strong> (<code>src/script.sh</code> + geradores em C++, ou casos manuais em <code>input/</code>)</li>
+<li><strong>Elaboração do validador e do corretor</strong> (<code>src/validator.cpp</code> e <code>src/checker.cpp</code>, com testes unitários opcionais em <code>tests/</code>)</li>
+</ol>
+<h3 id="configuracao-do-problemjson">Configuração do <code>problem.json</code></h3>
+<p>O arquivo <code>problem.json</code> criado pelo <code>dsct init</code> grava automaticamente a versão da ferramenta em <code>version</code> e contém as seguintes seções:</p>
+<ul>
+<li><strong><code>problem</code></strong>: metadados do problema (<code>title</code>, <code>event</code>, <code>time_limit</code>, <code>memory_limit_mb</code>, <code>input_file</code>, <code>output_file</code>, <code>interactive</code>, <code>grader</code>, <code>subject</code>).</li>
+<li><strong><code>author</code></strong>: <code>name</code>, <code>affiliation</code>, <code>country</code>, <code>email</code>.</li>
+<li><strong><code>build</code></strong>: comportamento padrão do <code>dsct build</code> (sobrescritos por flags da CLI quando informadas):</li>
+<li><code>run_generator</code>, <code>run_validator</code>, <code>run_validator_tests</code>, <code>produce_outputs</code>, <code>run_checker</code>, <code>run_checker_tests</code>: habilitam/desabilitam cada etapa.</li>
+<li><code>run_all_solutions</code>, <code>run_specific_solution</code>: controla quais soluções executar.</li>
+<li><code>generate_io_only</code>, <code>generate_pdf_only</code>, <code>build_pdf</code>: controla geração de IO e PDF.</li>
+<li><code>cpu_count</code>: threads para execução de soluções (<code>0</code> = 70% das threads disponíveis).</li>
+<li><code>pdf_format</code>: classe LaTeX padrão (<code>ds-contest-tools</code>, <code>polygon</code>, <code>atcoder</code> ou <code>icpc</code>).</li>
+<li><code>io_samples</code>: quantidade de casos de exemplo incluídos no PDF.</li>
+<li><code>compiler_flags</code>: dicionário opcional por linguagem compilada (<code>c</code>, <code>cpp</code>, <code>java</code>, <code>kt</code>, <code>rs</code>, <code>go</code>, <code>pas</code>, <code>hs</code>). Quando uma lista está preenchida, substitui as flags padrão da linguagem.</li>
+<li><strong><code>solutions</code></strong>: mapeamento por veredicto esperado (<code>main-ac</code>, <code>alternative-ac</code>, <code>wrong-answer</code>, <code>time-limit</code>, <code>time-limit-or-ac</code>, <code>time-limit-or-memory-limit</code>, <code>memory-limit</code>, <code>presentation-error</code>, <code>runtime-error</code>).</li>
+<li><strong><code>polygon_config</code></strong> e <strong><code>boca_config</code></strong>: configurações específicas de exportação.</li>
+</ul>
 <h3 id="elaboracao-do-enunciado">Elaboração do enunciado</h3>
-<p>A elaboração do enunciado pode ser feita diretamente através dos arquivos LaTex localizados na pasta <em>statement</em> do problema. </p>
-<h3 id="elaboracao-das-solucoes-esperadas">Elaboração das soluções esperadas</h3>
-<p>Todo problema deve possuir uma solução principal, que deve ser codificada e colocada na pasta <em>src</em>, em conjunto com outras possíveis soluções. Após isso, os campos referentes aos tipos de soluções devem ser preenchidos no arquivo <code>problem.json</code>.</p>
+<p>Os textos do enunciado ficam divididos em arquivos LaTeX dentro de <code>statement/</code> (<code>description.tex</code>, <code>input.tex</code>, <code>output.tex</code>, <code>notes.tex</code>, <code>tutorial.tex</code>, <code>preamble.tex</code> e <code>interactor.tex</code> quando aplicável). A ferramenta suporta 4 formatos de PDF (<code>ds-contest-tools</code>, <code>polygon</code>, <code>atcoder</code> e <code>icpc</code>).</p>
+<h3 id="elaboracao-das-solucoes">Elaboração das soluções</h3>
+<p>Toda solução deve estar na pasta <code>src/</code> e ser listada na seção <code>solutions</code> do <code>problem.json</code>, sempre com uma solução principal em <code>main-ac</code>. É permitido ter soluções com o mesmo nome base e extensões diferentes (por exemplo, <code>sol.cpp</code>, <code>sol.c</code>, <code>sol.py</code>, <code>sol.go</code>).</p>
 <h3 id="elaboracao-dos-casos-de-teste">Elaboração dos casos de teste</h3>
-<p>Para gerar os casos de teste, é necessário codificar um arquivo gerador e adicionar os argumentos necessários para a geração dos casos de teste no arquivo <code>src/script.sh</code>, como visto a seguir:</p>
+<p>Para gerar casos de teste automaticamente, escreva um ou mais geradores em C++ em <code>src/</code> e liste as invocações em <code>src/script.sh</code>:</p>
 <pre><code class="language-bash">multigenerator
 generator 100 123
 generator 100 987
 </code></pre>
-<p>Nesse exemplo, <code>multigenerator</code> é o nome de um gerador de múltiplos casos de teste e <code>generator</code> é o nome de um gerador único. É possível utilizar quantos comandos <em>generator</em> forem necessários, cada um com seus próprios argumentos Além disso, é possível utilizar a <code>testlib</code> para codificar o gerador.</p>
-<h3 id="elaboracao-do-validador-dos-casos-de-teste">Elaboração do validador dos casos de teste</h3>
-<p>Para termos certeza de que não há nenhuma entrada que exceda os limites do problema ou que violem alguma propriedade do mesmo, é viável codificar o arquivo <code>src/validator.cpp</code>. É possível utilizar a <code>testlib</code> para codificar o validador. Se o problema não possuir um validador, será necessário utilizar a flag <code>-nv</code> na hora de construir o problema.</p>
-<h3 id="elaboracao-do-corretor">Elaboração do corretor</h3>
-<p>Para elaborar o corretor, é necessário codificar o arquivo <code>src/checker.cpp</code>. É possível criar corretores especiais de problemas utilizando a <code>testlib</code>. Se o problema não possuir um corretor, será necessário utilizar a flag <code>-nc</code> na hora de construir o problema.</p>
+<p>A ferramenta suporta tanto geradores únicos (que escrevem o caso na saída padrão) quanto multigeradores (que criam vários arquivos no diretório de execução). Se preferir manter casos manuais em <code>input/</code>, use <code>-ng</code> (<code>--no-generator</code>) ou <code>build.run_generator: false</code> para não sobrescrevê-los.</p>
+<h3 id="validador-corretor-e-testes-unitarios">Validador, corretor e testes unitários</h3>
+<ul>
+<li><strong>Validador (<code>src/validator.cpp</code>)</strong>: verifica se todas as entradas em <code>input/</code> obedecem às restrições do problema.</li>
+<li><strong>Corretor (<code>src/checker.cpp</code>)</strong>: compara a saída de cada solução com a saída esperada (<code>output/</code>).</li>
+<li><strong>Testes unitários opcionais (<code>tests/</code>)</strong>: criados automaticamente como boilerplate pelo <code>dsct init</code> e executados tanto no <code>dsct build</code> quanto isoladamente via <code>dsct test</code>:</li>
+<li><code>tests/validator/valid/</code> e <code>tests/validator/invalid/</code>: cada arquivo é passado na entrada padrão do <code>bin/validator</code>, verificando retorno <code>0</code> (em <code>valid/</code>) ou diferente de <code>0</code> (em <code>invalid/</code>).</li>
+<li><code>tests/checker/{ok,wa,pe,fail}/&lt;caso&gt;/</code>: cada pasta de caso contém <code>in</code>, <code>out</code> e, opcionalmente, <code>ans</code>. Quando <code>ans</code> é omitido, a ferramenta gera uma resposta temporária executando <code>main-ac</code> (inclusive via <code>bin/interactor</code> em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no <code>tool.log</code>.</li>
+</ul>
+<h3 id="resumo-no-terminal-e-relatorio-html">Resumo no terminal e relatório HTML</h3>
+<p>Ao final da execução das soluções, a ferramenta gera um relatório visual em HTML e imprime um resumo direto no terminal (e em texto plano no <code>tool.log</code>) com as colunas <code>Solution</code>, <code>Expected</code>, <code>Achieved</code>, <code>Match</code> (<code>OK</code> / <code>MISMATCH</code>), <code>Tests</code>, <code>Max Time</code> e <code>Max Mem</code>, usando abreviações padrão (<code>AC</code>, <code>WA</code>, <code>TLE</code>, <code>RE</code>, <code>MLE</code>, <code>PE</code>, etc.).</p>
 <h3 id="biblioteca-testlib">Biblioteca Testlib</h3>
-<p>A <code>testlib</code> facilita o processo de elaboração de corretores especiais e a geração e validação de casos de testes. Sua documentação pode ser facilmente encontrada em seu <a href="https://github.com/MikeMirzayanov/testlib">repositório</a>. </p>
-<p>Além da documentação básica, há uma série de exemplos explicando as facilidades da <code>testlib</code> para geração de casos de teste, validação de problemas e elaboração dos corretores. Para esses arquivos, existem modelos simples que já estão disponíveis no repósitorio.</p>
+<p>A <code>testlib</code> (versão <code>0.9.52</code> embutida em <code>src/testlib.h</code>, com suporte a <code>BOCA_SUPPORT</code>) facilita a escrita de geradores, validadores, interatores e corretores especiais. Consulte o <a href="https://github.com/MikeMirzayanov/testlib">repositório oficial da testlib</a> para exemplos e referência completa.</p>
               
             </div>
           </div><footer>
-    <div class="rst-footer-buttons" role="navigation" aria-label="Navegação no rodapé">
-        <a href=".." class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Anterior</a>
-        <a href="../installation/" class="btn btn-neutral float-right" title="Instalação">Seguinte <span class="icon icon-circle-arrow-right"></span></a>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href=".." class="btn btn-neutral float-left" title="Home"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../installation/" class="btn btn-neutral float-right" title="Instalação">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -184,7 +312,7 @@ generator 100 987
     <!-- Copyright etc -->
   </div>
 
-  Construído com <a href="https://www.mkdocs.org/">MkDocs</a> usando <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provido por <a href="https://readthedocs.org">Read the Docs</a>.
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
 </footer>
           
         </div>
@@ -194,14 +322,14 @@ generator 100 987
 
   </div>
 
-  <div class="rst-versions" role="note" aria-label="Versões">
+  <div class="rst-versions" role="note" aria-label="Versions">
   <span class="rst-current-version" data-toggle="rst-current-version">
     
     
-      <span><a href=".." style="color: #fcfcfc">&laquo; Anterior</a></span>
+      <span><a href=".." style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../installation/" style="color: #fcfcfc">Seguinte &raquo;</a></span>
+      <span><a href="../installation/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>
