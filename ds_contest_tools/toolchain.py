@@ -13,6 +13,8 @@ from .util.htmlutils import print_to_html
 from .util.jsonutils import parse_json, write_to_json
 from .logger import debug_log, error_log, info_log, warning_log
 from .metadata import Paths
+from .unit_tests import (print_unit_test_summary, run_checker_tests,
+                         run_validator_tests)
 from .util.utils import (check_problem_metadata, check_subprocess_output,
                     copy_files, verify_path)
 
@@ -42,6 +44,19 @@ def init_problem(interactive: bool, grader: bool, verify_folder: bool = True, ig
     remove_src_files = ['sqtpm.sh']
     for file in remove_src_files:
         os.remove(os.path.join(problem_folder, file))
+
+    # Create boilerplate directories for IO and optional unit tests
+    for rel_dir in (
+        'input',
+        'output',
+        os.path.join('tests', 'validator', 'valid'),
+        os.path.join('tests', 'validator', 'invalid'),
+        os.path.join('tests', 'checker', 'ok'),
+        os.path.join('tests', 'checker', 'wa'),
+        os.path.join('tests', 'checker', 'pe'),
+        os.path.join('tests', 'checker', 'fail'),
+    ):
+        os.makedirs(os.path.join(problem_folder, rel_dir), exist_ok=True)
 
     # Set package version in problem.json
     problem_json = parse_json(json_path)
@@ -144,7 +159,7 @@ def build_executables(no_checker: bool = False) -> None:
     os.chdir(old_cwd)
 
 
-def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_number: int = 1, no_validator: bool = False, no_generator: bool = False, no_checker: bool = False, no_output: bool = False) -> None:
+def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_number: int = 1, no_validator: bool = False, no_generator: bool = False, no_checker: bool = False, no_output: bool = False, no_validator_tests: bool = False, no_checker_tests: bool = False) -> None:
     """
     Run the executables to create the problem.
 
@@ -173,12 +188,27 @@ def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_n
     grader: bool = problem_metadata['problem']['grader']
     parse_solutions(
         problem_obj, problem_metadata['solutions'], all_solutions, specific_solution, grader)
+    if not no_validator_tests:
+        val_results = run_validator_tests(problem_folder)
+        if val_results:
+            print_unit_test_summary(
+                f'Validator Unit Tests: {problem_obj.problem_name}', val_results)
     if not no_generator:
         generate_inputs()
     if not no_validator:
         validate_inputs()
     if not no_output:
         produce_outputs(problem_obj, problem_metadata)
+    if not no_checker_tests:
+        main_ac_name = problem_metadata.get('solutions', {}).get('main-ac', '')
+        main_ac_cmd = None
+        if main_ac_name:
+            main_sol = Solution(main_ac_name, 'main-ac', problem_folder)
+            main_ac_cmd = identify_language(main_sol, grader)
+        chk_results = run_checker_tests(problem_folder, main_ac_cmd=main_ac_cmd)
+        if chk_results:
+            print_unit_test_summary(
+                f'Checker Unit Tests: {problem_obj.problem_name}', chk_results)
     if not no_checker:
         info_log("Running solutions")
         run_solutions(problem_obj, cpu_number)

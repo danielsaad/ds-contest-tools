@@ -37,9 +37,11 @@ def resolve_options(options: BuildOptions) -> BuildOptions:
         all_solutions = config['run_all_solutions']
 
     no_validator = options.no_validator or not config['run_validator']
+    no_validator_tests = options.no_validator_tests or not config['run_validator_tests']
     no_generator = options.no_generator or not config['run_generator']
     no_output = options.no_output or not config['produce_outputs']
     no_checker = options.no_checker or not config['run_checker']
+    no_checker_tests = options.no_checker_tests or not config['run_checker_tests']
 
     cpu_count = options.cpu_count if options.cpu_count is not None else int(config['cpu_count'])
     if cpu_count <= 0:
@@ -59,8 +61,10 @@ def resolve_options(options: BuildOptions) -> BuildOptions:
         io=io,
         pdf=pdf,
         no_validator=no_validator,
+        no_validator_tests=no_validator_tests,
         no_generator=no_generator,
         no_checker=no_checker,
+        no_checker_tests=no_checker_tests,
         no_output=no_output,
         ngvoc=options.ngvoc or (no_validator and no_generator and no_output and no_checker),
         latex_class=latex_class,
@@ -88,14 +92,16 @@ def execute_build(options: BuildOptions) -> None:
         build_executables(options.no_checker)
         if not options.ngvoc:
             run_programs(all_solutions=options.all_solutions, specific_solution=options.specific_solution,
-                         cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_output=options.no_output)
+                         cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_output=options.no_output,
+                         no_validator_tests=options.no_validator_tests, no_checker_tests=options.no_checker_tests)
         info_log("Input/output generated successfully")
     else:
         info_log(f'Building problem {problem_name}')
         build_executables(options.no_checker)
         if not options.ngvoc:
             run_programs(all_solutions=options.all_solutions, specific_solution=options.specific_solution,
-                         cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_checker=options.no_checker, no_output=options.no_output)
+                         cpu_number=options.cpu_count, no_validator=options.no_validator, no_generator=options.no_generator, no_checker=options.no_checker, no_output=options.no_output,
+                         no_validator_tests=options.no_validator_tests, no_checker_tests=options.no_checker_tests)
         if options.build_pdf:
             build_pdf(options=pdf_options)
         info_log(f'Problem {problem_name} built successfully')
