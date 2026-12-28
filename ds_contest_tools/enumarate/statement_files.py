@@ -17,6 +17,7 @@ class StatementFiles(Enum):
         NOTES: the notes section.
         TUTORIAL: the editorial of the problem.
         INTERACTOR: the interaction protocol, only for interactive problems.
+        PREAMBLE: extra LaTeX preamble commands (e.g. `\\usepackage`).
     """
     DESCRIPTION = ('description', '.tex')
     INPUT = ('input', '.tex')
@@ -24,6 +25,7 @@ class StatementFiles(Enum):
     NOTES = ('notes', '.tex')
     TUTORIAL = ('tutorial', '.tex')
     INTERACTOR = ('interactor', '.tex')
+    PREAMBLE = ('preamble', '.tex')
 
     def __init__(self, name: str, extension: str) -> None:
         self.file_name = name
