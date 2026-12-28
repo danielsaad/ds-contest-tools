@@ -51,7 +51,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
-## [Não lançado]
+## [1.4.0] - 28/12/2026
 
 ### Adicionado
 
@@ -59,18 +59,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Adicionado subcomando dedicado `dsct test [--validator | --checker] <problem_dir>` (`ds_contest_tools/parsers/test.py`).
 - Adicionadas chaves `run_validator_tests` / `run_checker_tests` no `problem.json` e flags `-nvt`/`--no-validator-tests` e `-nct`/`--no-checker-tests` no `dsct build`, executando os testes unitários de forma independente de `no_validator` e `no_checker`.
 - Adicionado registry declarativo de linguagens (`ds_contest_tools/languages.py`) e compilador em Python (`ds_contest_tools/compiler.py`), substituindo o `Makefile` no build dos problemas com compilação paralela (`ThreadPoolExecutor`), cache incremental via manifesto `bin/.build_manifest.json` (`cmd` + `sha256` das dependências) e remoção automática de artefatos órfãos.
-- Adicionado suporte à chave opcional `build.compiler_flags` (`c`, `cpp`, `java`) no boilerplate `ds_contest_tools/files/problem.json`: quando preenchida, substitui as flags padrão da linguagem (flags `-l...` posicionadas após os fontes em `gcc`/`g++`; `-static` e `-DBOCA_SUPPORT` sempre mantidas no `checker-boca`). Quando vazia ou ausente, usam-se as flags padrão.
+- Adicionado suporte à chave opcional `build.compiler_flags` (`c`, `cpp`, `java`, `kt`, `rs`, `go`, `pas`, `hs`) no boilerplate `ds_contest_tools/files/problem.json`: quando preenchida, substitui as flags padrão da linguagem (flags `-l...` posicionadas após os fontes em `gcc`/`g++`; `-static` e `-DBOCA_SUPPORT` sempre mantidas no `checker-boca`). Quando vazia ou ausente, usam-se as flags padrão.
 - Adicionada flag `--debug` em `dsct build` e `dsct test` (`models/build_options.py`, `parsers/build.py`, `parsers/test.py`) para compilar com flags de debug sem criar diretório `bin/debug/`.
 - Adicionado suporte às linguagens **Kotlin** (`.kt`), **Rust** (`.rs`), **Go** (`.go`), **JavaScript** (`.js`), **Pascal** (`.pas`) e **Haskell** (`.hs`) em `ds_contest_tools/languages.py` e `ds_contest_tools/config.py`, incluindo `ds_contest_tools/files/assets/vm_memory_test.js` para medição de memória basal em Node.js e reutilização de `VmMemoryTest` (JVM) em Kotlin.
 
 ### Modificado
 
 - `compiler.py` agora cria diretórios intermediários isolados (`.build/<stem>`) para `fpc` e `ghc` (evitando arquivos auxiliares em `src/` e colisões em compilação paralela) e trata `FileNotFoundError` com mensagem amigável quando um compilador não está instalado no `PATH`.
-- `ds_contest_tools/files/problem.json` inclui `kt`, `rs`, `go`, `pas` e `hs` em `build.compiler_flags`.
 - `boca.py` passa a aplicar o fator de tempo (3×) também a `kt` na geração de limites BOCA.
-
 - `init_problem()` (`toolchain.py`) agora cria o boilerplate dos diretórios `input/`, `output/`, `tests/validator/{valid,invalid}` e `tests/checker/{ok,wa,pe,fail}`.
-- Layout híbrido de `bin/`: ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` e geradores C++ de `src/script.sh` permanecem na raiz de `bin/`, enquanto soluções e demais fontes são compilados em `bin/cpp/`, `bin/c/` e `bin/java/`, permitindo arquivos com mesmo basename e extensões diferentes.
+- Layout híbrido de `bin/`: ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` e geradores C++ de `src/script.sh` permanecem na raiz de `bin/`, enquanto soluções e demais fontes são compilados em subdiretórios por extensão (`bin/cpp/`, `bin/c/`, `bin/java/`, `bin/kt/`, `bin/rs/`, `bin/go/`, `bin/pas/`, `bin/hs/`), permitindo arquivos com mesmo basename e extensões diferentes.
 - `bin/checker-boca` passa a ser compilado sob demanda via `ensure_boca_checker()` apenas na exportação BOCA (`boca.py`, `contest.py`).
 - `verify_solutions()` e `verify_supported_languages()` (`util/utils.py`) agora permitem soluções com mesmo basename e extensões diferentes e usam `os.path.splitext` (via `languages.py`).
 - `build_executables()`, `clean_files()` e `identify_language()` (`toolchain.py`) delegam para `compiler.py` e `languages.py`; o modo grader não cria mais `src/handler/` e isola temporários Python em `src/.grader_tmp/py/<stem>/`.
