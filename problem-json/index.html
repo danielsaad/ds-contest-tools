@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="pt_BR" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Configuração (problem.json) - DS Contest Tools</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Configura\u00e7\u00e3o (problem.json)";
+        var mkdocs_page_input_path = "problem-json.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> DS Contest Tools
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Guia de Uso</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Visão Geral</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../installation/">Instalação</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../commands/">Comandos</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Configuração (problem.json)</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#version">version</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#problem">problem</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#author">author</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#build">build</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#solutions">solutions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#polygon_config">polygon_config</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#boca_config">boca_config</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#moj">moj</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#memoria-processos-e-paralelismo">Memória, processos e paralelismo</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#tempo-limite-e-calibracao">Tempo-limite e calibração</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#modificadores-por-linguagem">Modificadores por linguagem</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#parada-antecipada-e-opcoes-especiais">Parada antecipada e opções especiais</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Sobre</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contribuindo</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../pull-requests/">Diretrizes de Pull Requests</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../release-process/">Processo de Lançamento</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../release-notes/">Notas de versão</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../license/">Licença</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../credits/">Créditos</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Desenvolvimento</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../documentation/">Documentação</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">DS Contest Tools</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Guia de Uso</li>
+      <li class="breadcrumb-item active">Configuração (problem.json)</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="configuracao-problemjson">Configuração (<code>problem.json</code>)</h1>
+<p>Referência completa de todos os campos suportados no arquivo <code>problem.json</code> de um problema.</p>
+<p>O template padrão criado por <code>dsct init</code> fica em <code>ds_contest_tools/files/problem.json</code>.</p>
+<hr />
+<h2 id="version"><code>version</code></h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td><code>string</code></td>
+<td>versão instalada</td>
+<td>Versão do <code>ds-contest-tools</code> gravada automaticamente por <code>dsct init</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="problem"><code>problem</code></h2>
+<p>Metadados principais do problema.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>problem.title</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>Título do problema (obrigatório para gerar PDF e <code>.moj-id</code>).</td>
+</tr>
+<tr>
+<td><code>problem.event</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>Nome do evento/competição exibido no cabeçalho do PDF e no <code>author</code> do MOJ.</td>
+</tr>
+<tr>
+<td><code>problem.time_limit</code></td>
+<td><code>int \| float</code></td>
+<td><code>1.0</code></td>
+<td>Tempo-limite em segundos.</td>
+</tr>
+<tr>
+<td><code>problem.memory_limit_mb</code></td>
+<td><code>int</code></td>
+<td><code>256</code></td>
+<td>Limite de memória em MB (também usado como fallback de <code>MEMLIMITMB</code> no MOJ).</td>
+</tr>
+<tr>
+<td><code>problem.input_file</code></td>
+<td><code>string</code></td>
+<td><code>"stdin"</code></td>
+<td>Fonte de entrada do problema.</td>
+</tr>
+<tr>
+<td><code>problem.output_file</code></td>
+<td><code>string</code></td>
+<td><code>"stdout"</code></td>
+<td>Destino de saída do problema.</td>
+</tr>
+<tr>
+<td><code>problem.interactive</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>Indica se o problema é interativo (<code>src/interactor.cpp</code> e <code>statement/interactor.tex</code>).</td>
+</tr>
+<tr>
+<td><code>problem.grader</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>Indica se o problema usa <em>grader</em> (<code>src/grader.cpp</code> e <code>src/grader.h</code>).</td>
+</tr>
+<tr>
+<td><code>problem.subject</code></td>
+<td><code>object</code></td>
+<td><code>{"en_us": [""], "pt_br": [""], "es": [""]}</code></td>
+<td>Listas de tags/assuntos por idioma (<code>en_us</code>, <code>pt_br</code>, <code>es</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="author"><code>author</code></h2>
+<p>Dados de autoria do problema.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>author.name</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>Nome completo do autor (exibido no PDF com <code>--author</code> e no <code>author</code> do MOJ).</td>
+</tr>
+<tr>
+<td><code>author.affiliation</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>Instituição/afiliação do autor.</td>
+</tr>
+<tr>
+<td><code>author.country</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>País do autor.</td>
+</tr>
+<tr>
+<td><code>author.email</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>E-mail de contato do autor.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="build"><code>build</code></h2>
+<p>Opções padrão do comando <code>dsct build</code> (sobrescritas por flags de linha de comando).</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build.run_generator</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Executa geradores de <code>src/script.sh</code> e copia <code>tests/manual/{samples,hidden}/</code>.</td>
+</tr>
+<tr>
+<td><code>build.run_validator</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Valida todos os arquivos de <code>input/</code> com <code>bin/validator</code>.</td>
+</tr>
+<tr>
+<td><code>build.run_validator_tests</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Executa testes unitários em <code>tests/validator/{valid,invalid}/</code>.</td>
+</tr>
+<tr>
+<td><code>build.produce_outputs</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Gera arquivos de <code>output/</code> executando <code>solutions.main-ac</code>.</td>
+</tr>
+<tr>
+<td><code>build.run_checker</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Executa e avalia as soluções declaradas em <code>solutions</code>.</td>
+</tr>
+<tr>
+<td><code>build.run_checker_tests</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Executa testes unitários em <code>tests/checker/{ok,wa,pe,fail}/</code>.</td>
+</tr>
+<tr>
+<td><code>build.run_all_solutions</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Executa todas as soluções de <code>solutions</code>.</td>
+</tr>
+<tr>
+<td><code>build.run_specific_solution</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>Nome de uma única solução em <code>src/</code> para executar quando <code>run_all_solutions</code> for <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>build.generate_io_only</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>Gera apenas entradas e saídas (equivalente a <code>dsct build -i</code>).</td>
+</tr>
+<tr>
+<td><code>build.generate_pdf_only</code></td>
+<td><code>bool</code></td>
+<td><code>false</code></td>
+<td>Gera apenas os PDFs (equivalente a <code>dsct build -p</code>).</td>
+</tr>
+<tr>
+<td><code>build.cpu_count</code></td>
+<td><code>int</code></td>
+<td><code>0</code></td>
+<td>Número de <em>threads</em> para rodar soluções (<code>0</code> = 70% das <em>threads</em> disponíveis).</td>
+</tr>
+<tr>
+<td><code>build.build_pdf</code></td>
+<td><code>bool</code></td>
+<td><code>true</code></td>
+<td>Controla se o PDF é gerado ao final do <code>dsct build</code>.</td>
+</tr>
+<tr>
+<td><code>build.pdf_format</code></td>
+<td><code>string</code></td>
+<td><code>"ds-contest-tools"</code></td>
+<td>Formato LaTeX padrão do PDF (<code>ds-contest-tools</code>, <code>polygon</code>, <code>atcoder</code> ou <code>icpc</code>; alias <code>ds</code>).</td>
+</tr>
+<tr>
+<td><code>build.io_samples</code></td>
+<td><code>int</code></td>
+<td><code>3</code></td>
+<td>Quantidade de primeiros casos (<code>1..io_samples</code>) tratados como exemplos públicos no PDF, MOJ e Polygon.</td>
+</tr>
+<tr>
+<td><code>build.compiler_flags</code></td>
+<td><code>object</code></td>
+<td>listas vazias</td>
+<td>Flags customizadas por linguagem (<code>c</code>, <code>cpp</code>, <code>java</code>, <code>kt</code>, <code>rs</code>, <code>go</code>, <code>pas</code>, <code>hs</code>). Quando preenchida, substitui as flags padrão da linguagem.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="solutions"><code>solutions</code></h2>
+<p>Mapa de veredictos esperados para nomes de arquivos em <code>src/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>solutions.main-ac</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>Solução correta principal usada para produzir <code>output/</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.alternative-ac</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Outras soluções corretas (<code>AC</code>).</td>
+</tr>
+<tr>
+<td><code>solutions.wrong-answer</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>WA</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.time-limit</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>TLE</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.time-limit-or-ac</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>AC</code> ou <code>TLE</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.time-limit-or-memory-limit</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>TLE</code> ou <code>MLE</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.memory-limit</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>MLE</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.presentation-error</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>PE</code>.</td>
+</tr>
+<tr>
+<td><code>solutions.runtime-error</code></td>
+<td><code>list[string]</code></td>
+<td><code>[]</code></td>
+<td>Soluções esperadas com <code>RE</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="polygon_config"><code>polygon_config</code></h2>
+<p>Configuração para integração com o Codeforces Polygon.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>polygon_config.id</code></td>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td>ID numérico do problema no Polygon (salvo automaticamente no envio).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="boca_config"><code>boca_config</code></h2>
+<p>Configuração utilizada na exportação para o BOCA (<code>dsct convert_to boca</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boca_config.time_limit</code></td>
+<td><code>int</code></td>
+<td><code>1</code></td>
+<td>Tempo-limite em segundos gravado em <code>limits/</code> (3× para <code>java</code>, <code>py2</code>, <code>py3</code>, <code>kt</code>).</td>
+</tr>
+<tr>
+<td><code>boca_config.number_of_repetitions</code></td>
+<td><code>int \| null</code></td>
+<td><code>1</code></td>
+<td>Número de repetições por caso de teste (fallback <code>1</code>).</td>
+</tr>
+<tr>
+<td><code>boca_config.maximum_memory_mb</code></td>
+<td><code>int \| null</code></td>
+<td><code>512</code></td>
+<td>Limite máximo de memória em MB (fallback <code>512</code>).</td>
+</tr>
+<tr>
+<td><code>boca_config.maximum_output_size_kb</code></td>
+<td><code>int \| null</code></td>
+<td><code>24096</code></td>
+<td>Tamanho máximo de saída em KB (fallback <code>4096</code> se <code>null</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="moj"><code>moj</code></h2>
+<p>Configuração opcional utilizada na geração do arquivo <code>conf</code> em <code>dsct convert_to moj</code> (conforme a seção <code>conf</code> de <a href="https://moj.naquadah.com.br/docs/PACOTE.html"><code>PACOTE.html</code></a>).</p>
+<p>A seção inteira é opcional: problemas sem <code>"moj"</code> geram apenas <code>MEMLIMITMB=&lt;problem.memory_limit_mb&gt;</code>. Todos os valores são validados antes de serem escritos no <code>conf</code> (que é lido via <code>source</code> no shell).</p>
+<p>No template padrão criado por <code>dsct init</code>:</p>
+<pre><code class="language-json">&quot;moj&quot;: {
+    &quot;calibra_factor&quot;: 2.0,
+    &quot;allow_parallel_test&quot;: true,
+    &quot;ulimits&quot;: {
+        &quot;u&quot;: 10000
+    }
+}
+</code></pre>
+<h3 id="memoria-processos-e-paralelismo">Memória, processos e paralelismo</h3>
+<table>
+<thead>
+<tr>
+<th>Campo em <code>moj</code></th>
+<th>Chave no <code>conf</code></th>
+<th>Tipo</th>
+<th>Validação / Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memory_limit_mb</code></td>
+<td><code>MEMLIMITMB</code></td>
+<td><code>int \| null</code></td>
+<td><code>&gt;= 1</code>. Quando omitido/<code>null</code>, usa <code>problem.memory_limit_mb</code>.</td>
+</tr>
+<tr>
+<td><code>stack_limit_mb</code></td>
+<td><code>STACKLIMITMB</code></td>
+<td><code>int \| null</code></td>
+<td><code>&gt;= 1</code> (em MB; default MOJ: <code>128</code>).</td>
+</tr>
+<tr>
+<td><code>compile_memory_limit_mb</code></td>
+<td><code>COMPILEMEMLIMIT</code></td>
+<td><code>int \| null</code></td>
+<td><code>&gt;= 1</code> (em MB; default MOJ: <code>2048</code>).</td>
+</tr>
+<tr>
+<td><code>ulimits.u</code></td>
+<td><code>ULIMITS[-u]</code></td>
+<td><code>int \| null</code></td>
+<td><code>&gt;= 1</code> (máximo de processos; template: <code>10000</code>).</td>
+</tr>
+<tr>
+<td><code>ulimits.f</code></td>
+<td><code>ULIMITS[-f]</code></td>
+<td><code>int \| null</code></td>
+<td><code>&gt;= 1</code> (tamanho máximo de arquivo escrito).</td>
+</tr>
+<tr>
+<td><code>allow_parallel_test</code></td>
+<td><code>ALLOWPARALLELTEST</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (template: <code>true</code>).</td>
+</tr>
+<tr>
+<td><code>max_parallel_tests</code></td>
+<td><code>MAXPARALLELTESTS</code></td>
+<td><code>int \| null</code></td>
+<td><code>&gt;= 1</code> (teto de testes simultâneos).</td>
+</tr>
+<tr>
+<td><code>cpu_needed</code></td>
+<td><code>CPUNEEDED</code></td>
+<td><code>int \| null</code></td>
+<td><code>1..64</code> (CPUs por teste para problemas paralelos).</td>
+</tr>
+<tr>
+<td><code>same_numa</code></td>
+<td><code>SAMENUMA</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (uso com <code>cpu_needed &gt; 1</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tempo-limite-e-calibracao">Tempo-limite e calibração</h3>
+<table>
+<thead>
+<tr>
+<th>Campo em <code>moj</code></th>
+<th>Chave no <code>conf</code></th>
+<th>Tipo</th>
+<th>Validação / Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calibra_factor</code></td>
+<td><code>TLMOD[calibrafactor]</code></td>
+<td><code>number \| null</code></td>
+<td><code>&gt; 0</code> (template: <code>2.0</code>).</td>
+</tr>
+<tr>
+<td><code>tl_method</code></td>
+<td><code>TLMETHOD</code></td>
+<td><code>"moj" \| "kattis" \| null</code></td>
+<td>Método de cálculo de tempo-limite.</td>
+</tr>
+<tr>
+<td><code>tl_clock</code></td>
+<td><code>TLCLOCK</code></td>
+<td><code>"wall" \| "cpu" \| null</code></td>
+<td>Relógio do tempo-limite.</td>
+</tr>
+<tr>
+<td><code>wall_tl</code></td>
+<td><code>WALLTL</code></td>
+<td><code>int \| null</code></td>
+<td><code>1..60</code> (teto de parede em segundos, usado com <code>tl_clock="cpu"</code>).</td>
+</tr>
+<tr>
+<td><code>tl_unified</code></td>
+<td><code>TLUNIFIED</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (TL único para todas as linguagens).</td>
+</tr>
+<tr>
+<td><code>kattis.ac_to_time_limit</code></td>
+<td><code>KATTIS_AC_TO_TIME_LIMIT</code></td>
+<td><code>number \| null</code></td>
+<td><code>1..100</code>.</td>
+</tr>
+<tr>
+<td><code>kattis.time_limit_to_tle</code></td>
+<td><code>KATTIS_TIME_LIMIT_TO_TLE</code></td>
+<td><code>number \| null</code></td>
+<td><code>1..100</code>.</td>
+</tr>
+<tr>
+<td><code>kattis.time_resolution</code></td>
+<td><code>KATTIS_TIME_RESOLUTION</code></td>
+<td><code>number \| null</code></td>
+<td><code>&gt; 0</code> e <code>&lt;= 10</code>.</td>
+</tr>
+<tr>
+<td><code>tle_rerun</code></td>
+<td><code>TLERERUN</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (reexecuta TLE próximo do limite).</td>
+</tr>
+<tr>
+<td><code>tle_rerun_band</code></td>
+<td><code>TLERERUN_BAND</code></td>
+<td><code>number \| null</code></td>
+<td><code>&gt; 1</code>.</td>
+</tr>
+<tr>
+<td><code>calibration_tl</code></td>
+<td><code>CALIBRATIONTL</code></td>
+<td><code>number \| null</code></td>
+<td><code>&gt; 0</code> (tempo-limite durante calibração).</td>
+</tr>
+<tr>
+<td><code>allow_tle_during_calibration</code></td>
+<td><code>ALLOWTLEDURINGCALIBRATION</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="modificadores-por-linguagem">Modificadores por linguagem</h3>
+<blockquote>
+<p>Nomes de linguagem devem seguir <code>^[a-z0-9_]+$</code>. Aliases legados (<code>py2</code>, <code>py3</code>, <code>cc</code>, <code>cxx</code>, <code>c++</code>) geram <code>warning_log</code> recomendando os nomes canônicos (<code>py</code>, <code>cpp</code>).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Campo em <code>moj</code></th>
+<th>Chave no <code>conf</code></th>
+<th>Tipo</th>
+<th>Validação / Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tl_drift</code></td>
+<td><code>TLMOD[&lt;lang&gt;.drift]</code></td>
+<td><code>dict[str, number]</code></td>
+<td>Valores <code>&gt;= 0</code> (aceita <code>"default"</code>). Não é mais emitido por padrão.</td>
+</tr>
+<tr>
+<td><code>tl_sum</code></td>
+<td><code>TLMOD[&lt;lang&gt;.sum]</code></td>
+<td><code>dict[str, number]</code></td>
+<td>Valores <code>&gt;= 0</code> (<code>"default"</code> não é suportado pelo MOJ).</td>
+</tr>
+<tr>
+<td><code>tl_mult</code></td>
+<td><code>TLMOD[&lt;lang&gt;.mult]</code></td>
+<td><code>dict[str, number]</code></td>
+<td>Valores <code>&gt;= 0</code>.</td>
+</tr>
+<tr>
+<td><code>tl_override</code></td>
+<td><code>TLOVERRIDE[&lt;lang&gt;]</code></td>
+<td><code>dict[str, number]</code></td>
+<td>Valores <code>&gt; 0</code> (aceita <code>"default"</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="parada-antecipada-e-opcoes-especiais">Parada antecipada e opções especiais</h3>
+<table>
+<thead>
+<tr>
+<th>Campo em <code>moj</code></th>
+<th>Chave no <code>conf</code></th>
+<th>Tipo</th>
+<th>Validação / Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stop_when.wa</code></td>
+<td><code>STOPWHEN_WA</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (para no primeiro WA).</td>
+</tr>
+<tr>
+<td><code>stop_when.tle</code></td>
+<td><code>STOPWHEN_TLE</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (para no primeiro TLE).</td>
+</tr>
+<tr>
+<td><code>stop_when.re</code></td>
+<td><code>STOPWHEN_RE</code></td>
+<td><code>bool \| null</code></td>
+<td>Emite <code>y</code> ou <code>n</code> (para no primeiro RE/MLE).</td>
+</tr>
+<tr>
+<td><code>sample</code></td>
+<td><code>SAMPLE</code></td>
+<td><code>bool \| null</code></td>
+<td>Quando <code>false</code>, emite <code>SAMPLE=no</code>; caso contrário omite.</td>
+</tr>
+<tr>
+<td><code>function_langs</code></td>
+<td><code>FUNCTION_LANGS</code></td>
+<td><code>list[str] \| null</code></td>
+<td>Lista de linguagens separada por vírgula (ex.: <code>["c", "py"]</code> → <code>FUNCTION_LANGS=c,py</code>).</td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../commands/" class="btn btn-neutral float-left" title="Comandos"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../contributing/" class="btn btn-neutral float-right" title="Contribuindo">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../commands/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../contributing/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

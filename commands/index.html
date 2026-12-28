@@ -75,6 +75,8 @@
     </li>
     </ul>
                   </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../problem-json/">Configuração (problem.json)</a>
+                  </li>
               </ul>
               <p class="caption"><span class="caption-text">Sobre</span></p>
               <ul>
@@ -130,7 +132,7 @@
 </ul>
 <hr />
 <h2 id="init"><code>init</code></h2>
-<p>Inicializa um problema com os arquivos, templates e diretórios boilerplate (<code>src/</code>, <code>statement/</code>, <code>input/</code>, <code>output/</code>, <code>tests/validator/{valid,invalid}</code>, <code>tests/checker/{ok,wa,pe,fail}</code> e <code>problem.json</code> com a versão atual do pacote).</p>
+<p>Inicializa um problema com os arquivos, templates e diretórios boilerplate (<code>src/</code>, <code>statement/</code>, <code>input/</code>, <code>output/</code>, <code>tests/manual/{samples,hidden}</code>, <code>tests/validator/{valid,invalid}</code>, <code>tests/checker/{ok,wa,pe,fail}</code> e <code>problem.json</code> com a versão atual do pacote).</p>
 <p>Uso: <code>dsct init [-i] [-g] &lt;problem_dir&gt;</code></p>
 <p>Opções:</p>
 <ul>
@@ -219,13 +221,14 @@
 <li><strong><code>boca</code></strong>: Gera o pacote compactado <code>.zip</code> pronto para importação no BOCA (compilando <code>bin/checker-boca</code> sob demanda para problemas não-interativos).</li>
 <li><strong><code>polygon</code></strong>: Envia o problema para o Polygon via API (atualizando metadados, enunciado, arquivos-fonte, soluções, casos de teste e script gerador).</li>
 <li><strong><code>sqtpm</code></strong>: Exporta o problema no formato SQTPM em um novo diretório.</li>
-<li><strong><code>moj</code></strong>: Exporta o problema no formato MOJ.</li>
+<li><strong><code>moj</code></strong>: Exporta o problema no formato MOJ (gera <code>docs/enunciado.md</code> via <code>pandoc</code> com filtro Lua embutido, <code>conf</code> a partir da seção <code>moj</code> do <code>problem.json</code>, testes sem duplicação de <code>sample*</code>, adapta <code>src/checker.cpp</code> via CLI <code>moj</code> e cria/atualiza <code>.moj-id</code>). Requer <code>pandoc</code> no <code>PATH</code> e a CLI <code>moj</code> (resolvida por <code>--moj-bin</code> &gt; <code>MOJ_BIN</code> &gt; <code>PATH</code>).</li>
 </ul>
-<p>Uso: <code>dsct convert_to [-o &lt;diretorio_ou_id&gt;] [-m] {boca,polygon,sqtpm,moj} &lt;problem_dir&gt;</code></p>
+<p>Uso: <code>dsct convert_to [-o &lt;diretorio_ou_id&gt;] [-m] [--moj-bin &lt;caminho&gt;] {boca,polygon,sqtpm,moj} &lt;problem_dir&gt;</code></p>
 <p>Opções:</p>
 <ul>
 <li><strong>-o, --output_dir <code>&lt;destino&gt;</code></strong>: Diretório de saída para o problema convertido ou ID do problema no Polygon (salvo no <code>problem.json</code> para envios futuros). Por padrão, salva no próprio diretório do problema (exceto <code>polygon</code>, que envia online).</li>
 <li><strong>-m, --manual_tests</strong>: Envia os casos de teste para o Polygon manualmente, sem usar o script gerador.</li>
+<li><strong>--moj-bin <code>&lt;caminho&gt;</code></strong>: Caminho para o binário da CLI <code>moj</code> (sobrescreve a variável de ambiente <code>MOJ_BIN</code> e o <code>PATH</code>).</li>
 </ul>
 <hr />
 <h2 id="convert_from"><code>convert_from</code></h2>
@@ -251,7 +254,7 @@
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
         <a href="../installation/" class="btn btn-neutral float-left" title="Instalação"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../contributing/" class="btn btn-neutral float-right" title="Contribuindo">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../problem-json/" class="btn btn-neutral float-right" title="Configuração (problem.json)">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -277,7 +280,7 @@
       <span><a href="../installation/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../contributing/" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="../problem-json/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

@@ -51,6 +51,8 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../commands/">Comandos</a>
                   </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../problem-json/">Configuração (problem.json)</a>
+                  </li>
               </ul>
               <p class="caption"><span class="caption-text">Sobre</span></p>
               <ul>
@@ -132,7 +134,7 @@
 <h2 id="estrutura-de-um-problema">Estrutura de um problema</h2>
 <p>Ao executar <code>dsct init &lt;problem_dir&gt;</code>, a ferramenta cria a seguinte estrutura:</p>
 <ul>
-<li><code>problem.json</code>: Metadados do problema, autor, opções de <code>build</code> (incluindo <code>compiler_flags</code>), mapa de <code>solutions</code>, <code>polygon_config</code> e <code>boca_config</code>.</li>
+<li><code>problem.json</code>: Metadados do problema, autor, opções de <code>build</code> (incluindo <code>compiler_flags</code>), mapa de <code>solutions</code>, <code>polygon_config</code>, <code>boca_config</code> e <code>moj</code>. Veja a referência completa em <a href="../problem-json/">Configuração (<code>problem.json</code>)</a>.</li>
 <li><code>src/</code>: Arquivos-fonte do problema:</li>
 <li><code>testlib.h</code>: Biblioteca <code>testlib</code> (<code>0.9.52</code> com customizações de <code>BOCA_SUPPORT</code>).</li>
 <li><code>validator.cpp</code>, <code>checker.cpp</code> e <code>interactor.cpp</code> (quando interativo): ferramentas <code>testlib</code> em C++ com nomes padronizados.</li>
@@ -141,7 +143,8 @@
 <li>Soluções em qualquer uma das 10 linguagens suportadas (declaradas em <code>problem.json</code>).</li>
 <li><code>statement/</code>: Arquivos <code>.tex</code> do enunciado (<code>description.tex</code>, <code>input.tex</code>, <code>output.tex</code>, <code>notes.tex</code>, <code>tutorial.tex</code>, <code>preamble.tex</code> e <code>interactor.tex</code> para interativos). Imagens usadas no enunciado ficam na raiz do problema.</li>
 <li><code>input/</code> e <code>output/</code>: Casos de teste de entrada e saída (além de arquivos <code>.interactive</code> de exemplo para problemas interativos).</li>
-<li><code>tests/</code>: Testes unitários opcionais para ferramentas do problema:</li>
+<li><code>tests/</code>: Testes manuais e testes unitários opcionais para ferramentas do problema:</li>
+<li><code>tests/manual/samples/</code> (exemplos manuais copiados antes dos gerados) e <code>tests/manual/hidden/</code> (testes manuais privados copiados após os gerados)</li>
 <li><code>tests/validator/{valid,invalid}/</code></li>
 <li><code>tests/checker/{ok,wa,pe,fail}/&lt;caso&gt;/{in,out[,ans]}</code></li>
 <li><code>bin/</code>: Pasta gerada durante o build (removida pelo <code>dsct clean</code>), com layout híbrido:</li>
@@ -173,7 +176,7 @@
 <li><strong><code>boca.py</code></strong>: Empacotamento de problemas para o BOCA (<code>boca_pack</code>, <code>boca_zip</code>), compilando <code>bin/checker-boca</code> sob demanda e gerando limites (com fator 3× para <code>java</code>, <code>kt</code>, <code>py2</code>, <code>py3</code>).</li>
 <li><strong><code>contest.py</code></strong>: Construção de maratonas completas (<code>build_contest_pdf</code>, <code>build_boca_packages</code>, <code>build_input_output</code>, <code>verify_problem</code>).</li>
 <li><strong><code>polygon_connection.py</code></strong>, <strong><code>polygon_converter.py</code></strong> e <strong><code>polygon_submitter.py</code></strong>: Comunicação autenticada com a API do Polygon, importação de pacotes (online ou locais) e envio de problemas.</li>
-<li><strong><code>sqtpm.py</code></strong> e <strong><code>moj.py</code></strong>: Exportação de problemas para SQTPM e MOJ.</li>
+<li><strong><code>sqtpm.py</code></strong> e <strong><code>moj.py</code></strong>: Exportação de problemas para SQTPM e MOJ (<code>moj.py</code> integra <code>pandoc</code> + <code>ds_contest_tools/files/moj/moj_convert_filters.lua</code>, CLI <code>moj</code>, geração validada de <code>conf</code> via <code>render_moj_conf()</code> e criação/atualização de <code>.moj-id</code>).</li>
 </ul>
 <h3 id="modelos-enums-nucleo-e-utilitarios">Modelos, enums, núcleo e utilitários</h3>
 <ul>
