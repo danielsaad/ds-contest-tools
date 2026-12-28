@@ -18,7 +18,7 @@ from .unit_tests import (print_unit_test_summary, run_checker_tests,
                          run_validator_tests)
 from .validator_overview import ValidatorOverview, print_validator_overview_cli
 from .util.utils import (check_problem_metadata, check_subprocess_output,
-                    copy_files, verify_path)
+                         copy_files, get_io_samples, verify_path)
 
 from ds_contest_tools.models.problem import Problem
 from ds_contest_tools.models.solution import Solution
@@ -47,10 +47,12 @@ def init_problem(interactive: bool, grader: bool, verify_folder: bool = True, ig
     for file in remove_src_files:
         os.remove(os.path.join(problem_folder, file))
 
-    # Create boilerplate directories for IO and optional unit tests
+    # Create boilerplate directories for IO, manual tests and optional unit tests
     for rel_dir in (
         'input',
         'output',
+        os.path.join('tests', 'manual', 'samples'),
+        os.path.join('tests', 'manual', 'hidden'),
         os.path.join('tests', 'validator', 'valid'),
         os.path.join('tests', 'validator', 'invalid'),
         os.path.join('tests', 'checker', 'ok'),
@@ -265,8 +267,23 @@ def move_inputs(temporary_folder: str) -> None:
                      os.path.join(input_folder, f.lstrip('0')))
 
 
+def _list_manual_tests(folder: str) -> list[str]:
+    """Return sorted regular non-hidden file paths inside a manual tests directory."""
+    if not os.path.isdir(folder):
+        return []
+    names = [
+        name for name in os.listdir(folder)
+        if not name.startswith('.') and os.path.isfile(os.path.join(folder, name))
+    ]
+    names.sort(key=custom_key)
+    return [os.path.join(folder, name) for name in names]
+
+
 def generate_inputs(move: bool = True, output_folder: str = '') -> None:
     """Generate input tests of the problem in a temporary folder.
+
+    Manual test files in ``tests/manual/samples/`` are copied before generated
+    tests, and files in ``tests/manual/hidden/`` are copied after them.
 
     Args:
         move: Whether to move the input tests to the problem folder.
@@ -295,6 +312,22 @@ def generate_inputs(move: bool = True, output_folder: str = '') -> None:
     new_script = []
     file_gen: set = set()
     generator_index: list = []
+
+    manual_samples = _list_manual_tests(os.path.join(problem_dir, 'tests', 'manual', 'samples'))
+    manual_hidden = _list_manual_tests(os.path.join(problem_dir, 'tests', 'manual', 'hidden'))
+
+    if manual_samples:
+        json_path = os.path.join(problem_dir, 'problem.json')
+        if os.path.isfile(json_path):
+            io_samples = get_io_samples(parse_json(json_path))
+            if io_samples is not None and io_samples < len(manual_samples):
+                warning_log(
+                    f"tests/manual/samples/ has {len(manual_samples)} file(s), "
+                    f"but build.io_samples is {io_samples}.")
+        for src_file in manual_samples:
+            shutil.copy2(src_file, os.path.join(output_folder, str(index).zfill(3)))
+            debug_log(f"Copied manual sample {os.path.basename(src_file)} as test {index}.")
+            index += 1
 
     cwd = os.getcwd()
     for script in scripts:
@@ -333,6 +366,16 @@ def generate_inputs(move: bool = True, output_folder: str = '') -> None:
                             os.path.join(output_folder, str(index).zfill(3)))
                 index += 1
     os.rmdir(temporary_folder)
+
+    for src_file in manual_hidden:
+        shutil.copy2(src_file, os.path.join(output_folder, str(index).zfill(3)))
+        debug_log(f"Copied manual hidden test {os.path.basename(src_file)} as test {index}.")
+        index += 1
+
+    if manual_samples or manual_hidden:
+        info_log(
+            f"Copied {len(manual_samples)} manual sample(s) and "
+            f"{len(manual_hidden)} manual hidden test(s).")
 
     if new_script != scripts:
         info_log("Rearraging generators order in script.sh")

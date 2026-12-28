@@ -53,6 +53,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 -->
 ## [Não lançado]
 
+### Adicionado
+
+- Suporte a arquivos de testes manuais em `tests/manual/samples/` (copiados antes dos testes gerados) e `tests/manual/hidden/` (copiados após os testes gerados) em `generate_inputs()` (`ds_contest_tools/toolchain.py`), criação do boilerplate dessas pastas em `init_problem()` e aviso (`warning_log`) quando `tests/manual/samples/` tiver mais arquivos do que `build.io_samples` (#69).
+
 ### Corrigido
 
 - Diferenciadas as mensagens de erro/timeout de compilação do `pdflatex` entre enunciado (`statement`) e tutorial (`tutorial`), incluindo o nome do arquivo `.tex` e referência ao `debug.log`, e reduzida a execução redundante de 6 para 2 passes máximos em `generate_pdf()` (`ds_contest_tools/util/pdfutils.py`) (#67).
