@@ -231,7 +231,7 @@ def create_processes(problem_obj: Problem, solution: Solution, cpu_number: int) 
         pids: Queue = Queue(maxsize=100)
         stop_monitor: Event = manager.Event()
         output_dict: DictProxy = manager.dict()
-        memory_limit: int = problem_obj.memory_limit + solution.vm_memory_usage
+        memory_limit: int = problem_obj.memory_limit
         monitor_process = Process(target=memory_monitor, args=(
             pids, memory_limit, stop_monitor))
         monitor_process.start()

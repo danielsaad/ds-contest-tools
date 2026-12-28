@@ -24,20 +24,20 @@ Os demais compiladores/interpretadores são **opcionais** e exigidos apenas quan
 
 A ferramenta possui um **sistema de build integrado** (sem dependência de `make`), com compilação paralela e cache incremental registrado em `bin/.build_manifest.json`. As soluções são organizadas em subdiretórios por extensão dentro de `bin/`, permitindo ter arquivos com o **mesmo nome base e extensões diferentes** (ex.: `sol.c`, `sol.cpp`, `sol.py`, `sol.go`) sem colisão:
 
-| Linguagem | Extensão | Compilador / Runtime | Flags padrão (release / `--debug`) | Medição de VM |
-| --- | --- | --- | --- | --- |
-| C | `.c` | `gcc` | `-Wall -O2` / `-Wall -g` | — |
-| C++ | `.cpp` | `g++` | `-Wall -O2` / `-Wall -g` | — |
-| Java | `.java` | `javac` / `java` | *(nenhuma)* / `-g` | JVM (`VmMemoryTest`) |
-| Python 3 | `.py` | `python3` | — | Python (`vm_memory_test.py`) |
-| Kotlin | `.kt` | `kotlinc` / `java` | *(nenhuma)* / *(nenhuma)* | JVM (`VmMemoryTest`) |
-| Rust | `.rs` | `rustc` | `-O` / `-g` | — |
-| Go | `.go` | `go` | *(nenhuma)* / `-gcflags=all=-N -l` | — |
-| JavaScript | `.js` | `node` | — | Node.js (`vm_memory_test.js`) |
-| Pascal | `.pas` | `fpc` | `-O2` / `-g` | — |
-| Haskell | `.hs` | `ghc` | `-O2` / `-g` | — |
+| Linguagem | Extensão | Compilador / Runtime | Flags padrão (release / `--debug`) |
+| --- | --- | --- | --- |
+| C | `.c` | `gcc` | `-Wall -O2` / `-Wall -g` |
+| C++ | `.cpp` | `g++` | `-Wall -O2` / `-Wall -g` |
+| Java | `.java` | `javac` / `java` | *(nenhuma)* / `-g` |
+| Python 3 | `.py` | `python3` | — |
+| Kotlin | `.kt` | `kotlinc` / `java` | *(nenhuma)* / *(nenhuma)* |
+| Rust | `.rs` | `rustc` | `-O` / `-g` |
+| Go | `.go` | `go` | *(nenhuma)* / `-gcflags=all=-N -l` |
+| JavaScript | `.js` | `node` | — |
+| Pascal | `.pas` | `fpc` | `-O2` / `-g` |
+| Haskell | `.hs` | `ghc` | `-O2` / `-g` |
 
-Para linguagens com VM/runtime (Java, Kotlin, Python 3 e JavaScript), a ferramenta mede a memória basal do ambiente e a desconta ao verificar o limite de memória da solução.
+O limite de memória avalia o consumo real (RSS) do processo em todas as linguagens, seguindo o comportamento padrão dos juízes online (BOCA, Polygon, Codeforces).
 
 ## Categorias de problemas
 
