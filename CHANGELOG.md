@@ -53,6 +53,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 -->
 ## [Não lançado]
 
+### Adicionado
+
+- Adicionados testes unitários opcionais para `validator` e `checker` (`ds_contest_tools/unit_tests.py`) no formato de pastas `tests/validator/{valid,invalid}/` e `tests/checker/{ok,wa,pe,fail}/<caso>/{in,out[,ans]}`. Nos testes de checker sem `ans`, o arquivo é gerado temporariamente executando `main-ac` (inclusive via `bin/interactor` com `os.pipe()` em problemas interativos). Em caso de falha, o build é abortado após exibir a tabela completa no terminal e no `tool.log`.
+- Adicionado subcomando dedicado `dsct test [--validator | --checker] <problem_dir>` (`ds_contest_tools/parsers/test.py`).
+- Adicionadas chaves `run_validator_tests` / `run_checker_tests` no `problem.json` e flags `-nvt`/`--no-validator-tests` e `-nct`/`--no-checker-tests` no `dsct build`, executando os testes unitários de forma independente de `no_validator` e `no_checker`.
+
+### Modificado
+
+- `init_problem()` (`toolchain.py`) agora cria o boilerplate dos diretórios `input/`, `output/`, `tests/validator/{valid,invalid}` e `tests/checker/{ok,wa,pe,fail}`.
+
 ## [1.3.0] - 27/12/2026
 
 ### Adicionado

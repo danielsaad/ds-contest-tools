@@ -30,8 +30,10 @@
     "build": {
         "run_generator": true,
         "run_validator": true,
+        "run_validator_tests": true,
         "produce_outputs": true,
         "run_checker": true,
+        "run_checker_tests": true,
         "run_all_solutions": true,
         "run_specific_solution": "",
         "generate_io_only": false,

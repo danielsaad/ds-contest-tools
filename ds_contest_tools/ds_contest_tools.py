@@ -5,7 +5,7 @@ import argparse
 import multiprocessing
 from sys import argv
 from argparse import ArgumentParser
-from .parsers import build, clean, contest, convert, init, set_keys
+from .parsers import build, clean, contest, convert, init, set_keys, test
 from ds_contest_tools.parsers import helper_options
 
 
@@ -54,6 +54,7 @@ def create_parser() -> ArgumentParser:
     contest.add_parser(subparsers)
     convert.add_parser(subparsers)
     set_keys.add_parser(subparsers)
+    test.add_parser(subparsers)
     clean.add_parser(subparsers)
     add_argcomplete(parser)
     return parser
