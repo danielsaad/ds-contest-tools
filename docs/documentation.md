@@ -4,7 +4,8 @@ Esta página descreve a organização do repositório, a estrutura de um problem
 
 ## Estrutura do repositório
 
-- `LICENSE`: Licença MIT do projeto.
+- `LICENSE`: Licença GNU GPL v3 (`GPL-3.0-or-later`) do projeto.
+- `CITATION.cff`: Metadados de citação do repositório (autor principal e colaboradores).
 - `README.md`: Apresentação e guia rápido do repositório.
 - `CHANGELOG.md`: Registro cronológico de alterações seguindo *Keep a Changelog* e *SemVer*.
 - `pyproject.toml`: Empacotamento (PEP 621), dependências (`requests`, `psutil`), entry point `dsct = ds_contest_tools:main` e versionamento dinâmico via `setuptools-scm` (tags `vX.Y.Z`).

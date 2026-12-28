@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/ds-contest-tools)](https://pypi.org/project/ds-contest-tools/)
 [![Python](https://img.shields.io/pypi/pyversions/ds-contest-tools)](https://pypi.org/project/ds-contest-tools/)
 [![Docs](https://img.shields.io/badge/docs-danielsaad.com-blue)](https://danielsaad.com/ds-contest-tools)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 Ferramentas de linha de comando (`dsct`) para preparação de problemas e maratonas de programação competitiva, por Daniel Saad.
 
@@ -70,3 +70,11 @@ dsct clean meu_problema
 Execute `dsct --help` (ou `dsct <comando> --help`) para ver todas as opções disponíveis.
 
 Para importar ou enviar problemas do **Polygon**, configure previamente suas chaves da API com `dsct set_keys`.
+
+## Licença e citação
+
+Este projeto é licenciado sob a **GNU General Public License v3.0 ou posterior (GPL-3.0-or-later)** — veja [LICENSE](LICENSE) para o texto integral.
+
+Se você utilizar o `ds-contest-tools` em maratonas, disciplinas ou trabalhos acadêmicos, os metadados de citação estão disponíveis em [CITATION.cff](CITATION.cff) (ou pelo botão **Cite this repository** no GitHub).
+- **Autor principal:** Daniel Saad Nogueira Nunes (IFB)
+- **Colaboradores:** Matheus Loiola Pinto Curado Silva, Leonam Knupp
