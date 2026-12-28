@@ -4,6 +4,16 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.0] - 28/12/2026
+
+### Adicionado
+
+- Cobertura informativa de limites (`min`/`max`) e *features* do validador estilo Polygon (`validator_overview.py`), passando `--testOverviewLogFileName` ao `bin/validator` durante `validate_inputs()`, exibindo tabela de cobertura no terminal/`tool.log` e seção dedicada no `report.html`, sem abortar o build quando algum limite não é atingido.
+
+### Corrigido
+
+- Corrigida a exibição das páginas de detalhe dos casos de teste (`test-info-*.html`) geradas pelo `report.html`: corrigido o caminho quebrado de `app.js` (embutido inline em `DOMContentLoaded`), codificados parâmetros de query com `urllib.parse.urlencode`, escapado o código-fonte com `html.escape` e usados os nomes reais dos arquivos de `input/` nos links.
+
 ## [1.5.0] - 28/12/2026
 
 ### Adicionado
