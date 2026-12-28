@@ -45,7 +45,12 @@
         "compiler_flags": {
             "c": [],
             "cpp": [],
-            "java": []
+            "java": [],
+            "kt": [],
+            "rs": [],
+            "go": [],
+            "pas": [],
+            "hs": []
         }
     },
     "solutions": {

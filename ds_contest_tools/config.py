@@ -51,6 +51,16 @@ PYTHON3_INTERPRETER = 'python3'
 PYTHON_VM_MEMORY_TEST_FILE_PATH = os.path.join(
     os.path.dirname(__file__), 'files/assets/vm_memory_test.py')
 
+""" Other language compilers and runtimes """
+KOTLIN_COMPILER = 'kotlinc'
+RUST_COMPILER = 'rustc'
+GO_COMPILER = 'go'
+FPC_COMPILER = 'fpc'
+GHC_COMPILER = 'ghc'
+NODE_INTERPRETER = 'node'
+NODE_VM_MEMORY_TEST_FILE_PATH = os.path.join(
+    os.path.dirname(__file__), 'files/assets/vm_memory_test.js')
+
 
 def custom_key(str: str) -> tuple:
     """Sorts a string by its length and lexicographical order.

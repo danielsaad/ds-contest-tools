@@ -16,6 +16,7 @@ from .languages import (
     build_compile_command,
     get_artifact_dir,
     get_artifact_path,
+    get_intermediate_build_dir,
     get_language_spec,
     split_source_name,
 )
@@ -38,6 +39,7 @@ class BuildTarget:
     cmd: list[str]
     deps: tuple[str, ...]
     source_label: str
+    intermediate_dir: Optional[str] = None
 
 
 def _sha256_file(path: str, cache: dict[str, str]) -> str:
@@ -184,6 +186,7 @@ def discover_targets(
 
         output_dir = get_artifact_dir(problem_dir, ext, root=is_root)
         output_path = get_artifact_path(problem_dir, fname, root=is_root)
+        intermediate_dir = get_intermediate_build_dir(output_dir, fname)
         sources = [src_path, grader_cpp] if is_grader_solution else [src_path]
         include_dirs = [src_dir] if is_grader_solution else []
 
@@ -202,6 +205,7 @@ def discover_targets(
             debug=debug,
             extra_flags=extra_flags_by_lang.get(ext, ()),
             include_dirs=include_dirs,
+            intermediate_dir=intermediate_dir,
         )
         key = os.path.relpath(output_path, problem_dir)
         targets.append(
@@ -213,19 +217,24 @@ def discover_targets(
                 cmd=cmd,
                 deps=unique_deps,
                 source_label=os.path.join('src', fname),
+                intermediate_dir=intermediate_dir,
             )
         )
     return targets
 
 
-def _run_compile(target: BuildTarget) -> tuple[BuildTarget, subprocess.CompletedProcess]:
-    proc = subprocess.run(
-        target.cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    return target, proc
+def _run_compile(target: BuildTarget) -> tuple[BuildTarget, Optional[subprocess.CompletedProcess], Optional[str]]:
+    try:
+        proc = subprocess.run(
+            target.cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        return target, proc, None
+    except FileNotFoundError:
+        compiler = target.cmd[0] if target.cmd else '<unknown>'
+        return target, None, f"Compiler '{compiler}' is not installed or not found in PATH."
 
 
 def compile_targets(
@@ -278,6 +287,8 @@ def compile_targets(
             skipped += 1
         else:
             os.makedirs(target.output_dir, exist_ok=True)
+            if target.intermediate_dir:
+                os.makedirs(target.intermediate_dir, exist_ok=True)
             stale_targets.append(target)
 
     if not stale_targets:
@@ -292,7 +303,10 @@ def compile_targets(
     with ThreadPoolExecutor(max_workers=min(workers, len(stale_targets))) as executor:
         futures = [executor.submit(_run_compile, target) for target in stale_targets]
         for future in as_completed(futures):
-            target, proc = future.result()
+            target, proc, err_msg = future.result()
+            if err_msg is not None:
+                failures.append(f"{target.source_label}: {err_msg}")
+                continue
             if proc.stdout:
                 debug_log(f"[{target.source_label}]\n{proc.stdout}")
             if proc.stderr:

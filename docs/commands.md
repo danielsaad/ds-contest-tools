@@ -44,11 +44,25 @@ O `problem.json` inicializado pelo `dsct init` inclui a chave opcional `build.co
 "compiler_flags": {
     "c": [],
     "cpp": [],
-    "java": []
+    "java": [],
+    "kt": [],
+    "rs": [],
+    "go": [],
+    "pas": [],
+    "hs": []
 }
 ```
 
-Quando uma lista em `build.compiler_flags` está **preenchida**, ela é passada exatamente como está, **substituindo** as flags padrão da linguagem. Apenas quando a lista está vazia (ou ausente em problemas antigos) são usadas as flags padrão (`-Wall -O2` em release e `-Wall -g` em debug para C/C++; nenhuma em release e `-g` em debug para Java). Para C e C++, flags de linker iniciadas por `-l` (como `-lm`) são posicionadas automaticamente após os arquivos-fonte. Na compilação sob demanda do `checker-boca`, as flags `-static` e `-DBOCA_SUPPORT` são sempre mantidas.
+Quando uma lista em `build.compiler_flags` está **preenchida**, ela é passada exatamente como está, **substituindo** as flags padrão da linguagem. Apenas quando a lista está vazia (ou ausente em problemas antigos) são usadas as flags padrão:
+
+- `c` / `cpp`: `-Wall -O2` (release) / `-Wall -g` (debug)
+- `java`: nenhuma (release) / `-g` (debug)
+- `kt`: nenhuma (release/debug)
+- `rs`: `-O` (release) / `-g` (debug)
+- `go`: nenhuma (release) / `-gcflags=all=-N -l` (debug)
+- `pas` / `hs`: `-O2` (release) / `-g` (debug)
+
+Para C e C++, flags de linker iniciadas por `-l` (como `-lm`) são posicionadas automaticamente após os arquivos-fonte. Na compilação sob demanda do `checker-boca`, as flags `-static` e `-DBOCA_SUPPORT` são sempre mantidas.
 
 ## test
 

@@ -91,7 +91,7 @@ def boca_pack(problem_folder: str, output_folder: str) -> None:
     for filename in os.listdir(os.path.join(boca_template_folder, 'limits')):
         with open(os.path.join(*[boca_folder, 'limits', filename]), 'w+') as f:
             time_limit = problem_metadata['boca_config']['time_limit']
-            if filename in ['java', 'py2', 'py3']:
+            if filename in ['java', 'py2', 'py3', 'kt']:
                 time_limit *= java_python_time_factor
 
             # Get limits from problem.json or use default values, if not specified
