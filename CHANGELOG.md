@@ -51,6 +51,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+
+## [Não lançado]
+
+### Corrigido
+
+- Escapado o caractere `-` como `{-}` nos exemplos de entrada e saída gerados por `LatexFormatter` (`ds_contest_tools/core/latex_formatter.py`), impedindo que sequências como `--` e `---` sejam convertidas em ligaduras tipográficas (*en-dash* / *em-dash*) pelo compilador LaTeX (#82).
+
 ## [1.6.1] - 28/12/2026
 
 ### Adicionado
