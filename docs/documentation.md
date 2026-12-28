@@ -29,7 +29,7 @@ A estrutura de arquivos dos problemas foi projetada visando facilitar configura�
   - Arquivos de imagem que forem utilizados no enunciado devem ser colocados na pasta raiz do problema.
 - `bin/`: Pasta gerada durante o build (removida pelo `dsct clean`), com layout híbrido:
   - Ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` (compilado sob demanda na exportação BOCA) e geradores C++ referenciados em `src/script.sh` ficam na raiz de `bin/`.
-  - Soluções e demais fontes ficam em subdiretórios por extensão (`bin/cpp/`, `bin/c/`, `bin/java/`), permitindo arquivos com mesmo nome base e extensões diferentes.
+  - Soluções e demais fontes ficam em subdiretórios por extensão (`bin/cpp/`, `bin/c/`, `bin/java/`, `bin/kt/`, `bin/rs/`, `bin/go/`, `bin/pas/`, `bin/hs/`), permitindo arquivos com mesmo nome base e extensões diferentes.
   - `bin/.build_manifest.json` registra o comando e o hash SHA-256 das dependências de cada artefato para evitar recompilações desnecessárias e detectar trocas entre modo release e `--debug`.
 - `maratona.cls`: Arquivo que contém a classe LaTeX para gerar o PDF do problema.
 
@@ -84,7 +84,7 @@ Este módulo é responsável por gerar um relatório visual a partir das informa
 
 ### `languages.py`
 
-Registry declarativo das linguagens suportadas (`c`, `cpp`, `java`, `py`), centralizando compiladores, interpretadores, flags de release/debug, caminhos de artefatos e comandos de compilação, execução e medição de VM.
+Registry declarativo das linguagens suportadas (`c`, `cpp`, `java`, `py`, `kt`, `rs`, `go`, `js`, `pas`, `hs`), centralizando compiladores, interpretadores, flags de release/debug, caminhos de artefatos e comandos de compilação, execução e medição de VM.
 
 ### `jsonutils.py`
 
