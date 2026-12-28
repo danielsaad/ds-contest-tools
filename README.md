@@ -25,7 +25,7 @@ A ferramenta suporta importação/exportação para os seguintes juízes e siste
 - **Criação e build de problemas locais** (comuns, com *grader* e interativos) com `dsct init` e `dsct build`.
 - **Sistema de build integrado (sem dependência de `make`):** compila em paralelo com cache incremental (`bin/.build_manifest.json`), layout híbrido em `bin/` (permitindo arquivos com mesmo nome base e extensões diferentes), flag `--debug` e flags customizáveis via `build.compiler_flags` no `problem.json`.
 - **10 linguagens suportadas para soluções:** C (`.c`), C++ (`.cpp`), Java (`.java`), Python 3 (`.py`), Kotlin (`.kt`), Rust (`.rs`), Go (`.go`), JavaScript (`.js`), Pascal (`.pas`) e Haskell (`.hs`).
-- **Testes unitários opcionais para `validator` e `checker`** via `tests/` e subcomando dedicado `dsct test`.
+- **Testes unitários e cobertura do validador:** testes unitários opcionais para `validator` e `checker` via `tests/` (`dsct test`) e cobertura informativa de limites (`min`/`max`) e *features* da `testlib` estilo Polygon no terminal e no `report.html`.
 - **Resumo de execução no terminal e relatório HTML:** exibe veredictos (`AC`, `WA`, `TLE`, `RE`, `MLE`, `PE`, etc.), tempo máximo e uso máximo de memória (RSS real do processo).
 - **Geração de PDFs em 4 formatos LaTeX:** `ds-contest-tools`, `polygon`, `atcoder` e `icpc`, tanto para problemas isolados quanto para cadernos de maratona (`dsct contest`).
 
