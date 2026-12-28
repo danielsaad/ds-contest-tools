@@ -62,7 +62,7 @@
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">Notas de versão</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#140-28122026">[1.4.0] - 28/12/2026</a>
+    <li class="toctree-l2"><a class="reference internal" href="#150-28122026">[1.5.0] - 28/12/2026</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado">Adicionado</a>
     </li>
@@ -72,11 +72,21 @@
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#130-27122026">[1.3.0] - 27/12/2026</a>
+    <li class="toctree-l2"><a class="reference internal" href="#140-28122026">[1.4.0] - 28/12/2026</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#adicionado_1">Adicionado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#modificado_1">Modificado</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#removido_1">Removido</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#130-27122026">[1.3.0] - 27/12/2026</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#adicionado_2">Adicionado</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_2">Modificado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#corrigido">Corrigido</a>
     </li>
@@ -84,7 +94,7 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#124-27122026">[1.2.4] - 27/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_2">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_3">Modificado</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#corrigido_1">Corrigido</a>
     </li>
@@ -92,13 +102,13 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#123-01122026">[1.2.3] - 01/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_3">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_4">Modificado</a>
     </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#122-01122026">[1.2.2] - 01/12/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_4">Modificado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#modificado_5">Modificado</a>
     </li>
         </ul>
     </li>
@@ -110,19 +120,19 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#120-28112026">[1.2.0] - 28/11/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_2">Adicionado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#adicionado_3">Adicionado</a>
     </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#110-31082026">[1.1.0] - 31/08/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_3">Adicionado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#adicionado_4">Adicionado</a>
     </li>
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#100-30082026">[1.0.0] - 30/08/2026</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_4">Adicionado</a>
+    <li class="toctree-l3"><a class="reference internal" href="#adicionado_5">Adicionado</a>
     </li>
         </ul>
     </li>
@@ -165,8 +175,24 @@
                 <h1 id="notas-de-versao">Notas de versão</h1>
 <p>Todas as alterações notáveis neste projeto estão documentadas abaixo (espelhando o <a href="https://github.com/danielsaad/ds-contest-tools/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a>).</p>
 <p>O formato baseia-se em <a href="https://keepachangelog.com/pt-BR/1.1.0/">Keep a Changelog</a>, e este projeto adere ao <a href="https://semver.org/lang/pt-BR/">Versionamento Semântico</a>.</p>
-<h2 id="140-28122026">[1.4.0] - 28/12/2026</h2>
+<h2 id="150-28122026">[1.5.0] - 28/12/2026</h2>
 <h3 id="adicionado">Adicionado</h3>
+<ul>
+<li>Adicionado arquivo <code>CITATION.cff</code> na raiz do repositório com Daniel Saad Nogueira Nunes (IFB) como autor principal e Matheus Loiola Pinto Curado Silva e Leonam Knupp como colaboradores, ativando o botão <em>Cite this repository</em> no GitHub.</li>
+<li>Adicionado workflow <code>.github/workflows/deploy-docs.yml</code> para publicar automaticamente a documentação MkDocs na branch <code>gh-pages</code> a cada nova tag <code>vX.Y.Z</code> (ou via <code>workflow_dispatch</code>), integrado ao disparo automático de <code>.github/workflows/tag-release.yml</code> e documentado em <code>docs/release-process.md</code>.</li>
+<li>Adicionada no <code>AGENTS.md</code> política obrigatória de revisão e atualização da documentação (<code>README.md</code>, <code>docs/</code> e sincronização de <code>docs/release-notes.md</code>) sempre que uma nova release/tag for preparada.</li>
+</ul>
+<h3 id="modificado">Modificado</h3>
+<ul>
+<li>Alterada a licença do projeto de MIT para <strong>GNU GPL v3 (<code>GPL-3.0-or-later</code>)</strong> em <code>LICENSE</code>, <code>pyproject.toml</code>, <code>README.md</code>, <code>docs/license.md</code> e <code>docs/documentation.md</code> (versões <code>&lt;= 1.4.0</code> já publicadas permanecem sob MIT).</li>
+<li>Revisão geral do <code>README.md</code> e da documentação em <code>docs/</code> (<code>index.md</code>, <code>installation.md</code>, <code>overview.md</code>, <code>commands.md</code>, <code>documentation.md</code> e <code>release-notes.md</code>), alinhando todas as páginas com os recursos atuais da ferramenta.</li>
+</ul>
+<h3 id="removido">Removido</h3>
+<ul>
+<li>Removida a medição basal de memória da VM (<code>vm_memory_usage</code>, <code>Solution.__measure_vm_usage()</code>, <code>Solution._execute_command()</code>, <code>languages.get_vm_test_command()</code> e os assets <code>VmMemoryTest.{java,class}</code>, <code>vm_memory_test.py</code> e <code>vm_memory_test.js</code>). O monitoramento em <code>checker.py</code> e o relatório HTML em <code>util/htmlutils.py</code> agora utilizam exclusivamente o RSS real do processo, alinhado ao comportamento de juízes online.</li>
+</ul>
+<h2 id="140-28122026">[1.4.0] - 28/12/2026</h2>
+<h3 id="adicionado_1">Adicionado</h3>
 <ul>
 <li>Testes unitários opcionais para <code>validator</code> e <code>checker</code> (<code>tests/validator/{valid,invalid}/</code> e <code>tests/checker/{ok,wa,pe,fail}/&lt;caso&gt;/{in,out[,ans]}</code>), com geração temporária de <code>ans</code> via <code>main-ac</code> (inclusive via <code>bin/interactor</code> em problemas interativos).</li>
 <li>Subcomando dedicado <code>dsct test [--validator | --checker] [--debug] &lt;problem_dir&gt;</code>.</li>
@@ -176,7 +202,7 @@
 <li>Flag <code>--debug</code> em <code>dsct build</code> e <code>dsct test</code> para compilar em modo debug sem criar <code>bin/debug/</code>.</li>
 <li>Suporte às linguagens <strong>Kotlin</strong> (<code>.kt</code>), <strong>Rust</strong> (<code>.rs</code>), <strong>Go</strong> (<code>.go</code>), <strong>JavaScript</strong> (<code>.js</code>), <strong>Pascal</strong> (<code>.pas</code>) e <strong>Haskell</strong> (<code>.hs</code>), com medição de memória basal para Node.js (<code>vm_memory_test.js</code>) e reutilização de <code>VmMemoryTest</code> (JVM) para Kotlin.</li>
 </ul>
-<h3 id="modificado">Modificado</h3>
+<h3 id="modificado_1">Modificado</h3>
 <ul>
 <li>Layout híbrido de <code>bin/</code>: ferramentas <code>testlib</code> (<code>validator</code>, <code>checker</code>, <code>interactor</code>), <code>checker-boca</code> e geradores C++ ficam na raiz de <code>bin/</code>; soluções ficam em subdiretórios por extensão (<code>bin/cpp/</code>, <code>bin/c/</code>, <code>bin/java/</code>, <code>bin/kt/</code>, <code>bin/rs/</code>, <code>bin/go/</code>, <code>bin/pas/</code>, <code>bin/hs/</code>), permitindo arquivos com mesmo nome base e extensões diferentes.</li>
 <li><code>bin/checker-boca</code> compilado sob demanda apenas na exportação BOCA (<code>boca.py</code>, <code>contest.py</code>); fator de tempo (3×) aplicado também a <code>kt</code>.</li>
@@ -184,16 +210,16 @@
 <li><code>init_problem()</code> cria o boilerplate de <code>input/</code>, <code>output/</code> e <code>tests/</code>; modo <em>grader</em> não cria mais <code>src/handler/</code> e isola temporários Python em <code>src/.grader_tmp/py/&lt;stem&gt;/</code>.</li>
 <li>Removida a dependência obrigatória de <code>make</code> em <code>verify_binaries()</code>.</li>
 </ul>
-<h3 id="removido">Removido</h3>
+<h3 id="removido_1">Removido</h3>
 <ul>
 <li>Removido o template <code>ds_contest_tools/files/Makefile</code> (problemas antigos que ainda possuam <code>Makefile</code> continuam funcionando normalmente).</li>
 </ul>
 <h2 id="130-27122026">[1.3.0] - 27/12/2026</h2>
-<h3 id="adicionado_1">Adicionado</h3>
+<h3 id="adicionado_2">Adicionado</h3>
 <ul>
 <li>Resumo das soluções no terminal (<code>print_cli_summary</code>) ao final do build (<code>Solution</code>, <code>Expected</code>, <code>Achieved</code>, <code>Match</code>, <code>Tests</code>, <code>Max Time</code>, <code>Max Mem</code>) com cópia em texto plano no <code>tool.log</code>.</li>
 </ul>
-<h3 id="modificado_1">Modificado</h3>
+<h3 id="modificado_2">Modificado</h3>
 <ul>
 <li><code>init_problem()</code> grava automaticamente a versão atual do pacote no campo <code>version</code> do <code>problem.json</code>.</li>
 </ul>
@@ -202,7 +228,7 @@
 <li>Cálculo de <code>max_memory_usage</code> em <code>solution_status()</code>.</li>
 </ul>
 <h2 id="124-27122026">[1.2.4] - 27/12/2026</h2>
-<h3 id="modificado_2">Modificado</h3>
+<h3 id="modificado_3">Modificado</h3>
 <ul>
 <li>Atualizado o <code>testlib.h</code> embutido para a versão <code>0.9.52</code> (mantendo <code>BOCA_SUPPORT</code>).</li>
 </ul>
@@ -213,12 +239,12 @@
 <li>Erro de serialização (<code>pickle</code>) no <code>multiprocessing</code> em Python 3.14+/3.15 (<code>Solution._execute_command</code>).</li>
 </ul>
 <h2 id="123-01122026">[1.2.3] - 01/12/2026</h2>
-<h3 id="modificado_3">Modificado</h3>
+<h3 id="modificado_4">Modificado</h3>
 <ul>
 <li>Ajustes em <code>config.py</code> para impressão de autor, evento e limites.</li>
 </ul>
 <h2 id="122-01122026">[1.2.2] - 01/12/2026</h2>
-<h3 id="modificado_4">Modificado</h3>
+<h3 id="modificado_5">Modificado</h3>
 <ul>
 <li><code>pdflatex</code> em <code>pdfutils.py</code> passa a executar 2×.</li>
 <li>Comandos executados convertidos de strings para listas.</li>
@@ -229,20 +255,20 @@
 <li>Semântica de <code>multiprocessing</code> alterada de <code>fork</code> para <code>spawn</code>.</li>
 </ul>
 <h2 id="120-28112026">[1.2.0] - 28/11/2026</h2>
-<h3 id="adicionado_2">Adicionado</h3>
+<h3 id="adicionado_3">Adicionado</h3>
 <ul>
 <li>Nome padrão <code>dscontest</code> para o formato de submissão de arquivos.</li>
 <li>Formatos de PDF <code>polygon</code>, <code>atcoder</code> e <code>icpc</code>.</li>
 </ul>
 <h2 id="110-31082026">[1.1.0] - 31/08/2026</h2>
-<h3 id="adicionado_3">Adicionado</h3>
+<h3 id="adicionado_4">Adicionado</h3>
 <ul>
 <li>Opção <code>-v</code>/<code>--version</code> na CLI.</li>
 <li>Comando base alterado de <code>dscontest</code> para <code>dsct</code>.</li>
 <li>Esteira de CI/CD para publicação no PyPI e documentação do processo de lançamento.</li>
 </ul>
 <h2 id="100-30082026">[1.0.0] - 30/08/2026</h2>
-<h3 id="adicionado_4">Adicionado</h3>
+<h3 id="adicionado_5">Adicionado</h3>
 <ul>
 <li>Publicação inicial e esteira de CI/CD para validação de PRs e publicação no PyPI.</li>
 </ul>

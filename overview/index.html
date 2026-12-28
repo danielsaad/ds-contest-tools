@@ -157,7 +157,6 @@
 <th>Extensão</th>
 <th>Compilador / Runtime</th>
 <th>Flags padrão (release / <code>--debug</code>)</th>
-<th>Medição de VM</th>
 </tr>
 </thead>
 <tbody>
@@ -166,74 +165,64 @@
 <td><code>.c</code></td>
 <td><code>gcc</code></td>
 <td><code>-Wall -O2</code> / <code>-Wall -g</code></td>
-<td>—</td>
 </tr>
 <tr>
 <td>C++</td>
 <td><code>.cpp</code></td>
 <td><code>g++</code></td>
 <td><code>-Wall -O2</code> / <code>-Wall -g</code></td>
-<td>—</td>
 </tr>
 <tr>
 <td>Java</td>
 <td><code>.java</code></td>
 <td><code>javac</code> / <code>java</code></td>
 <td><em>(nenhuma)</em> / <code>-g</code></td>
-<td>JVM (<code>VmMemoryTest</code>)</td>
 </tr>
 <tr>
 <td>Python 3</td>
 <td><code>.py</code></td>
 <td><code>python3</code></td>
 <td>—</td>
-<td>Python (<code>vm_memory_test.py</code>)</td>
 </tr>
 <tr>
 <td>Kotlin</td>
 <td><code>.kt</code></td>
 <td><code>kotlinc</code> / <code>java</code></td>
 <td><em>(nenhuma)</em> / <em>(nenhuma)</em></td>
-<td>JVM (<code>VmMemoryTest</code>)</td>
 </tr>
 <tr>
 <td>Rust</td>
 <td><code>.rs</code></td>
 <td><code>rustc</code></td>
 <td><code>-O</code> / <code>-g</code></td>
-<td>—</td>
 </tr>
 <tr>
 <td>Go</td>
 <td><code>.go</code></td>
 <td><code>go</code></td>
 <td><em>(nenhuma)</em> / <code>-gcflags=all=-N -l</code></td>
-<td>—</td>
 </tr>
 <tr>
 <td>JavaScript</td>
 <td><code>.js</code></td>
 <td><code>node</code></td>
 <td>—</td>
-<td>Node.js (<code>vm_memory_test.js</code>)</td>
 </tr>
 <tr>
 <td>Pascal</td>
 <td><code>.pas</code></td>
 <td><code>fpc</code></td>
 <td><code>-O2</code> / <code>-g</code></td>
-<td>—</td>
 </tr>
 <tr>
 <td>Haskell</td>
 <td><code>.hs</code></td>
 <td><code>ghc</code></td>
 <td><code>-O2</code> / <code>-g</code></td>
-<td>—</td>
 </tr>
 </tbody>
 </table>
-<p>Para linguagens com VM/runtime (Java, Kotlin, Python 3 e JavaScript), a ferramenta mede a memória basal do ambiente e a desconta ao verificar o limite de memória da solução.</p>
+<p>O limite de memória avalia o consumo real (RSS) do processo em todas as linguagens, seguindo o comportamento padrão dos juízes online (BOCA, Polygon, Codeforces).</p>
 <h2 id="categorias-de-problemas">Categorias de problemas</h2>
 <p>A ferramenta oferece suporte para três categorias de problemas (definidas por <code>problem.grader</code> e <code>problem.interactive</code> no <code>problem.json</code> ou pelas flags <code>-g</code> e <code>-i</code> no <code>dsct init</code>):</p>
 <h3 id="problemas-comuns">Problemas comuns</h3>
