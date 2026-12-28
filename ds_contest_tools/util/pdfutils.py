@@ -13,7 +13,7 @@ from .utils import check_subprocess_output, verify_path
 from ds_contest_tools.core.latex_formatter import LatexFormatter
 
 MERGE_TOOL = 'pdfjam'
-LATEX_PASSES = 3
+LATEX_PASSES = 2
 
 def get_required_assets(latex_class: str) -> list:
     """Return the LaTeX files a given format needs to compile.
@@ -139,30 +139,32 @@ def build_pdf(problem_folder: Optional[str] = '', output_directory: Optional[str
 
         tex_filename = os.path.basename(problem_folder) + '.tex'
         tex_filepath = os.path.join(problem_folder, tex_filename)
-        statement_pages = generate_pdf(problem_folder, folder, tex_filepath)
+        statement_pages = generate_pdf(problem_folder, folder, tex_filepath, label='statement')
 
         # Generate tutorial PDF from tex file
         tutorial_filename = os.path.basename(problem_folder)+'-tutorial.tex'
         tutorial_filepath = os.path.join(problem_folder, tutorial_filename)
         tutorial_pages = 0
         if os.path.isfile(tutorial_filepath):
-            tutorial_pages = generate_pdf(problem_folder, folder, tutorial_filepath)
+            tutorial_pages = generate_pdf(problem_folder, folder, tutorial_filepath, label='tutorial')
         return statement_pages, tutorial_pages
     finally:
         remove_latex_assets(copied_assets)
 
 
-def generate_pdf(problem_folder: str, output_folder: str, tex_path: str) -> int:
+def generate_pdf(problem_folder: str, output_folder: str, tex_path: str, label: str = 'problem') -> int:
     """Generates a PDF from a tex file.
 
     Args:
         output_folder: The path to the output folder.
         tex_path: The path to the tex file.
+        label: Label identifying the document type in error messages (e.g. 'statement' or 'tutorial').
 
     Returns:
         The number of pages of the generated PDF.
     """
     old_cwd = os.getcwd()
+    tex_name = os.path.basename(tex_path)
     command = ["pdflatex", '--output-directory',
                output_folder, '-interaction=nonstopmode', tex_path]
 
@@ -170,12 +172,13 @@ def generate_pdf(problem_folder: str, output_folder: str, tex_path: str) -> int:
         os.chdir(problem_folder)
         for _ in range(LATEX_PASSES):
             try:
-                for _ in range(2):
-                    p = subprocess.run(command, stdout=subprocess.PIPE,
-                                    stderr=subprocess.PIPE, timeout=10)
+                p = subprocess.run(command, stdout=subprocess.PIPE,
+                                   stderr=subprocess.PIPE, timeout=10)
             except subprocess.TimeoutExpired:
-                error_log("Timeout error while generating pdf. Maybe a package is missing?")
-            check_subprocess_output(p, "Generation of problem file failed.")
+                error_log(
+                    f"Timeout error while generating {label} PDF ({tex_name}). Maybe a package is missing?")
+            check_subprocess_output(
+                p, f"Generation of {label} PDF failed ({tex_name}). Check debug.log for details.")
     finally:
         os.chdir(old_cwd)
 
