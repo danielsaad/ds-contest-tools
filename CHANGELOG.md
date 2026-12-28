@@ -51,10 +51,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
-## [Não lançado]
+## [1.7.0] - 28/12/2026
 
 ### Adicionado
 
+- Adicionada documentação completa de todos os campos do `problem.json` em `docs/problem-json.md` (incluindo todas as opções de `moj` mapeadas para o `conf` do MOJ) e atualizadas `docs/commands.md` e `docs/documentation.md`.
 - Suporte ao campo `"moj"` no schema do `problem.json` para geração validada do arquivo `conf` via `render_moj_conf()` (`ds_contest_tools/moj.py`), eliminando parâmetros hardcoded em `fill_conf()`, com defaults enxutos no template `ds_contest_tools/files/problem.json` (`calibra_factor: 2.0`, `allow_parallel_test: true`, `ulimits.u: 10000`, sem `tl_drift`).
 - Criação automática de `.moj-id` com `title` e `format: "md"` em `adjust_title()` (`ds_contest_tools/moj.py`) quando o arquivo ainda não existir (preservando os demais campos quando já existir).
 - Integrado o fluxo de conversão MOJ em `ds_contest_tools/moj.py` (`#108`): geração de `docs/enunciado.md` via `pandoc` com filtro Lua embutido (`ds_contest_tools/files/moj/moj_convert_filters.lua`) e remoção de seções vazias, ajuste de `src/checker.cpp` via CLI `moj` (resolvida por `--moj-bin` > `MOJ_BIN` > `PATH`, abortando se `pandoc` ou `moj` não estiverem disponíveis), atualização de `title` em `.moj-id` quando presente e remoção condicional de `sols/good/sol.py` apenas quando não for uma solução `main-ac`/`alternative-ac`.
