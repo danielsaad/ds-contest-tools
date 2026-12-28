@@ -13,7 +13,7 @@ Uso: `dsct [-h] [-v] <comando> ...`
 
 ## `init`
 
-Inicializa um problema com os arquivos, templates e diretórios boilerplate (`src/`, `statement/`, `input/`, `output/`, `tests/validator/{valid,invalid}`, `tests/checker/{ok,wa,pe,fail}` e `problem.json` com a versão atual do pacote).
+Inicializa um problema com os arquivos, templates e diretórios boilerplate (`src/`, `statement/`, `input/`, `output/`, `tests/manual/{samples,hidden}`, `tests/validator/{valid,invalid}`, `tests/checker/{ok,wa,pe,fail}` e `problem.json` com a versão atual do pacote).
 
 Uso: `dsct init [-i] [-g] <problem_dir>`
 
@@ -124,14 +124,15 @@ Converte um problema para um dos formatos suportados:
 - **`boca`**: Gera o pacote compactado `.zip` pronto para importação no BOCA (compilando `bin/checker-boca` sob demanda para problemas não-interativos).
 - **`polygon`**: Envia o problema para o Polygon via API (atualizando metadados, enunciado, arquivos-fonte, soluções, casos de teste e script gerador).
 - **`sqtpm`**: Exporta o problema no formato SQTPM em um novo diretório.
-- **`moj`**: Exporta o problema no formato MOJ.
+- **`moj`**: Exporta o problema no formato MOJ (gera `docs/enunciado.md` via `pandoc` com filtro Lua embutido, `conf` a partir da seção `moj` do `problem.json`, testes sem duplicação de `sample*`, adapta `src/checker.cpp` via CLI `moj` e cria/atualiza `.moj-id`). Requer `pandoc` no `PATH` e a CLI `moj` (resolvida por `--moj-bin` > `MOJ_BIN` > `PATH`).
 
-Uso: `dsct convert_to [-o <diretorio_ou_id>] [-m] {boca,polygon,sqtpm,moj} <problem_dir>`
+Uso: `dsct convert_to [-o <diretorio_ou_id>] [-m] [--moj-bin <caminho>] {boca,polygon,sqtpm,moj} <problem_dir>`
 
 Opções:
 
 - **-o, --output_dir `<destino>`**: Diretório de saída para o problema convertido ou ID do problema no Polygon (salvo no `problem.json` para envios futuros). Por padrão, salva no próprio diretório do problema (exceto `polygon`, que envia online).
 - **-m, --manual_tests**: Envia os casos de teste para o Polygon manualmente, sem usar o script gerador.
+- **--moj-bin `<caminho>`**: Caminho para o binário da CLI `moj` (sobrescreve a variável de ambiente `MOJ_BIN` e o `PATH`).
 
 ---
 
