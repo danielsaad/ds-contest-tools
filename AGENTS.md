@@ -43,6 +43,7 @@ Instruções e convenções para agentes de IA que trabalham neste repositório 
 
 - **Idioma:** documentação, `CHANGELOG.md` e mensagens de commit em **português (pt-BR)**.
 - **Mensagens de commit:** use o padrão Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `release:`, etc.), em português.
+- **Co-autoria do agente nos commits:** todo commit realizado pelo agente deve incluir o trailer `Co-authored-by: Google Antigravity <antigravity@google.com>` no rodapé da mensagem (separado por uma linha em branco).
 - **Versionamento:** não altere manualmente `ds_contest_tools/_version.py`; ele é gerado automaticamente pelo `setuptools-scm` a partir das tags Git (`^v(?P<version>.*)$`).
 - **Multiprocessing:** o projeto usa semântica `spawn`. Evite depender de singletons herdados ou métodos privados com name-mangling (`__metodo`) em alvos serializados via `pickle`.
 - **Segurança:** nunca faça commit de credenciais/chaves locais (como `secrets.json`) nem de artefatos temporários de build/logs (`debug.log`, `tool.log`).

@@ -51,6 +51,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Adicionado
+
+- Adicionada no `AGENTS.md` convenção exigindo o trailer `Co-authored-by: Google Antigravity <antigravity@google.com>` nos commits realizados pelo agente.
+
 ## [1.6.0] - 28/12/2026
 
 ### Adicionado
