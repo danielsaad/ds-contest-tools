@@ -6,9 +6,9 @@ import subprocess
 from typing import Dict
 
 from .checker import print_cli_summary, run_solutions
-from .config import (IGNORED_DIRS, JAVA_INTERPRETER,
-                     JAVA_FLAG, PYTHON3_INTERPRETER,
-                     custom_key)
+from .compiler import build_problem_executables, clean_executables
+from .config import IGNORED_DIRS, custom_key
+from .languages import build_run_command, is_supported_extension
 from .util.htmlutils import print_to_html
 from .util.jsonutils import parse_json, write_to_json
 from .logger import debug_log, error_log, info_log, warning_log
@@ -92,71 +92,10 @@ def init_problem(interactive: bool, grader: bool, verify_folder: bool = True, ig
         os.remove(interactor)
 
 
-def prepare_grader_problem(grader_folder: str, handler_folder: str, problem_json: dict) -> None:
-    """Create temporary folders to compile grader problem.
-
-    Args:
-        grader_folder: Path to the grader folder.
-        handler_folder: Path to the handler folder.
-        problem_json: Dictionary containing the values of problem.json.
-    """
-    src_dir = 'src'
-    grader_files = set()
-    grader_files.add('grader.cpp')
-
-    # Copy grader libs to grader folder
-    all_files = set([f for f in os.listdir(src_dir)
-                    if not os.path.isdir(os.path.join(src_dir, f))])
-    grader_libs = [f for f in all_files if f.endswith(
-        '.h') and f != 'testlib.h']
-    copy_files(src_dir, grader_folder, grader_libs)
-    grader_files.update(grader_libs)
-
-    # Copy solutions to grader folder
-    for solution in problem_json['solutions'].values():
-        if isinstance(solution, str):
-            solution = [solution]
-        solution = [f for f in solution if f.endswith('.cpp')]
-        copy_files(src_dir, grader_folder, solution)
-        grader_files.update(solution)
-
-    # Copy other files to handler folder
-    other_files = all_files - grader_files
-    copy_files(src_dir, handler_folder, other_files)
-
-
-def build_executables(no_checker: bool = False) -> None:
-    """Run Makefile to create release and debug executables."""
-    old_cwd = os.getcwd()
-    os.chdir(Paths().get_problem_dir())
-
-    # Verify necessary files
-    verify_path('Makefile')
-    verify_path('problem.json')
-    verify_path(os.path.join('src', 'testlib.h'))
-    if not no_checker:
-        verify_path(os.path.join('src', 'checker.cpp'))
-
-    # Verify grader problem
-    problem_json = parse_json('problem.json')
-    check_problem_metadata(problem_json)
-    grader_problem = problem_json['problem']['grader']
-    grader_folder = os.path.join('src', 'grader')
-    handler_folder = os.path.join('src', 'handler')
-    if grader_problem:
-        prepare_grader_problem(grader_folder, handler_folder, problem_json)
-
-    info_log("Compiling executables")
-    command = ['make', '-j']
-    p = subprocess.run(command,
-                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    check_subprocess_output(p, "Makefile failed.")
-
-    if grader_problem:
-        shutil.rmtree(grader_folder)
-        shutil.rmtree(handler_folder)
-
-    os.chdir(old_cwd)
+def build_executables(no_checker: bool = False, debug: bool = False) -> None:
+    """Compile problem executables incrementally without using a Makefile."""
+    build_problem_executables(
+        Paths().get_problem_dir(), no_checker=no_checker, debug=debug)
 
 
 def run_programs(all_solutions: bool = False, specific_solution: str = '', cpu_number: int = 1, no_validator: bool = False, no_generator: bool = False, no_checker: bool = False, no_output: bool = False, no_validator_tests: bool = False, no_checker_tests: bool = False) -> None:
@@ -445,16 +384,8 @@ def produce_outputs(problem_obj: Problem, problem_metadata: dict) -> None:
 
 
 def clean_files() -> None:
-    """Call Makefile in order to remove executables."""
-    old_cwd: str = os.getcwd()
-    os.chdir(Paths().get_problem_dir())
-    verify_path('Makefile')
-
-    command: list = ['make', 'clean']
-    p: subprocess.CompletedProcess = subprocess.run(
-        command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    check_subprocess_output(p, "Error cleaning executables.")
-    os.chdir(old_cwd)
+    """Remove compiled executables and the build manifest."""
+    clean_executables(Paths().get_problem_dir())
 
 
 def parse_solutions(problem_obj: Problem, solutions: dict, all_solutions, specific_solution: str, grader: bool) -> None:
@@ -496,30 +427,24 @@ def identify_language(solution: Solution, grader: bool = False) -> list[str]:
     Returns:
         The executable and arguments needed to execute the solution.
     """
-    binary_file: str = solution.get_binary_name()
-    ext: str = solution.get_file_extension()
-    exec_args: list[str] = None
-
-    if (ext == 'cpp' or ext == 'c'):
-        exec_args = [solution.solution_exec_file_path]
-    elif (ext == 'java'):
-        bin_folder: str = os.path.dirname(solution.solution_exec_file_path)
-        exec_args = [JAVA_INTERPRETER, JAVA_FLAG, bin_folder, binary_file]
-
-    elif (ext == 'py'):
-        src_folder: str = os.path.dirname(solution.solution_exec_file_path)
-        if grader:
-            prepare_grader_solution(src_folder, solution)
-            submission_file = os.path.join(
-                src_folder, binary_file, solution.solution_name)
-        else:
-            submission_file = os.path.join(
-                src_folder, solution.solution_name)
-        exec_args = [PYTHON3_INTERPRETER, submission_file]
-    else:
+    if not is_supported_extension(solution.solution_name):
         error_log(f'{solution.solution_name} has an invalid extension.')
 
-    return exec_args
+    problem_dir = Paths().get_problem_dir()
+    ext: str = solution.get_file_extension()
+    grader_source_path = None
+    if ext == 'py' and grader:
+        src_folder: str = os.path.join(problem_dir, 'src')
+        prepare_grader_solution(src_folder, solution)
+        grader_source_path = os.path.join(
+            src_folder, '.grader_tmp', 'py', solution.get_binary_name(), solution.solution_name)
+
+    return build_run_command(
+        problem_dir,
+        solution.solution_name,
+        exec_file_path=solution.solution_exec_file_path,
+        source_path=grader_source_path,
+    )
 
 
 def prepare_grader_solution(src_folder: str, solution: Solution) -> None:
@@ -530,7 +455,7 @@ def prepare_grader_solution(src_folder: str, solution: Solution) -> None:
         solution: Solution object.
     """
     grader_folder: str = os.path.join(
-        src_folder, solution.get_binary_name())
+        src_folder, '.grader_tmp', 'py', solution.get_binary_name())
     grader_files: list[str] = ['main.py', solution.solution_name]
     copy_files(src_folder, grader_folder, grader_files)
     os.rename(os.path.join(grader_folder, solution.solution_name),
@@ -545,9 +470,6 @@ def delete_grader_tmp_folder(problem: Problem) -> None:
     Args:
         problem (Problem): Problem object.
     """
-    solutions: list[Solution] = problem.get_list_solution()
-    for solution in solutions:
-        if solution.get_file_extension() == 'py':
-            grader_folder: str = os.path.join(
-                problem.problem_dir, 'src', solution.get_binary_name())
-            shutil.rmtree(grader_folder)
+    grader_tmp_dir = os.path.join(problem.problem_dir, 'src', '.grader_tmp')
+    if os.path.isdir(grader_tmp_dir):
+        shutil.rmtree(grader_tmp_dir, ignore_errors=True)

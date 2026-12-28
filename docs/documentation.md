@@ -27,7 +27,10 @@ A estrutura de arquivos dos problemas foi projetada visando facilitar configura�
   - A linha de comando para executar o(s) gerador(es) deve ser incluída no arquivo `script.sh`, que será executado pela ferramenta. A ferramenta aceita multigeradores e geradores únicos.
 - `statement/`: Pasta que deve conter o enunciado do problema. Está dividida em vários arquivos para facilitar a edição do enunciado.
   - Arquivos de imagem que forem utilizados no enunciado devem ser colocados na pasta raiz do problema.
-- `Makefile`: Arquivo contendo comandos para compilar e executar os binários do problema. Não é necessário rodar o Makefile para utilizar a ferramenta.
+- `bin/`: Pasta gerada durante o build (removida pelo `dsct clean`), com layout híbrido:
+  - Ferramentas `testlib` (`validator`, `checker`, `interactor`), `checker-boca` (compilado sob demanda na exportação BOCA) e geradores C++ referenciados em `src/script.sh` ficam na raiz de `bin/`.
+  - Soluções e demais fontes ficam em subdiretórios por extensão (`bin/cpp/`, `bin/c/`, `bin/java/`), permitindo arquivos com mesmo nome base e extensões diferentes.
+  - `bin/.build_manifest.json` registra o comando e o hash SHA-256 das dependências de cada artefato para evitar recompilações desnecessárias e detectar trocas entre modo release e `--debug`.
 - `maratona.cls`: Arquivo que contém a classe LaTeX para gerar o PDF do problema.
 
 ## Estrutura dos módulos
@@ -55,6 +58,10 @@ Este módulo contém as funções responsáveis pela conversão do problema para
 <!-- TODO - Adicionar mais informações sobre o checker. -->
 Este módulo é responsável pela execução das soluções e pela verificação das respostas esperadas para as soluções elaboradas.
 
+### `compiler.py`
+
+Este módulo substitui o `Makefile` no processo de build dos problemas, descobrindo fontes em `src/`, compilando-os em paralelo (`ThreadPoolExecutor`) no layout híbrido de `bin/`, mantendo o cache incremental em `bin/.build_manifest.json` e compilando `bin/checker-boca` sob demanda.
+
 ### `config.py`
 
 Este módulo contém as funções e constantes necessárias para a configuração de certos parâmetros da ferramenta, como a definição das informações gerais do PDF.
@@ -74,6 +81,10 @@ Este módulo contém funções relacionadas à manipulação de arquivos utiliza
 ### `htmlutils.py`
 
 Este módulo é responsável por gerar um relatório visual a partir das informações geradas pelo módulo *checker.py*. 
+
+### `languages.py`
+
+Registry declarativo das linguagens suportadas (`c`, `cpp`, `java`, `py`), centralizando compiladores, interpretadores, flags de release/debug, caminhos de artefatos e comandos de compilação, execução e medição de VM.
 
 ### `jsonutils.py`
 

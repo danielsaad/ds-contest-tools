@@ -28,6 +28,7 @@ class BuildOptions:
         page_numbers: Whether to number the PDF pages or not.
         limits: Whether to show the time and memory limits in the PDF or not.
         build_pdf: Whether the full build also generates the PDF.
+        debug: Whether to compile executables with debug flags.
     """
     problem_dir: str
     all_solutions: Optional[bool] = None
@@ -46,3 +47,4 @@ class BuildOptions:
     page_numbers: bool = False
     limits: bool = False
     build_pdf: bool = True
+    debug: bool = False
