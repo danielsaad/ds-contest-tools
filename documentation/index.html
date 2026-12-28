@@ -166,6 +166,7 @@
 <li><strong><code>toolchain.py</code></strong>: Inicialização de problemas (<code>init_problem()</code>), geração e validação de entradas (<code>generate_inputs()</code>, <code>validate_inputs()</code>), produção de saídas (<code>produce_outputs()</code>), preparação de temporários Python em modo <em>grader</em> e orquestração de <code>run_programs()</code>.</li>
 <li><strong><code>checker.py</code></strong>: Execução paralela das soluções com <code>multiprocessing</code> (semântica <code>spawn</code>), suporte a interatores via <code>os.pipe()</code>, monitoramento de tempo e memória (<code>memory_monitor</code>), verificação via <code>bin/checker</code> e resumo no terminal (<code>print_cli_summary</code>).</li>
 <li><strong><code>unit_tests.py</code></strong>: Execução e tabela de resultados dos testes unitários de <code>validator</code> e <code>checker</code> (<code>run_validator_tests</code>, <code>run_checker_tests</code>, <code>print_unit_test_summary</code>).</li>
+<li><strong><code>validator_overview.py</code></strong>: Parsing e agregação dos logs <code>--testOverviewLogFileName</code> gerados pela <code>testlib</code> durante <code>validate_inputs()</code> (<code>ValidatorOverview</code>, <code>print_validator_overview_cli</code>), alimentando tanto a tabela informativa no terminal quanto a seção de cobertura de limites/<em>features</em> no <code>report.html</code>.</li>
 </ul>
 <h3 id="exportadores-conversores-e-maratonas">Exportadores, conversores e maratonas</h3>
 <ul>
