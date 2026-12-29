@@ -4,6 +4,17 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] - 29/12/2026
+
+### Adicionado
+
+- Adicionada verificação automática de nova versão no PyPI antes dos comandos da CLI (`ds_contest_tools/updater.py`), com cache local de 24h (`~/.cache/ds-contest-tools/version_check.json`, permissões `0700`/`0600`), timeout curto (`1,5s`), falha silenciosa offline e opt-out via `DSCT_NO_UPDATE_CHECK=1`, `CI=true` ou saída não-TTY.
+- Adicionado subcomando `dsct update` (`ds_contest_tools/parsers/update.py`) para atualizar o pacote diretamente via `pip`/`pipx`, com detecção de instalação em modo editável.
+
+### Modificado
+
+- Atualizado `README.md` com sumário de navegação, destaque para o uso do framework Polygon com base na `testlib`, formato completo do pacote (estrutura de pastas), referência completa de campos (inclusive opcionais) do `problem.json`, diagrama do fluxo de trabalho, separação de pré-requisitos obrigatórios e opcionais (`pandoc` e `moj-cli` para exportação MOJ) e seção de créditos/colaboradores com links para o GitHub.
+
 ## [2.0.0] - 28/12/2026
 
 ### Modificado

@@ -41,7 +41,7 @@ Os templates LaTeX suportados (`maratona.cls`, `polygon.cls` + `olymp.sty`, `atc
 
 ## Estrutura dos parsers (`ds_contest_tools/parsers/`)
 
-Cada subcomando da CLI possui um módulo próprio em `ds_contest_tools/parsers/` (`init.py`, `build.py`, `test.py`, `contest.py`, `convert.py`, `set_keys.py`, `clean.py`) com duas funções principais:
+Cada subcomando da CLI possui um módulo próprio em `ds_contest_tools/parsers/` (`init.py`, `build.py`, `test.py`, `contest.py`, `convert.py`, `set_keys.py`, `clean.py`, `update.py`) com duas funções principais:
 
 - `add_parser(subparsers)`: registra o subcomando e seus argumentos no `argparse`.
 - `cli_handler(...)`: valida caminhos/dependências via `common.py` e invoca os módulos de negócio.
@@ -73,4 +73,4 @@ Cada subcomando da CLI possui um módulo próprio em `ds_contest_tools/parsers/`
 - **`enumarate/`**: Enumerações de veredictos, status e arquivos de enunciado (`problem_answer.py`, `status.py`, `statement_files.py`).
 - **`core/latex_formatter.py`**: Formatação de snippets e estrutura LaTeX para os diferentes templates.
 - **`util/`**: Utilitários de arquivos (`fileutils.py`), relatório HTML (`htmlutils.py`), JSON (`jsonutils.py`), LaTeX (`latexutils.py`), PDF (`pdfutils.py`) e validações gerais (`utils.py`).
-- **`config.py`**, **`metadata.py`**, **`logger.py`** e **`ds_contest_tools.py`**: Constantes/configurações, singleton de caminhos (`Paths`), logging (`tool.log` e `debug.log`) e ponto de entrada da CLI.
+- **`config.py`**, **`metadata.py`**, **`logger.py`**, **`updater.py`** e **`ds_contest_tools.py`**: Constantes/configurações, singleton de caminhos (`Paths`), logging (`tool.log` e `debug.log`), verificação automática de atualizações/autoatualização (`dsct update`) e ponto de entrada da CLI.
