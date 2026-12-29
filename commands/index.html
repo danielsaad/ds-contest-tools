@@ -73,6 +73,8 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#clean">clean</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#update">update</a>
+    </li>
     </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../problem-json/">Configuração (problem.json)</a>
@@ -249,6 +251,13 @@
 <h2 id="clean"><code>clean</code></h2>
 <p>Remove o diretório <code>bin/</code> com todos os executáveis compilados e o manifesto <code>bin/.build_manifest.json</code>.</p>
 <p>Uso: <code>dsct clean &lt;problem_dir&gt;</code></p>
+<hr />
+<h2 id="update"><code>update</code></h2>
+<p>Consulta o PyPI (ignorando o cache local) e atualiza o <code>ds-contest-tools</code> no ambiente Python ativo via <code>pip</code> ou <code>pipx</code>. Quando instalado em modo editável (<code>pip install -e .</code>), exibe aviso orientando a atualizar o repositório com <code>git pull</code>.</p>
+<p>Uso: <code>dsct update</code></p>
+<blockquote>
+<p><strong>Verificação automática:</strong> antes dos demais comandos, a CLI verifica se há versão mais nova no PyPI usando cache local de 24h (<code>~/.cache/ds-contest-tools/version_check.json</code>) com timeout curto (<code>1,5s</code>) e falha silenciosa quando offline. Para desativar, defina <code>DSCT_NO_UPDATE_CHECK=1</code> (também é ignorada automaticamente quando <code>CI=true</code> ou em saídas não-TTY).</p>
+</blockquote>
               
             </div>
           </div><footer>

@@ -154,7 +154,7 @@
 </ul>
 <p>Os templates LaTeX suportados (<code>maratona.cls</code>, <code>polygon.cls</code> + <code>olymp.sty</code>, <code>atcoder.cls</code> e <code>icpc.cls</code>) residem em <code>ds_contest_tools/files/</code> e são gerenciados automaticamente durante a compilação dos PDFs.</p>
 <h2 id="estrutura-dos-parsers-ds_contest_toolsparsers">Estrutura dos parsers (<code>ds_contest_tools/parsers/</code>)</h2>
-<p>Cada subcomando da CLI possui um módulo próprio em <code>ds_contest_tools/parsers/</code> (<code>init.py</code>, <code>build.py</code>, <code>test.py</code>, <code>contest.py</code>, <code>convert.py</code>, <code>set_keys.py</code>, <code>clean.py</code>) com duas funções principais:</p>
+<p>Cada subcomando da CLI possui um módulo próprio em <code>ds_contest_tools/parsers/</code> (<code>init.py</code>, <code>build.py</code>, <code>test.py</code>, <code>contest.py</code>, <code>convert.py</code>, <code>set_keys.py</code>, <code>clean.py</code>, <code>update.py</code>) com duas funções principais:</p>
 <ul>
 <li><code>add_parser(subparsers)</code>: registra o subcomando e seus argumentos no <code>argparse</code>.</li>
 <li><code>cli_handler(...)</code>: valida caminhos/dependências via <code>common.py</code> e invoca os módulos de negócio.</li>
@@ -184,7 +184,7 @@
 <li><strong><code>enumarate/</code></strong>: Enumerações de veredictos, status e arquivos de enunciado (<code>problem_answer.py</code>, <code>status.py</code>, <code>statement_files.py</code>).</li>
 <li><strong><code>core/latex_formatter.py</code></strong>: Formatação de snippets e estrutura LaTeX para os diferentes templates.</li>
 <li><strong><code>util/</code></strong>: Utilitários de arquivos (<code>fileutils.py</code>), relatório HTML (<code>htmlutils.py</code>), JSON (<code>jsonutils.py</code>), LaTeX (<code>latexutils.py</code>), PDF (<code>pdfutils.py</code>) e validações gerais (<code>utils.py</code>).</li>
-<li><strong><code>config.py</code></strong>, <strong><code>metadata.py</code></strong>, <strong><code>logger.py</code></strong> e <strong><code>ds_contest_tools.py</code></strong>: Constantes/configurações, singleton de caminhos (<code>Paths</code>), logging (<code>tool.log</code> e <code>debug.log</code>) e ponto de entrada da CLI.</li>
+<li><strong><code>config.py</code></strong>, <strong><code>metadata.py</code></strong>, <strong><code>logger.py</code></strong>, <strong><code>updater.py</code></strong> e <strong><code>ds_contest_tools.py</code></strong>: Constantes/configurações, singleton de caminhos (<code>Paths</code>), logging (<code>tool.log</code> e <code>debug.log</code>), verificação automática de atualizações/autoatualização (<code>dsct update</code>) e ponto de entrada da CLI.</li>
 </ul>
               
             </div>
