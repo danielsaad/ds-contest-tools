@@ -5,7 +5,8 @@ import argparse
 import multiprocessing
 from sys import argv
 from argparse import ArgumentParser
-from .parsers import build, clean, contest, convert, init, set_keys, test
+from .parsers import build, clean, contest, convert, init, set_keys, test, update
+from .updater import maybe_notify_update
 from ds_contest_tools.parsers import helper_options
 
 
@@ -47,6 +48,7 @@ def create_parser() -> ArgumentParser:
         description='',
         help='DESCRIPTION',
         metavar="COMMAND",
+        dest='command',
         required=True
     )
     init.add_parser(subparsers)
@@ -56,6 +58,7 @@ def create_parser() -> ArgumentParser:
     set_keys.add_parser(subparsers)
     test.add_parser(subparsers)
     clean.add_parser(subparsers)
+    update.add_parser(subparsers)
     add_argcomplete(parser)
     return parser
 
@@ -77,6 +80,8 @@ def main():
         return
 
     options = parser.parse_args(argv[1:])
+    if options.command != 'update':
+        maybe_notify_update()
     options.function(options)
 
 

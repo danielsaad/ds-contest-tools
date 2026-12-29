@@ -53,6 +53,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 -->
 ## [Não lançado]
 
+### Adicionado
+
+- Adicionada verificação automática de nova versão no PyPI antes dos comandos da CLI (`ds_contest_tools/updater.py`), com cache local de 24h (`~/.cache/ds-contest-tools/version_check.json`, permissões `0700`/`0600`), timeout curto (`1,5s`), falha silenciosa offline e opt-out via `DSCT_NO_UPDATE_CHECK=1`, `CI=true` ou saída não-TTY.
+- Adicionado subcomando `dsct update` (`ds_contest_tools/parsers/update.py`) para atualizar o pacote diretamente via `pip`/`pipx`, com detecção de instalação em modo editável.
+
 ### Modificado
 
 - Atualizado `README.md` com sumário de navegação, destaque para o uso do framework Polygon com base na `testlib`, formato completo do pacote (estrutura de pastas), referência completa de campos (inclusive opcionais) do `problem.json`, diagrama do fluxo de trabalho, separação de pré-requisitos obrigatórios e opcionais (`pandoc` e `moj-cli` para exportação MOJ) e seção de créditos/colaboradores com links para o GitHub.
