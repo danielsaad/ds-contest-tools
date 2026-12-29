@@ -51,6 +51,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Modificado
+
+- Atualizado `README.md` com sumário de navegação, destaque para o uso do framework Polygon com base na `testlib`, formato completo do pacote (estrutura de pastas), referência completa de campos (inclusive opcionais) do `problem.json`, diagrama do fluxo de trabalho, separação de pré-requisitos obrigatórios e opcionais (`pandoc` e `moj-cli` para exportação MOJ) e seção de créditos/colaboradores com links para o GitHub.
+
 ## [2.0.0] - 28/12/2026
 
 ### Modificado
