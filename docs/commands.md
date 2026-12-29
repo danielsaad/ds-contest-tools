@@ -163,3 +163,13 @@ Uso: `dsct set_keys`
 Remove o diretório `bin/` com todos os executáveis compilados e o manifesto `bin/.build_manifest.json`.
 
 Uso: `dsct clean <problem_dir>`
+
+---
+
+## `update`
+
+Consulta o PyPI (ignorando o cache local) e atualiza o `ds-contest-tools` no ambiente Python ativo via `pip` ou `pipx`. Quando instalado em modo editável (`pip install -e .`), exibe aviso orientando a atualizar o repositório com `git pull`.
+
+Uso: `dsct update`
+
+> **Verificação automática:** antes dos demais comandos, a CLI verifica se há versão mais nova no PyPI usando cache local de 24h (`~/.cache/ds-contest-tools/version_check.json`) com timeout curto (`1,5s`) e falha silenciosa quando offline. Para desativar, defina `DSCT_NO_UPDATE_CHECK=1` (também é ignorada automaticamente quando `CI=true` ou em saídas não-TTY).
