@@ -1,139 +1,1158 @@
-<!DOCTYPE html>
-<html class="writer-html5" lang="pt_BR" >
-<head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Comandos - DS Contest Tools</title>
-    <link rel="stylesheet" href="../css/theme.css" />
-    <link rel="stylesheet" href="../css/theme_extra.css" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
     
-      <script>
-        // Current page data
-        var mkdocs_page_name = "Comandos";
-        var mkdocs_page_input_path = "commands.md";
-        var mkdocs_page_url = null;
-      </script>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../installation/">
+      
+      
+        <link rel="next" href="../problem-json/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
-    <!--[if lt IE 9]>
-      <script src="../js/html5shiv.min.js"></script>
-    <![endif]-->
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-      <script>hljs.highlightAll();</script> 
-</head>
+    
+      
+        <title>Comandos - DS Contest Tools</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
 
-<body class="wy-body-for-nav" role="document">
 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
-    <div class="wy-side-scroll">
-      <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> DS Contest Tools
-        </a><div role="search">
-  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
-      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
-  </form>
-</div>
-      </div>
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
-                </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Guia de Uso</span></p>
-              <ul class="current">
-                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Visão Geral</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../installation/">Instalação</a>
-                  </li>
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Comandos</a>
-    <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#opcoes-globais">Opções globais</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#init">init</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#build">build</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#flags-de-compilacao-buildcompiler_flags">Flags de compilação (build.compiler_flags)</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#test">test</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#contest">contest</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#convert_to">convert_to</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#convert_from">convert_from</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#set_keys">set_keys</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#clean">clean</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#update">update</a>
-    </li>
-    </ul>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../problem-json/">Configuração (problem.json)</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Sobre</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contribuindo</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pull-requests/">Diretrizes de Pull Requests</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../release-process/">Processo de Lançamento</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../release-notes/">Notas de versão</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../license/">Licença</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../credits/">Créditos</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Desenvolvimento</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../documentation/">Documentação</a>
-                  </li>
-              </ul>
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#comandos" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="DS Contest Tools" class="md-header__button md-logo" aria-label="DS Contest Tools" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DS Contest Tools
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Comandos
+            
+          </span>
+        </div>
       </div>
     </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
-      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">DS Contest Tools</a>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
         
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
       </nav>
-      <div class="wy-nav-content">
-        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
-  <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
-          <li class="breadcrumb-item">Guia de Uso</li>
-      <li class="breadcrumb-item active">Comandos</li>
-    <li class="wy-breadcrumbs-aside">
-    </li>
-  </ul>
-  <hr/>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-            <div class="section" itemprop="articleBody">
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
               
-                <h1 id="comandos">Comandos</h1>
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="DS Contest Tools" class="md-nav__button md-logo" aria-label="DS Contest Tools" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DS Contest Tools
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia de Uso
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guia de Uso
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comandos
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comandos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#opcoes-globais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opções globais
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        init
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="build">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flags-de-compilacao-buildcompiler_flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flags de compilação (build.compiler_flags)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        contest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert_to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        convert_to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert_from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        convert_from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_keys
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clean
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        update
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../problem-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração (problem.json)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grader-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Problemas Grader
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interactive-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Problemas Interativos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sobre
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sobre
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribuindo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pull-requests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diretrizes de Pull Requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-process/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processo de Lançamento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notas de versão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licença
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../credits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Créditos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desenvolvimento
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Desenvolvimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#opcoes-globais" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opções globais
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#init" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        init
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="build">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flags-de-compilacao-buildcompiler_flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flags de compilação (build.compiler_flags)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#contest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        contest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert_to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        convert_to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#convert_from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        convert_from
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set_keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        set_keys
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clean
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        update
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="comandos">Comandos<a class="headerlink" href="#comandos" title="Permanent link">&para;</a></h1>
 <p>Referência completa dos comandos e opções da CLI <code>dsct</code>.</p>
-<h2 id="opcoes-globais">Opções globais</h2>
+<h2 id="opcoes-globais">Opções globais<a class="headerlink" href="#opcoes-globais" title="Permanent link">&para;</a></h2>
 <p>Uso: <code>dsct [-h] [-v] &lt;comando&gt; ...</code></p>
 <ul>
 <li><strong>-h, --help</strong>: Exibe a ajuda geral ou de um subcomando específico (<code>dsct &lt;comando&gt; --help</code>).</li>
 <li><strong>-v, --version</strong>: Exibe a versão instalada do <code>ds-contest-tools</code>.</li>
 </ul>
 <hr />
-<h2 id="init"><code>init</code></h2>
+<h2 id="init"><code>init</code><a class="headerlink" href="#init" title="Permanent link">&para;</a></h2>
 <p>Inicializa um problema com os arquivos, templates e diretórios boilerplate (<code>src/</code>, <code>statement/</code>, <code>input/</code>, <code>output/</code>, <code>tests/manual/{samples,hidden}</code>, <code>tests/validator/{valid,invalid}</code>, <code>tests/checker/{ok,wa,pe,fail}</code> e <code>problem.json</code> com a versão atual do pacote).</p>
 <p>Uso: <code>dsct init [-i] [-g] &lt;problem_dir&gt;</code></p>
 <p>Opções:</p>
@@ -142,7 +1161,7 @@
 <li><strong>-g, --grader</strong>: Inicializa um problema com <em>grader</em>, mantendo <code>src/grader.cpp</code> e <code>src/grader.h</code>.</li>
 </ul>
 <hr />
-<h2 id="build"><code>build</code></h2>
+<h2 id="build"><code>build</code><a class="headerlink" href="#build" title="Permanent link">&para;</a></h2>
 <p>Compila os fontes (via sistema de build integrado com cache incremental em <code>bin/.build_manifest.json</code>), executa testes unitários opcionais, gera e valida os casos de teste, produz saídas com <code>main_ac</code>, verifica as soluções com o <em>checker</em> e gera os PDFs.</p>
 <p>As opções não informadas na linha de comando herdam os valores da seção <code>build</code> do <code>problem.json</code> (por exemplo, <code>run_all_solutions</code>, <code>cpu_count</code> e <code>pdf_format</code>).</p>
 <p>Uso: <code>dsct build [opções] &lt;problem_dir&gt;</code></p>
@@ -168,19 +1187,19 @@
 <li><strong>--limits</strong>: Força a exibição dos limites de tempo e memória no cabeçalho do PDF (por padrão, <code>DEFAULT_PDF_OPTIONS['display_limits']</code> já é <code>True</code>).</li>
 <li><strong>--debug</strong>: Compila os executáveis em modo debug nos mesmos caminhos em <code>bin/</code> (sem criar <code>bin/debug/</code>). O manifesto <code>bin/.build_manifest.json</code> detecta automaticamente a troca entre <code>release</code> e <code>--debug</code> e recompila apenas o necessário.</li>
 </ul>
-<h3 id="flags-de-compilacao-buildcompiler_flags">Flags de compilação (<code>build.compiler_flags</code>)</h3>
+<h3 id="flags-de-compilacao-buildcompiler_flags">Flags de compilação (<code>build.compiler_flags</code>)<a class="headerlink" href="#flags-de-compilacao-buildcompiler_flags" title="Permanent link">&para;</a></h3>
 <p>O <code>problem.json</code> inicializado pelo <code>dsct init</code> inclui a chave opcional <code>build.compiler_flags</code>:</p>
-<pre><code class="language-json">&quot;compiler_flags&quot;: {
-    &quot;c&quot;: [],
-    &quot;cpp&quot;: [],
-    &quot;java&quot;: [],
-    &quot;kt&quot;: [],
-    &quot;rs&quot;: [],
-    &quot;go&quot;: [],
-    &quot;pas&quot;: [],
-    &quot;hs&quot;: []
-}
-</code></pre>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">"compiler_flags"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="nt">"c"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">"cpp"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">"java"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">"kt"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"rs"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"go"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"pas"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">"hs"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</code></pre></div>
 <p>Quando uma lista em <code>build.compiler_flags</code> está <strong>preenchida</strong>, ela é passada exatamente como está, <strong>substituindo</strong> as flags padrão da linguagem. Apenas quando a lista está vazia (ou ausente em problemas antigos) são usadas as flags padrão:</p>
 <ul>
 <li><code>c</code> / <code>cpp</code>: <code>-Wall -O2</code> (release) / <code>-Wall -g</code> (debug)</li>
@@ -192,7 +1211,7 @@
 </ul>
 <p>Para C e C++, flags de linker iniciadas por <code>-l</code> (como <code>-lm</code>) são posicionadas automaticamente após os arquivos-fonte. Na compilação sob demanda do <code>checker-boca</code>, as flags <code>-static</code> e <code>-DBOCA_SUPPORT</code> são sempre mantidas.</p>
 <hr />
-<h2 id="test"><code>test</code></h2>
+<h2 id="test"><code>test</code><a class="headerlink" href="#test" title="Permanent link">&para;</a></h2>
 <p>Compila os binários necessários e executa os testes unitários opcionais de <code>validator</code> e/ou <code>checker</code> localizados em <code>tests/</code>.</p>
 <p>Uso: <code>dsct test [--validator | --checker] [--debug] &lt;problem_dir&gt;</code></p>
 <p>Opções:</p>
@@ -202,7 +1221,7 @@
 <li><strong>--debug</strong>: Compila os executáveis necessários em modo debug.</li>
 </ul>
 <hr />
-<h2 id="contest"><code>contest</code></h2>
+<h2 id="contest"><code>contest</code><a class="headerlink" href="#contest" title="Permanent link">&para;</a></h2>
 <p>Gera um diretório de maratona a partir de <em>n</em> problemas, produzindo o caderno em PDF (<code>maratona.pdf</code> e <code>tutoriais.pdf</code>, quando houver), pacotes BOCA e/ou cópias organizadas de entrada/saída.</p>
 <p>Uso: <code>dsct contest [opções] &lt;problem_dir [problem_dir...]&gt; &lt;contest_dir&gt;</code></p>
 <p>Opções:</p>
@@ -217,13 +1236,13 @@
 <li><strong>-lc, --latex-class <code>&lt;formato&gt;</code></strong>: Define o formato LaTeX dos PDFs (<code>ds-contest-tools</code>, <code>polygon</code>, <code>atcoder</code> ou <code>icpc</code>).</li>
 </ul>
 <hr />
-<h2 id="convert_to"><code>convert_to</code></h2>
+<h2 id="convert_to"><code>convert_to</code><a class="headerlink" href="#convert_to" title="Permanent link">&para;</a></h2>
 <p>Converte um problema para um dos formatos suportados:</p>
 <ul>
 <li><strong><code>boca</code></strong>: Gera o pacote compactado <code>.zip</code> pronto para importação no BOCA (compilando <code>bin/checker-boca</code> sob demanda para problemas não-interativos).</li>
 <li><strong><code>polygon</code></strong>: Envia o problema para o Polygon via API (atualizando metadados, enunciado, arquivos-fonte, soluções, casos de teste e script gerador).</li>
 <li><strong><code>sqtpm</code></strong>: Exporta o problema no formato SQTPM em um novo diretório.</li>
-<li><strong><code>moj</code></strong>: Exporta o problema no formato MOJ (gera <code>docs/enunciado.md</code> via <code>pandoc</code> com filtro Lua embutido, <code>conf</code> a partir da seção <code>moj</code> do <code>problem.json</code>, testes sem duplicação de <code>sample*</code>, adapta <code>src/checker.cpp</code> via CLI <code>moj</code> e cria/atualiza <code>.moj-id</code>). Requer <code>pandoc</code> no <code>PATH</code> e a CLI <code>moj</code> (resolvida por <code>--moj-bin</code> &gt; <code>MOJ_BIN</code> &gt; <code>PATH</code>).</li>
+<li><strong><code>moj</code></strong>: Exporta o problema no formato MOJ (gera <code>docs/enunciado.md</code> via <code>pandoc</code> com filtro Lua embutido, <code>conf</code> a partir da seção <code>moj</code> do <code>problem.json</code> com <code>SAMPLE=no</code> automático quando <code>io_samples == 0</code>, testes sem duplicação de <code>sample*</code>, adapta <code>src/checker.cpp</code> via CLI <code>moj</code>, gera <code>scripts/{c,cpp,py}/compile.sh</code> e <code>FUNCTION_LANGS</code> para problemas <code>grader</code>, empacota <code>src/interactor.cpp</code> para problemas interativos via <code>moj interactive</code> preservando o checker com <code>--keep-compare</code> e cria/atualiza <code>.moj-id</code>). Requer <code>pandoc</code> no <code>PATH</code> e a CLI <code>moj</code> (resolvida por <code>--moj-bin</code> &gt; <code>MOJ_BIN</code> &gt; <code>PATH</code>). Veja <a href="../moj-interactive/">Problemas Interativos no MOJ</a> e <a href="../moj-grader/">Problemas <code>grader</code> no MOJ</a>.</li>
 </ul>
 <p>Uso: <code>dsct convert_to [-o &lt;diretorio_ou_id&gt;] [-m] [--moj-bin &lt;caminho&gt;] {boca,polygon,sqtpm,moj} &lt;problem_dir&gt;</code></p>
 <p>Opções:</p>
@@ -233,7 +1252,7 @@
 <li><strong>--moj-bin <code>&lt;caminho&gt;</code></strong>: Caminho para o binário da CLI <code>moj</code> (sobrescreve a variável de ambiente <code>MOJ_BIN</code> e o <code>PATH</code>).</li>
 </ul>
 <hr />
-<h2 id="convert_from"><code>convert_from</code></h2>
+<h2 id="convert_from"><code>convert_from</code><a class="headerlink" href="#convert_from" title="Permanent link">&para;</a></h2>
 <p>Converte um problema externo para o formato da ferramenta.</p>
 <ul>
 <li><strong><code>polygon</code></strong>: Baixa o pacote Linux mais recente do Polygon (usando a API) ou lê um pacote local e o converte para o formato <code>ds-contest-tools</code>.</li>
@@ -244,65 +1263,80 @@
 <li><strong>-l, --local</strong>: Converte um pacote local do Polygon (<code>FULL</code> ou <code>STANDARD</code>) sem consultar a API. Nesse modo, informe o caminho do pacote em <code>&lt;package_dir&gt;</code> e renomeie os arquivos de origem para o padrão da ferramenta (<code>validator.cpp</code>, <code>checker.cpp</code> e <code>interactor.cpp</code>).</li>
 </ul>
 <hr />
-<h2 id="set_keys"><code>set_keys</code></h2>
+<h2 id="set_keys"><code>set_keys</code><a class="headerlink" href="#set_keys" title="Permanent link">&para;</a></h2>
 <p>Configura e armazena localmente as chaves de API do Polygon (<code>api_key</code> e <code>secret_key</code>) usadas nos comandos <code>convert_to polygon</code> e <code>convert_from polygon</code>.</p>
 <p>Uso: <code>dsct set_keys</code></p>
 <hr />
-<h2 id="clean"><code>clean</code></h2>
+<h2 id="clean"><code>clean</code><a class="headerlink" href="#clean" title="Permanent link">&para;</a></h2>
 <p>Remove o diretório <code>bin/</code> com todos os executáveis compilados e o manifesto <code>bin/.build_manifest.json</code>.</p>
 <p>Uso: <code>dsct clean &lt;problem_dir&gt;</code></p>
 <hr />
-<h2 id="update"><code>update</code></h2>
+<h2 id="update"><code>update</code><a class="headerlink" href="#update" title="Permanent link">&para;</a></h2>
 <p>Consulta o PyPI (ignorando o cache local) e atualiza o <code>ds-contest-tools</code> no ambiente Python ativo via <code>pip</code> ou <code>pipx</code>. Quando instalado em modo editável (<code>pip install -e .</code>), exibe aviso orientando a atualizar o repositório com <code>git pull</code>.</p>
 <p>Uso: <code>dsct update</code></p>
 <blockquote>
 <p><strong>Verificação automática:</strong> antes dos demais comandos, a CLI verifica se há versão mais nova no PyPI usando cache local de 24h (<code>~/.cache/ds-contest-tools/version_check.json</code>) com timeout curto (<code>1,5s</code>) e falha silenciosa quando offline. Para desativar, defina <code>DSCT_NO_UPDATE_CHECK=1</code> (também é ignorada automaticamente quando <code>CI=true</code> ou em saídas não-TTY).</p>
 </blockquote>
-              
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
             </div>
-          </div><footer>
-    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../installation/" class="btn btn-neutral float-left" title="Instalação"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../problem-json/" class="btn btn-neutral float-right" title="Configuração (problem.json)">Next <span class="icon icon-circle-arrow-right"></span></a>
-    </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <!-- Copyright etc -->
-  </div>
-
-  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
-</footer>
           
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
-      </div>
-
-    </section>
-
-  </div>
-
-  <div class="rst-versions" role="note" aria-label="Versions">
-  <span class="rst-current-version" data-toggle="rst-current-version">
-    
-    
-      <span><a href="../installation/" style="color: #fcfcfc">&laquo; Previous</a></span>
-    
-    
-      <span><a href="../problem-json/" style="color: #fcfcfc">Next &raquo;</a></span>
-    
-  </span>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
 </div>
-    <script src="../js/jquery-3.6.0.min.js"></script>
-    <script>var base_url = "..";</script>
-    <script src="../js/theme_extra.js"></script>
-    <script src="../js/theme.js"></script>
-      <script src="../search/main.js"></script>
-    <script>
-        jQuery(function () {
-            SphinxRtdTheme.Navigation.enable(true);
-        });
-    </script>
-
-</body>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
 </html>

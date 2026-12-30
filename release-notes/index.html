@@ -1,248 +1,2057 @@
-<!DOCTYPE html>
-<html class="writer-html5" lang="pt_BR" >
-<head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Notas de versão - DS Contest Tools</title>
-    <link rel="stylesheet" href="../css/theme.css" />
-    <link rel="stylesheet" href="../css/theme_extra.css" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
     
-      <script>
-        // Current page data
-        var mkdocs_page_name = "Notas de vers\u00e3o";
-        var mkdocs_page_input_path = "release-notes.md";
-        var mkdocs_page_url = null;
-      </script>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../release-process/">
+      
+      
+        <link rel="next" href="../license/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
-    <!--[if lt IE 9]>
-      <script src="../js/html5shiv.min.js"></script>
-    <![endif]-->
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
-      <script>hljs.highlightAll();</script> 
-</head>
+    
+      
+        <title>Notas de versão - DS Contest Tools</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
 
-<body class="wy-body-for-nav" role="document">
 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
-    <div class="wy-side-scroll">
-      <div class="wy-side-nav-search">
-          <a href=".." class="icon icon-home"> DS Contest Tools
-        </a><div role="search">
-  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
-      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
-  </form>
-</div>
-      </div>
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
 
-      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
-                </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Guia de Uso</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Visão Geral</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../installation/">Instalação</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../commands/">Comandos</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../problem-json/">Configuração (problem.json)</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Sobre</span></p>
-              <ul class="current">
-                  <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contribuindo</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../pull-requests/">Diretrizes de Pull Requests</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../release-process/">Processo de Lançamento</a>
-                  </li>
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Notas de versão</a>
-    <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#210-29122026">[2.1.0] - 29/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado">Adicionado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado">Modificado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#200-28122026">[2.0.0] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_1">Modificado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#171-28122026">[1.7.1] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido">Corrigido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#170-28122026">[1.7.0] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_1">Adicionado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#removido">Removido</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_1">Corrigido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#161-28122026">[1.6.1] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_2">Adicionado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#160-28122026">[1.6.0] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_3">Adicionado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_2">Corrigido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#150-28122026">[1.5.0] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_4">Adicionado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_2">Modificado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#removido_1">Removido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#140-28122026">[1.4.0] - 28/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_5">Adicionado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_3">Modificado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#removido_2">Removido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#130-27122026">[1.3.0] - 27/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_6">Adicionado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_4">Modificado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_3">Corrigido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#124-27122026">[1.2.4] - 27/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_5">Modificado</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_4">Corrigido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#123-01122026">[1.2.3] - 01/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_6">Modificado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#122-01122026">[1.2.2] - 01/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#modificado_7">Modificado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#121-01122026">[1.2.1] - 01/12/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#corrigido_5">Corrigido</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#120-28112026">[1.2.0] - 28/11/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_7">Adicionado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#110-31082026">[1.1.0] - 31/08/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_8">Adicionado</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#100-30082026">[1.0.0] - 30/08/2026</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#adicionado_9">Adicionado</a>
-    </li>
-        </ul>
-    </li>
-    </ul>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../license/">Licença</a>
-                  </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../credits/">Créditos</a>
-                  </li>
-              </ul>
-              <p class="caption"><span class="caption-text">Desenvolvimento</span></p>
-              <ul>
-                  <li class="toctree-l1"><a class="reference internal" href="../documentation/">Documentação</a>
-                  </li>
-              </ul>
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#notas-de-versao" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href=".." title="DS Contest Tools" class="md-header__button md-logo" aria-label="DS Contest Tools" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DS Contest Tools
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Notas de versão
+            
+          </span>
+        </div>
       </div>
     </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
-      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="..">DS Contest Tools</a>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para modo escuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para modo escuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
         
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
       </nav>
-      <div class="wy-nav-content">
-        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
-  <ul class="wy-breadcrumbs">
-    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
-          <li class="breadcrumb-item">Sobre</li>
-      <li class="breadcrumb-item active">Notas de versão</li>
-    <li class="wy-breadcrumbs-aside">
-    </li>
-  </ul>
-  <hr/>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-            <div class="section" itemprop="articleBody">
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
               
-                <h1 id="notas-de-versao">Notas de versão</h1>
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="DS Contest Tools" class="md-nav__button md-logo" aria-label="DS Contest Tools" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    DS Contest Tools
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guia de Uso
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guia de Uso
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visão Geral
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instalação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Comandos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../problem-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuração (problem.json)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grader-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Problemas Grader
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interactive-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Problemas Interativos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sobre
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sobre
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contribuindo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pull-requests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diretrizes de Pull Requests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-process/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Processo de Lançamento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notas de versão
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notas de versão
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#210-29122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [2.1.0] - 29/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[2.1.0] - 29/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#200-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [2.0.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[2.0.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#171-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.7.1] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.7.1] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#corrigido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#170-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.7.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.7.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removido
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#161-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.6.1] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.6.1] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#160-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.6.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.6.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#150-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.5.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.5.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removido_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#140-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.4.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.4.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removido_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#130-27122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.3.0] - 27/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.3.0] - 27/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#124-27122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.4] - 27/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.4] - 27/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#123-01122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.3] - 01/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.3] - 01/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#122-01122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.2] - 01/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.2] - 01/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#121-01122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.1] - 01/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.1] - 01/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#120-28112026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.0] - 28/11/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.0] - 28/11/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#110-31082026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.1.0] - 31/08/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.1.0] - 31/08/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#100-30082026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.0.0] - 30/08/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.0.0] - 30/08/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licença
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../credits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Créditos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Desenvolvimento
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Desenvolvimento
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentação
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#210-29122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [2.1.0] - 29/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[2.1.0] - 29/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#200-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [2.0.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[2.0.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#171-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.7.1] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.7.1] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#corrigido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#170-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.7.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.7.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removido
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#161-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.6.1] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.6.1] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#160-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.6.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.6.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#150-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.5.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.5.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removido_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#140-28122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.4.0] - 28/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.4.0] - 28/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removido_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#130-27122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.3.0] - 27/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.3.0] - 27/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modificado_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#124-27122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.4] - 27/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.4] - 27/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#123-01122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.3] - 01/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.3] - 01/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#122-01122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.2] - 01/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.2] - 01/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modificado_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modificado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#121-01122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.1] - 01/12/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.1] - 01/12/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#corrigido_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Corrigido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#120-28112026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.2.0] - 28/11/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.2.0] - 28/11/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#110-31082026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.1.0] - 31/08/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.1.0] - 31/08/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#100-30082026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [1.0.0] - 30/08/2026
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="[1.0.0] - 30/08/2026">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adicionado_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adicionado
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="notas-de-versao">Notas de versão<a class="headerlink" href="#notas-de-versao" title="Permanent link">&para;</a></h1>
 <p>Todas as alterações notáveis neste projeto estão documentadas abaixo (espelhando o <a href="https://github.com/danielsaad/ds-contest-tools/blob/master/CHANGELOG.md"><code>CHANGELOG.md</code></a>).</p>
 <p>O formato baseia-se em <a href="https://keepachangelog.com/pt-BR/1.1.0/">Keep a Changelog</a>, e este projeto adere ao <a href="https://semver.org/lang/pt-BR/">Versionamento Semântico</a>.</p>
-<h2 id="210-29122026">[2.1.0] - 29/12/2026</h2>
-<h3 id="adicionado">Adicionado</h3>
+<h2 id="210-29122026">[2.1.0] - 29/12/2026<a class="headerlink" href="#210-29122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado">Adicionado<a class="headerlink" href="#adicionado" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Adicionada verificação automática de nova versão no PyPI antes dos comandos da CLI (<code>ds_contest_tools/updater.py</code>), com cache local de 24h (<code>~/.cache/ds-contest-tools/version_check.json</code>, permissões <code>0700</code>/<code>0600</code>), timeout curto (<code>1,5s</code>), falha silenciosa offline e opt-out via <code>DSCT_NO_UPDATE_CHECK=1</code>, <code>CI=true</code> ou saída não-TTY.</li>
 <li>Adicionado subcomando <code>dsct update</code> (<code>ds_contest_tools/parsers/update.py</code>) para atualizar o pacote diretamente via <code>pip</code>/<code>pipx</code>, com detecção de instalação em modo editável.</li>
 </ul>
-<h3 id="modificado">Modificado</h3>
+<h3 id="modificado">Modificado<a class="headerlink" href="#modificado" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Atualizado <code>README.md</code> com sumário de navegação, destaque para o uso do framework Polygon com base na <code>testlib</code>, formato completo do pacote (estrutura de pastas), referência completa de campos (inclusive opcionais) do <code>problem.json</code>, diagrama do fluxo de trabalho, separação de pré-requisitos obrigatórios e opcionais (<code>pandoc</code> e <code>moj-cli</code> para exportação MOJ) e seção de créditos/colaboradores com links para o GitHub.</li>
 </ul>
-<h2 id="200-28122026">[2.0.0] - 28/12/2026</h2>
-<h3 id="modificado_1">Modificado</h3>
+<h2 id="200-28122026">[2.0.0] - 28/12/2026<a class="headerlink" href="#200-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="modificado_1">Modificado<a class="headerlink" href="#modificado_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>BREAKING CHANGE:</strong> Uniformizadas todas as chaves de <code>solutions</code> no <code>problem.json</code> para <code>snake_case</code> (<code>main_ac</code>, <code>alternative_ac</code>, <code>wrong_answer</code>, <code>time_limit</code>, <code>time_limit_or_ac</code>, <code>time_limit_or_memory_limit</code>, <code>memory_limit</code>, <code>presentation_error</code>, <code>runtime_error</code>) em <code>ds_contest_tools/files/problem.json</code>, <code>checker.py</code>, <code>moj.py</code>, <code>parsers/test.py</code>, <code>polygon_converter.py</code>, <code>polygon_submitter.py</code>, <code>sqtpm.py</code>, <code>toolchain.py</code>, <code>util/htmlutils.py</code> e documentação (<code>docs/problem-json.md</code>, <code>docs/commands.md</code>, <code>docs/overview.md</code>) (#123). Problemas antigos precisam ter as chaves de <code>solutions</code> atualizadas de hífen (<code>-</code>) para underscore (<code>_</code>).</li>
 </ul>
-<h2 id="171-28122026">[1.7.1] - 28/12/2026</h2>
-<h3 id="corrigido">Corrigido</h3>
+<h2 id="171-28122026">[1.7.1] - 28/12/2026<a class="headerlink" href="#171-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="corrigido">Corrigido<a class="headerlink" href="#corrigido" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Removido escape indevido <code>\|</code> dentro de <em>code spans</em> nas tabelas de <code>docs/problem-json.md</code>, evitando que a barra invertida literal apareça no HTML gerado pelo MkDocs.</li>
 </ul>
-<h2 id="170-28122026">[1.7.0] - 28/12/2026</h2>
-<h3 id="adicionado_1">Adicionado</h3>
+<h2 id="170-28122026">[1.7.0] - 28/12/2026<a class="headerlink" href="#170-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_1">Adicionado<a class="headerlink" href="#adicionado_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Documentação completa de todos os campos do <code>problem.json</code> em <code>docs/problem-json.md</code> (incluindo todas as opções de <code>moj</code> mapeadas para o <code>conf</code> do MOJ) e atualizações em <code>docs/commands.md</code> e <code>docs/documentation.md</code>.</li>
 <li>Suporte ao campo <code>"moj"</code> no schema do <code>problem.json</code> para geração validada do arquivo <code>conf</code> via <code>render_moj_conf()</code> (<code>ds_contest_tools/moj.py</code>), eliminando parâmetros hardcoded em <code>fill_conf()</code>, com defaults enxutos no template <code>ds_contest_tools/files/problem.json</code> (<code>calibra_factor: 2.0</code>, <code>allow_parallel_test: true</code>, <code>ulimits.u: 10000</code>, sem <code>tl_drift</code>).</li>
@@ -250,11 +2059,11 @@
 <li>Integração do fluxo de conversão MOJ em <code>ds_contest_tools/moj.py</code> (<code>#108</code>): geração de <code>docs/enunciado.md</code> via <code>pandoc</code> com filtro Lua embutido (<code>ds_contest_tools/files/moj/moj_convert_filters.lua</code>) e remoção de seções vazias, ajuste de <code>src/checker.cpp</code> via CLI <code>moj</code> (resolvida por <code>--moj-bin</code> &gt; <code>MOJ_BIN</code> &gt; <code>PATH</code>, abortando se <code>pandoc</code> ou <code>moj</code> não estiverem disponíveis), atualização de <code>title</code> em <code>.moj-id</code> e remoção condicional de <code>sols/good/sol.py</code> apenas quando não for uma solução <code>main-ac</code>/<code>alternative-ac</code>.</li>
 <li>Suporte a arquivos de testes manuais em <code>tests/manual/samples/</code> (copiados antes dos testes gerados) e <code>tests/manual/hidden/</code> (copiados após os testes gerados) em <code>generate_inputs()</code> (<code>ds_contest_tools/toolchain.py</code>), criação do boilerplate dessas pastas em <code>init_problem()</code> e aviso (<code>warning_log</code>) quando <code>tests/manual/samples/</code> tiver mais arquivos do que <code>build.io_samples</code> (#69).</li>
 </ul>
-<h3 id="removido">Removido</h3>
+<h3 id="removido">Removido<a class="headerlink" href="#removido" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Removida a cópia de arquivos originais (<code>copy_originals()</code> / pasta <code>original/</code>) em <code>ds_contest_tools/moj.py</code> (#108).</li>
 </ul>
-<h3 id="corrigido_1">Corrigido</h3>
+<h3 id="corrigido_1">Corrigido<a class="headerlink" href="#corrigido_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Evitada a duplicação de testes públicos (<code>sample*</code>) em <code>copy_tests()</code> (<code>ds_contest_tools/moj.py</code>): os primeiros <code>io_samples</code> testes são copiados apenas como <code>sample1..sampleN</code>, e os testes privados restantes são renumerados a partir de <code>1</code> (com zero-padding), ignorando <code>*.interactive</code> (#116).</li>
 <li>Diferenciadas as mensagens de erro/timeout de compilação do <code>pdflatex</code> entre enunciado (<code>statement</code>) e tutorial (<code>tutorial</code>), incluindo o nome do arquivo <code>.tex</code> e referência ao <code>debug.log</code>, e reduzida a execução redundante de 6 para 2 passes máximos em <code>generate_pdf()</code> (<code>ds_contest_tools/util/pdfutils.py</code>) (#67).</li>
@@ -262,38 +2071,38 @@
 <li>Escapado o caractere <code>-</code> como <code>{-}</code> nos exemplos de entrada e saída gerados por <code>LatexFormatter</code> (<code>ds_contest_tools/core/latex_formatter.py</code>), impedindo que sequências como <code>--</code> e <code>---</code> sejam convertidas em ligaduras tipográficas (<em>en-dash</em> / <em>em-dash</em>) pelo compilador LaTeX (#82).</li>
 <li>Incluído <code>statement/preamble.tex</code> no preâmbulo dos arquivos <code>.tex</code> gerados (enunciado e tutorial) quando o arquivo existir e tiver conteúdo (<code>has_lines</code>), adicionando <code>StatementFiles.PREAMBLE</code> (<code>ds_contest_tools/enumarate/statement_files.py</code>) e inserindo <code>\input{statement/preamble}</code> entre <code>\documentclass{...}</code> e <code>\begin{document}</code> em <code>LatexFormatter.__write_preamble()</code> (<code>ds_contest_tools/core/latex_formatter.py</code>) (#111).</li>
 </ul>
-<h2 id="161-28122026">[1.6.1] - 28/12/2026</h2>
-<h3 id="adicionado_2">Adicionado</h3>
+<h2 id="161-28122026">[1.6.1] - 28/12/2026<a class="headerlink" href="#161-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_2">Adicionado<a class="headerlink" href="#adicionado_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Adicionada no <code>AGENTS.md</code> convenção exigindo o trailer <code>Co-authored-by: Google Antigravity &lt;antigravity@google.com&gt;</code> nos commits realizados pelo agente.</li>
 </ul>
-<h2 id="160-28122026">[1.6.0] - 28/12/2026</h2>
-<h3 id="adicionado_3">Adicionado</h3>
+<h2 id="160-28122026">[1.6.0] - 28/12/2026<a class="headerlink" href="#160-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_3">Adicionado<a class="headerlink" href="#adicionado_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Cobertura informativa de limites (<code>min</code>/<code>max</code>) e <em>features</em> do validador estilo Polygon (<code>validator_overview.py</code>), passando <code>--testOverviewLogFileName</code> ao <code>bin/validator</code> durante <code>validate_inputs()</code>, exibindo tabela de cobertura no terminal/<code>tool.log</code> e seção dedicada no <code>report.html</code>, sem abortar o build quando algum limite não é atingido.</li>
 </ul>
-<h3 id="corrigido_2">Corrigido</h3>
+<h3 id="corrigido_2">Corrigido<a class="headerlink" href="#corrigido_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Corrigida a exibição das páginas de detalhe dos casos de teste (<code>test-info-*.html</code>) geradas pelo <code>report.html</code>: corrigido o caminho quebrado de <code>app.js</code> (embutido inline em <code>DOMContentLoaded</code>), codificados parâmetros de query com <code>urllib.parse.urlencode</code>, escapado o código-fonte com <code>html.escape</code> e usados os nomes reais dos arquivos de <code>input/</code> nos links.</li>
 </ul>
-<h2 id="150-28122026">[1.5.0] - 28/12/2026</h2>
-<h3 id="adicionado_4">Adicionado</h3>
+<h2 id="150-28122026">[1.5.0] - 28/12/2026<a class="headerlink" href="#150-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_4">Adicionado<a class="headerlink" href="#adicionado_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Adicionado arquivo <code>CITATION.cff</code> na raiz do repositório com Daniel Saad Nogueira Nunes (IFB) como autor principal e Matheus Loiola Pinto Curado Silva e Leonam Knupp como colaboradores, ativando o botão <em>Cite this repository</em> no GitHub.</li>
 <li>Adicionado workflow <code>.github/workflows/deploy-docs.yml</code> para publicar automaticamente a documentação MkDocs na branch <code>gh-pages</code> a cada nova tag <code>vX.Y.Z</code> (ou via <code>workflow_dispatch</code>), integrado ao disparo automático de <code>.github/workflows/tag-release.yml</code> e documentado em <code>docs/release-process.md</code>.</li>
 <li>Adicionada no <code>AGENTS.md</code> política obrigatória de revisão e atualização da documentação (<code>README.md</code>, <code>docs/</code> e sincronização de <code>docs/release-notes.md</code>) sempre que uma nova release/tag for preparada.</li>
 </ul>
-<h3 id="modificado_2">Modificado</h3>
+<h3 id="modificado_2">Modificado<a class="headerlink" href="#modificado_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Alterada a licença do projeto de MIT para <strong>GNU GPL v3 (<code>GPL-3.0-or-later</code>)</strong> em <code>LICENSE</code>, <code>pyproject.toml</code>, <code>README.md</code>, <code>docs/license.md</code> e <code>docs/documentation.md</code> (versões <code>&lt;= 1.4.0</code> já publicadas permanecem sob MIT).</li>
 <li>Revisão geral do <code>README.md</code> e da documentação em <code>docs/</code> (<code>index.md</code>, <code>installation.md</code>, <code>overview.md</code>, <code>commands.md</code>, <code>documentation.md</code> e <code>release-notes.md</code>), alinhando todas as páginas com os recursos atuais da ferramenta.</li>
 </ul>
-<h3 id="removido_1">Removido</h3>
+<h3 id="removido_1">Removido<a class="headerlink" href="#removido_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Removida a medição basal de memória da VM (<code>vm_memory_usage</code>, <code>Solution.__measure_vm_usage()</code>, <code>Solution._execute_command()</code>, <code>languages.get_vm_test_command()</code> e os assets <code>VmMemoryTest.{java,class}</code>, <code>vm_memory_test.py</code> e <code>vm_memory_test.js</code>). O monitoramento em <code>checker.py</code> e o relatório HTML em <code>util/htmlutils.py</code> agora utilizam exclusivamente o RSS real do processo, alinhado ao comportamento de juízes online.</li>
 </ul>
-<h2 id="140-28122026">[1.4.0] - 28/12/2026</h2>
-<h3 id="adicionado_5">Adicionado</h3>
+<h2 id="140-28122026">[1.4.0] - 28/12/2026<a class="headerlink" href="#140-28122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_5">Adicionado<a class="headerlink" href="#adicionado_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Testes unitários opcionais para <code>validator</code> e <code>checker</code> (<code>tests/validator/{valid,invalid}/</code> e <code>tests/checker/{ok,wa,pe,fail}/&lt;caso&gt;/{in,out[,ans]}</code>), com geração temporária de <code>ans</code> via <code>main-ac</code> (inclusive via <code>bin/interactor</code> em problemas interativos).</li>
 <li>Subcomando dedicado <code>dsct test [--validator | --checker] [--debug] &lt;problem_dir&gt;</code>.</li>
@@ -303,7 +2112,7 @@
 <li>Flag <code>--debug</code> em <code>dsct build</code> e <code>dsct test</code> para compilar em modo debug sem criar <code>bin/debug/</code>.</li>
 <li>Suporte às linguagens <strong>Kotlin</strong> (<code>.kt</code>), <strong>Rust</strong> (<code>.rs</code>), <strong>Go</strong> (<code>.go</code>), <strong>JavaScript</strong> (<code>.js</code>), <strong>Pascal</strong> (<code>.pas</code>) e <strong>Haskell</strong> (<code>.hs</code>), com medição de memória basal para Node.js (<code>vm_memory_test.js</code>) e reutilização de <code>VmMemoryTest</code> (JVM) para Kotlin.</li>
 </ul>
-<h3 id="modificado_3">Modificado</h3>
+<h3 id="modificado_3">Modificado<a class="headerlink" href="#modificado_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Layout híbrido de <code>bin/</code>: ferramentas <code>testlib</code> (<code>validator</code>, <code>checker</code>, <code>interactor</code>), <code>checker-boca</code> e geradores C++ ficam na raiz de <code>bin/</code>; soluções ficam em subdiretórios por extensão (<code>bin/cpp/</code>, <code>bin/c/</code>, <code>bin/java/</code>, <code>bin/kt/</code>, <code>bin/rs/</code>, <code>bin/go/</code>, <code>bin/pas/</code>, <code>bin/hs/</code>), permitindo arquivos com mesmo nome base e extensões diferentes.</li>
 <li><code>bin/checker-boca</code> compilado sob demanda apenas na exportação BOCA (<code>boca.py</code>, <code>contest.py</code>); fator de tempo (3×) aplicado também a <code>kt</code>.</li>
@@ -311,113 +2120,128 @@
 <li><code>init_problem()</code> cria o boilerplate de <code>input/</code>, <code>output/</code> e <code>tests/</code>; modo <em>grader</em> não cria mais <code>src/handler/</code> e isola temporários Python em <code>src/.grader_tmp/py/&lt;stem&gt;/</code>.</li>
 <li>Removida a dependência obrigatória de <code>make</code> em <code>verify_binaries()</code>.</li>
 </ul>
-<h3 id="removido_2">Removido</h3>
+<h3 id="removido_2">Removido<a class="headerlink" href="#removido_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Removido o template <code>ds_contest_tools/files/Makefile</code> (problemas antigos que ainda possuam <code>Makefile</code> continuam funcionando normalmente).</li>
 </ul>
-<h2 id="130-27122026">[1.3.0] - 27/12/2026</h2>
-<h3 id="adicionado_6">Adicionado</h3>
+<h2 id="130-27122026">[1.3.0] - 27/12/2026<a class="headerlink" href="#130-27122026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_6">Adicionado<a class="headerlink" href="#adicionado_6" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Resumo das soluções no terminal (<code>print_cli_summary</code>) ao final do build (<code>Solution</code>, <code>Expected</code>, <code>Achieved</code>, <code>Match</code>, <code>Tests</code>, <code>Max Time</code>, <code>Max Mem</code>) com cópia em texto plano no <code>tool.log</code>.</li>
 </ul>
-<h3 id="modificado_4">Modificado</h3>
+<h3 id="modificado_4">Modificado<a class="headerlink" href="#modificado_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>init_problem()</code> grava automaticamente a versão atual do pacote no campo <code>version</code> do <code>problem.json</code>.</li>
 </ul>
-<h3 id="corrigido_3">Corrigido</h3>
+<h3 id="corrigido_3">Corrigido<a class="headerlink" href="#corrigido_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Cálculo de <code>max_memory_usage</code> em <code>solution_status()</code>.</li>
 </ul>
-<h2 id="124-27122026">[1.2.4] - 27/12/2026</h2>
-<h3 id="modificado_5">Modificado</h3>
+<h2 id="124-27122026">[1.2.4] - 27/12/2026<a class="headerlink" href="#124-27122026" title="Permanent link">&para;</a></h2>
+<h3 id="modificado_5">Modificado<a class="headerlink" href="#modificado_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Atualizado o <code>testlib.h</code> embutido para a versão <code>0.9.52</code> (mantendo <code>BOCA_SUPPORT</code>).</li>
 </ul>
-<h3 id="corrigido_4">Corrigido</h3>
+<h3 id="corrigido_4">Corrigido<a class="headerlink" href="#corrigido_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Execução de problemas interativos em <code>produce_outputs()</code> e <code>run_binary()</code> via <code>os.pipe()</code>.</li>
 <li>Deadlock de interactors no <code>testlib.h</code>.</li>
 <li>Erro de serialização (<code>pickle</code>) no <code>multiprocessing</code> em Python 3.14+/3.15 (<code>Solution._execute_command</code>).</li>
 </ul>
-<h2 id="123-01122026">[1.2.3] - 01/12/2026</h2>
-<h3 id="modificado_6">Modificado</h3>
+<h2 id="123-01122026">[1.2.3] - 01/12/2026<a class="headerlink" href="#123-01122026" title="Permanent link">&para;</a></h2>
+<h3 id="modificado_6">Modificado<a class="headerlink" href="#modificado_6" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Ajustes em <code>config.py</code> para impressão de autor, evento e limites.</li>
 </ul>
-<h2 id="122-01122026">[1.2.2] - 01/12/2026</h2>
-<h3 id="modificado_7">Modificado</h3>
+<h2 id="122-01122026">[1.2.2] - 01/12/2026<a class="headerlink" href="#122-01122026" title="Permanent link">&para;</a></h2>
+<h3 id="modificado_7">Modificado<a class="headerlink" href="#modificado_7" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>pdflatex</code> em <code>pdfutils.py</code> passa a executar 2×.</li>
 <li>Comandos executados convertidos de strings para listas.</li>
 </ul>
-<h2 id="121-01122026">[1.2.1] - 01/12/2026</h2>
-<h3 id="corrigido_5">Corrigido</h3>
+<h2 id="121-01122026">[1.2.1] - 01/12/2026<a class="headerlink" href="#121-01122026" title="Permanent link">&para;</a></h2>
+<h3 id="corrigido_5">Corrigido<a class="headerlink" href="#corrigido_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Semântica de <code>multiprocessing</code> alterada de <code>fork</code> para <code>spawn</code>.</li>
 </ul>
-<h2 id="120-28112026">[1.2.0] - 28/11/2026</h2>
-<h3 id="adicionado_7">Adicionado</h3>
+<h2 id="120-28112026">[1.2.0] - 28/11/2026<a class="headerlink" href="#120-28112026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_7">Adicionado<a class="headerlink" href="#adicionado_7" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Nome padrão <code>dscontest</code> para o formato de submissão de arquivos.</li>
 <li>Formatos de PDF <code>polygon</code>, <code>atcoder</code> e <code>icpc</code>.</li>
 </ul>
-<h2 id="110-31082026">[1.1.0] - 31/08/2026</h2>
-<h3 id="adicionado_8">Adicionado</h3>
+<h2 id="110-31082026">[1.1.0] - 31/08/2026<a class="headerlink" href="#110-31082026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_8">Adicionado<a class="headerlink" href="#adicionado_8" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Opção <code>-v</code>/<code>--version</code> na CLI.</li>
 <li>Comando base alterado de <code>dscontest</code> para <code>dsct</code>.</li>
 <li>Esteira de CI/CD para publicação no PyPI e documentação do processo de lançamento.</li>
 </ul>
-<h2 id="100-30082026">[1.0.0] - 30/08/2026</h2>
-<h3 id="adicionado_9">Adicionado</h3>
+<h2 id="100-30082026">[1.0.0] - 30/08/2026<a class="headerlink" href="#100-30082026" title="Permanent link">&para;</a></h2>
+<h3 id="adicionado_9">Adicionado<a class="headerlink" href="#adicionado_9" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Publicação inicial e esteira de CI/CD para validação de PRs e publicação no PyPI.</li>
 </ul>
-              
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
             </div>
-          </div><footer>
-    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../release-process/" class="btn btn-neutral float-left" title="Processo de Lançamento"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../license/" class="btn btn-neutral float-right" title="Licença">Next <span class="icon icon-circle-arrow-right"></span></a>
-    </div>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <!-- Copyright etc -->
-  </div>
-
-  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
-</footer>
           
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
-      </div>
-
-    </section>
-
-  </div>
-
-  <div class="rst-versions" role="note" aria-label="Versions">
-  <span class="rst-current-version" data-toggle="rst-current-version">
-    
-    
-      <span><a href="../release-process/" style="color: #fcfcfc">&laquo; Previous</a></span>
-    
-    
-      <span><a href="../license/" style="color: #fcfcfc">Next &raquo;</a></span>
-    
-  </span>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
 </div>
-    <script src="../js/jquery-3.6.0.min.js"></script>
-    <script>var base_url = "..";</script>
-    <script src="../js/theme_extra.js"></script>
-    <script src="../js/theme.js"></script>
-      <script src="../search/main.js"></script>
-    <script>
-        jQuery(function () {
-            SphinxRtdTheme.Navigation.enable(true);
-        });
-    </script>
-
-</body>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "search.suggest", "search.highlight"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
 </html>
