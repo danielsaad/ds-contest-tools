@@ -4,6 +4,7 @@ nav:
   - Home: 'index.md'
   - Guia de Uso:
     - 'Visão Geral': 'overview.md'
+    - 'Fluxo de Execução': 'workflow.md'
     - 'Instalação': 'installation.md'
     - 'Comandos': 'commands.md'
     - 'Configuração (problem.json)': 'problem-json.md'
