@@ -161,6 +161,7 @@ def discover_targets(
     has_testlib = os.path.isfile(testlib_path)
 
     grader_cpp = os.path.join(src_dir, 'grader.cpp')
+    has_grader_h = os.path.isfile(os.path.join(src_dir, 'grader.h'))
     grader_headers = sorted(
         os.path.join(src_dir, f) for f in src_files
         if f.endswith('.h') and f != 'testlib.h'
@@ -217,8 +218,9 @@ def discover_targets(
 
             sol_obj = os.path.join(intermediate_dir, f'{stem}.o')
             grader_obj = os.path.join(intermediate_dir, 'grader.o')
+            auto_inc = ('-include', 'grader.h') if has_grader_h else ()
             pre_cmds = (
-                (c_spec.compiler, *c_compile_flags, '-I', src_dir, '-c', src_path, '-o', sol_obj),
+                (c_spec.compiler, *c_compile_flags, '-I', src_dir, *auto_inc, '-c', src_path, '-o', sol_obj),
                 (cpp_spec.compiler, *cpp_compile_flags, '-I', src_dir, '-c', grader_cpp, '-o', grader_obj),
             )
             cmd = [cpp_spec.compiler, sol_obj, grader_obj, '-o', output_path, *linker_flags]
@@ -233,6 +235,8 @@ def discover_targets(
                 include_dirs=include_dirs,
                 intermediate_dir=intermediate_dir,
             )
+            if is_grader_solution and has_grader_h:
+                cmd.extend(['-include', 'grader.h'])
         key = os.path.relpath(output_path, problem_dir)
         targets.append(
             BuildTarget(

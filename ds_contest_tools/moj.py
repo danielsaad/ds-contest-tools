@@ -122,9 +122,10 @@ def _render_cpp_grader_compile_sh(src_dir: str) -> str:
     ]
     for header in headers:
         lines.append(_b64_write_cmd(f'/tmp/rwdir/{header}', os.path.join(src_dir, header)))
+    auto_inc = ' -include grader.h' if 'grader.h' in headers else ''
     lines.extend([
         '',
-        'g++ -lm -O2 -static -std=gnu++20 -I/tmp/rwdir *.cpp -o main -lm',
+        f'g++ -lm -O2 -static -std=gnu++20 -I/tmp/rwdir{auto_inc} *.cpp -o main -lm',
         'echo BIN=main',
         '',
     ])
@@ -146,11 +147,12 @@ def _render_c_grader_compile_sh(src_dir: str) -> str:
     ]
     for header in headers:
         lines.append(_b64_write_cmd(f'/tmp/rwdir/{header}', os.path.join(src_dir, header)))
+    auto_inc = ' -include grader.h' if 'grader.h' in headers else ''
     lines.extend([
         '',
         'STU=$(ls *.c 2>/dev/null | grep -v \'^__judge\' | head -1 || true)',
         '[[ -n "$STU" ]] || { echo "Nenhuma solucao .c encontrada" >&2; exit 1; }',
-        'gcc -O2 -I/tmp/rwdir -c "$STU" -o __judge_sol.o',
+        f'gcc -O2 -I/tmp/rwdir{auto_inc} -c "$STU" -o __judge_sol.o',
         'g++ -O2 -std=gnu++20 -I/tmp/rwdir -c __judge_grader.cpp -o __judge_grader.o',
         'g++ -O2 -static __judge_sol.o __judge_grader.o -o main -lm',
         'echo BIN=main',

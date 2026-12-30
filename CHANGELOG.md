@@ -51,6 +51,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Adicionado
+
+- Adicionada a flag `-include grader.h` automaticamente na compilação de soluções `grader` em C e C++ (quando `src/grader.h` existe) tanto no `dsct build` (`ds_contest_tools/compiler.py`) quanto nos `compile.sh` gerados para o MOJ (`ds_contest_tools/moj.py`), além de *include guards* e `extern "C"` no template `ds_contest_tools/files/src/grader.h`.
+
 ## [2.2.0] - 30/12/2026
 
 ### Adicionado
