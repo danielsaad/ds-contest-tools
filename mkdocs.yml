@@ -7,6 +7,7 @@ nav:
     - 'Instalação': 'installation.md'
     - 'Comandos': 'commands.md'
     - 'Configuração (problem.json)': 'problem-json.md'
+    - 'Problemas Grader': 'grader-guide.md'
   - Sobre:
     - 'Contribuindo': 'contributing.md'
     - 'Diretrizes de Pull Requests': 'pull-requests.md'
