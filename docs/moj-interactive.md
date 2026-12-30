@@ -2,6 +2,8 @@
 
 Este documento registra as decisões de arquitetura tomadas para suportar a exportação de problemas interativos baseados em `testlib.h` (`src/interactor.cpp`) do `dsct` para o formato **MOJ** (`mojtools/interactive`).
 
+Para um exemplo completo passo a passo (busca binária contínua com `interactor.cpp` + `checker.cpp` usando `doubleCompare`), veja o [Guia Passo a Passo: Criando um Problema Interativo](interactive-guide.md).
+
 ---
 
 ## 1. Diferença de Arquitetura: `dsct` vs MOJ
