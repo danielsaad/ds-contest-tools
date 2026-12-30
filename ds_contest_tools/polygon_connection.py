@@ -16,6 +16,7 @@ import requests
 
 from .config import custom_key
 from .util.jsonutils import parse_json, write_to_json
+from .util.utils import resolve_secrets_path
 from .logger import debug_log, error_log, info_log
 from .metadata import Paths
 from .util.utils import convert_to_bytes, verify_path
@@ -36,8 +37,7 @@ def submit_requests_list(requests_list: List[tuple], problem_id: str) -> None:
         problem_id: ID of the Polygon problem.
     """
     info_log('Submitting requests to Polygon')
-    tool_path: str = os.path.dirname(os.path.abspath(__file__))
-    keys: dict = parse_json(os.path.join(tool_path, 'secrets.json'))
+    keys: dict = parse_json(resolve_secrets_path())
 
     conn = requests.Session()
     for method, params in requests_list:
@@ -62,8 +62,7 @@ def submit_concurrent_testcases(problem_id: int, requests: List[Tuple[str, dict]
     method = 'problem.saveTest'
 
     # Get the API keys
-    tool_path = os.path.dirname(os.path.abspath(__file__))
-    keys = parse_json(os.path.join(tool_path, 'secrets.json'))
+    keys = parse_json(resolve_secrets_path())
     with multiprocessing.Manager() as manager:
         # Start queue to print the requests in order
         q = manager.Queue()
@@ -322,8 +321,7 @@ def make_api_request(method: str, parameters: dict, problem_id: str) -> bytes:
     Returns:
         The response content, as bytes.
     """
-    tool_path = os.path.dirname(os.path.abspath(__file__))
-    keys = parse_json(os.path.join(tool_path, 'secrets.json'))
+    keys = parse_json(resolve_secrets_path())
 
     request_params = add_auth_parameters(
         method, parameters, problem_id, keys['apikey'], keys['secret'])

@@ -63,6 +63,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Modificado
 
+- Migrado o armazenamento das chaves da API do Polygon (`secrets.json`) para `~/.config/ds-contest-tools/secrets.json` (respeitando `XDG_CONFIG_HOME`, com permissões `0700`/`0600`) em `ds_contest_tools/util/utils.py`, `ds_contest_tools/parsers/set_keys.py`, `ds_contest_tools/parsers/convert.py` e `ds_contest_tools/polygon_connection.py`, mantendo fallback de leitura para o caminho legado dentro do pacote.
+
+### Modificado
+
 - Adicionado o e-mail de contato de Leonam Knupp (`leonamknupp@hotmail.com`) na seção **Suporte e assistência** e o comando `update` na lista de comandos de `docs/index.md`.
 
 ## [2.1.0] - 29/12/2026

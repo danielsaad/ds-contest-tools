@@ -2,6 +2,7 @@ from typing import Union
 
 from ..boca import boca_pack
 from ..util.jsonutils import parse_json
+from ..util.utils import resolve_secrets_path
 from ..metadata import Paths
 from ..polygon_converter import get_polygon_problem
 from ..polygon_submitter import send_to_polygon
@@ -10,13 +11,8 @@ from .common import *
 from ..moj import convert_to_moj
 
 def verify_polygon_keys() -> None:
-    """Check if the Polygon API keys file has been created and is accessible.
-
-    The function checks whether the `secrets.json` file that contains the 
-    Polygon API keys exists in the directory of this script.
-    """
-    tool_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    secrets_path = os.path.join(tool_path, 'secrets.json')
+    """Check if the Polygon API keys file has been created and is accessible."""
+    secrets_path = resolve_secrets_path()
 
     if not os.path.exists(secrets_path):
         error_log("Keys are not defined. Use 'set_keys' to define it.")

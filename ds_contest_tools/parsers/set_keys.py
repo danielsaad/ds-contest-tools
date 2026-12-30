@@ -1,6 +1,7 @@
 from getpass import getpass
 
 from ..util.jsonutils import write_to_json
+from ..util.utils import get_secrets_path
 from .common import *
 
 
@@ -16,9 +17,13 @@ def process_set_keys() -> None:
         'apikey': api_key,
         'secret': secret
     }
-    write_to_json(os.path.join(os.path.dirname(os.path.dirname(
-        os.path.abspath(__file__))), 'secrets.json'), keys)
-    info_log('Keys saved. They are stored locally in the tool directory.')
+    secrets_path = get_secrets_path()
+    secrets_dir = os.path.dirname(secrets_path)
+    os.makedirs(secrets_dir, exist_ok=True)
+    os.chmod(secrets_dir, 0o700)
+    write_to_json(secrets_path, keys)
+    os.chmod(secrets_path, 0o600)
+    info_log(f'Keys saved to {secrets_path}.')
 
 
 def add_parser(subparsers) -> None:
