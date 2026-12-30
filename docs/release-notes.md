@@ -4,6 +4,26 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.2.0] - 30/12/2026
+
+### Adicionado
+
+- Adicionado guia passo a passo para criação e formatação de problemas interativos em `docs/interactive-guide.md` (exemplo de busca binária contínua separando `src/interactor.cpp` e `src/checker.cpp` com `doubleCompare`, além de soluções `ac.cpp`, `ac.c` e `ac.py`) e linkado no `mkdocs.yml` e em `docs/moj-interactive.md`.
+- Adicionado guia passo a passo para criação e formatação de problemas `grader` em `docs/grader-guide.md` (exemplo completo de soma de dois números com `src/grader.h`, `extern "C"`, `src/grader.cpp`, `src/ac.cpp`, `src/ac.c`, `src/main.py` e `src/ac.py`) e linkado no `mkdocs.yml` e em `docs/moj-grader.md`.
+- Suporte à exportação de problemas `grader` (`problem.grader = true`, submissão de função) em `dsct convert_to moj`: gera diretamente `scripts/{c,cpp,py}/compile.sh` (`0o755`) com `grader.cpp`, headers locais (exceto `testlib.h`) e `main.py` embutidos via base64 (`adjust_grader()` em `ds_contest_tools/moj.py`), infere `FUNCTION_LANGS` das soluções AC quando `moj.function_langs` não está definido, emite `SAMPLE=no` automaticamente quando `build.io_samples == 0` e `moj.sample` está omitido, aborta em `interactive + grader` ou ausência de `grader.cpp`/`main.py`, e preserva `scripts/compare.sh` (`moj checker`). Documentação de decisões em `docs/moj-grader.md` (incluindo Java/Rust fora do escopo por enquanto).
+- Suporte à exportação de problemas interativos (`problem.interactive = true`) em `dsct convert_to moj`: gera um `arbitro.cpp` autocontido (`testlib.h` inlineado + `src/interactor.cpp` + wrapper `fork()`/`SIGPIPE` em `ds_contest_tools/files/moj/arbitro_wrapper.cpp`) via `build_moj_arbitro_source()` e `adjust_interactor()` em `ds_contest_tools/moj.py`, invocando `moj interactive` e preservando o comparador de `src/checker.cpp` com `--keep-compare` quando `tout` é gravado. Documentação de arquitetura e decisões adicionada em `docs/moj-interactive.md`.
+- Configurado automaticamente o limite de *stack* (`RLIMIT_STACK`) dos processos de execução durante o `dsct build` para o valor de `problem.memory_limit_mb` do `problem.json` (`make_stack_limit_preexec()` em `ds_contest_tools/util/utils.py`, aplicado em `produce_outputs()` em `toolchain.py` e `run_binary()` em `checker.py`, respeitando o *hard limit* do sistema quando finito).
+
+### Modificado
+
+- Migrado o armazenamento das chaves da API do Polygon (`secrets.json`) para `~/.config/ds-contest-tools/secrets.json` (respeitando `XDG_CONFIG_HOME`, com permissões `0700`/`0600`) em `ds_contest_tools/util/utils.py`, `ds_contest_tools/parsers/set_keys.py`, `ds_contest_tools/parsers/convert.py` e `ds_contest_tools/polygon_connection.py`, mantendo fallback de leitura para o caminho legado dentro do pacote.
+- Adicionado o e-mail de contato de Leonam Knupp (`leonamknupp@hotmail.com`) na seção **Suporte e assistência** e o comando `update` na lista de comandos de `docs/index.md`.
+
+### Corrigido
+
+- Ajustadas as permissões de `scripts/compare.sh` e `scripts/compare_checker.sh` gerados por `_wrap_compare_for_interactive()` (`ds_contest_tools/moj.py`) de `0o700` para `0o755`, alinhando com o padrão dos pacotes MOJ (`-rwxr-xr-x`).
+- Declarado `[tool.setuptools.packages.find]` com `include = ["ds_contest_tools*"]` no `pyproject.toml`, corrigindo erro de *flat-layout discovery* ao executar `pip install -e .` quando há diretórios locais extras na raiz do repositório.
+
 ## [2.1.0] - 29/12/2026
 
 ### Adicionado
