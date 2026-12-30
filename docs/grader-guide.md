@@ -84,10 +84,12 @@ int main() {
 
 ## 4. Escreva as soluções do autor (C++ e C)
 
+Tanto o `dsct build` quanto os `compile.sh` gerados para o MOJ passam `-include grader.h` automaticamente ao compilar soluções em C e C++ (quando `src/grader.h` existe), então **incluir `#include "grader.h"` na solução é opcional** — desde que `grader.h` mantenha os *include guards* (`#ifndef GRADER_H ... #endif`).
+
 ### `src/ac.cpp` (somente a função)
 
 ```cpp
-#include "grader.h"
+#include "grader.h" // opcional com -include grader.h
 
 int soma(int a, int b) {
     return a + b;
@@ -97,7 +99,7 @@ int soma(int a, int b) {
 ### `src/ac.c` (somente a função)
 
 ```c
-#include "grader.h"
+#include "grader.h" // opcional com -include grader.h
 
 int soma(int a, int b) {
     return a + b;
