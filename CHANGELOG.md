@@ -55,6 +55,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- Suporte à exportação de problemas interativos (`problem.interactive = true`) em `dsct convert_to moj`: gera um `arbitro.cpp` autocontido (`testlib.h` inlineado + `src/interactor.cpp` + wrapper `fork()`/`SIGPIPE` em `ds_contest_tools/files/moj/arbitro_wrapper.cpp`) via `build_moj_arbitro_source()` e `adjust_interactor()` em `ds_contest_tools/moj.py`, invocando `moj interactive` e preservando o comparador de `src/checker.cpp` com `--keep-compare` quando `tout` é gravado. Documentação de arquitetura e decisões adicionada em `docs/moj-interactive.md`.
 - Configurado automaticamente o limite de *stack* (`RLIMIT_STACK`) dos processos de execução durante o `dsct build` para o valor de `problem.memory_limit_mb` do `problem.json` (`make_stack_limit_preexec()` em `ds_contest_tools/util/utils.py`, aplicado em `produce_outputs()` em `toolchain.py` e `run_binary()` em `checker.py`, respeitando o *hard limit* do sistema quando finito).
 
 ### Corrigido

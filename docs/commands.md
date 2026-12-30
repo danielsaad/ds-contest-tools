@@ -124,7 +124,7 @@ Converte um problema para um dos formatos suportados:
 - **`boca`**: Gera o pacote compactado `.zip` pronto para importação no BOCA (compilando `bin/checker-boca` sob demanda para problemas não-interativos).
 - **`polygon`**: Envia o problema para o Polygon via API (atualizando metadados, enunciado, arquivos-fonte, soluções, casos de teste e script gerador).
 - **`sqtpm`**: Exporta o problema no formato SQTPM em um novo diretório.
-- **`moj`**: Exporta o problema no formato MOJ (gera `docs/enunciado.md` via `pandoc` com filtro Lua embutido, `conf` a partir da seção `moj` do `problem.json`, testes sem duplicação de `sample*`, adapta `src/checker.cpp` via CLI `moj` e cria/atualiza `.moj-id`). Requer `pandoc` no `PATH` e a CLI `moj` (resolvida por `--moj-bin` > `MOJ_BIN` > `PATH`).
+- **`moj`**: Exporta o problema no formato MOJ (gera `docs/enunciado.md` via `pandoc` com filtro Lua embutido, `conf` a partir da seção `moj` do `problem.json`, testes sem duplicação de `sample*`, adapta `src/checker.cpp` via CLI `moj`, empacota `src/interactor.cpp` para problemas interativos via `moj interactive` preservando o checker com `--keep-compare` e cria/atualiza `.moj-id`). Requer `pandoc` no `PATH` e a CLI `moj` (resolvida por `--moj-bin` > `MOJ_BIN` > `PATH`). Veja os detalhes em [Problemas Interativos no MOJ](moj-interactive.md).
 
 Uso: `dsct convert_to [-o <diretorio_ou_id>] [-m] [--moj-bin <caminho>] {boca,polygon,sqtpm,moj} <problem_dir>`
 
