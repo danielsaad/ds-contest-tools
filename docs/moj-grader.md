@@ -2,6 +2,8 @@
 
 Este documento registra as decisões de arquitetura tomadas para exportar problemas `grader` (`problem.grader = true`) do `dsct` para o formato de **submissão de função** do **MOJ** (`scripts/<lang>/compile.sh` + `FUNCTION_LANGS` no `conf`).
 
+Para um exemplo completo passo a passo (C++, C com `extern "C"` e Python), veja o [Guia Passo a Passo: Criando um Problema `grader`](grader-guide.md).
+
 ---
 
 ## 1. Diferença de Arquitetura: `dsct` vs MOJ
