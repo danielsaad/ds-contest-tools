@@ -152,7 +152,7 @@ Opções:
 
 ## `set_keys`
 
-Configura e armazena localmente as chaves de API do Polygon (`api_key` e `secret_key`) usadas nos comandos `convert_to polygon` e `convert_from polygon`.
+Configura e armazena localmente as chaves de API do Polygon (`api_key` e `secret_key`) em `~/.config/ds-contest-tools/secrets.json` (respeitando `XDG_CONFIG_HOME`, com permissões `0700`/`0600`), usadas nos comandos `convert_to polygon` e `convert_from polygon`.
 
 Uso: `dsct set_keys`
 

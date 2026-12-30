@@ -9,6 +9,7 @@ Com ela você pode estruturar problemas (comuns, com *grader* ou interativos), v
 - [Visão Geral](overview.md) — pré-requisitos, linguagens suportadas, tipos de problemas, estrutura do `problem.json` e testes unitários.
 - [Instalação](installation.md) — instalação via `pip`, execução direta do repositório e instalação a partir do código-fonte.
 - [Comandos](commands.md) — referência completa de `init`, `build`, `test`, `contest`, `convert_to`, `convert_from`, `set_keys`, `clean` e `update`.
+- [Problemas Grader](grader-guide.md) e [Problemas Interativos](interactive-guide.md) — guias passo a passo com exemplos completos em C++, C e Python.
 - [Notas de versão](release-notes.md) — histórico de mudanças de cada lançamento.
 - [Documentação Técnica](documentation.md) — arquitetura dos diretórios, módulos e parsers.
 - [Contribuindo](contributing.md), [Diretrizes de Pull Requests](pull-requests.md) e [Processo de Lançamento](release-process.md).
