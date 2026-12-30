@@ -126,12 +126,16 @@ class LatexFormatter:
         self.f_out.write(latex_command)
 
     def __write_input(self) -> None:
+        if not has_lines(self.statement_folder, StatementFiles.INPUT):
+            return
         self.f_out.write("\\Entrada\n\n")
         latex_command: str = self.__get_latex_input(
             self.statement_folder, StatementFiles.INPUT.file_name)
         self.f_out.write(latex_command)
 
     def __write_output(self) -> None:
+        if not has_lines(self.statement_folder, StatementFiles.OUTPUT):
+            return
         self.f_out.write("\n\n\\Saida\n")
         latex_command: str = self.__get_latex_input(
             self.statement_folder, StatementFiles.OUTPUT.file_name)
@@ -165,6 +169,9 @@ class LatexFormatter:
 
         in_list = get_io(input_folder, self.problem_metadata)
         out_list = get_io(output_folder, self.problem_metadata)
+
+        if not in_list and not out_list:
+            return
 
         # Escapa '-' como '{-}' para impedir ligaduras do TeX ('--' -> en-dash,
         # '---' -> em-dash) em fontes T1/monoespaçadas sem afetar \seqsplit.
