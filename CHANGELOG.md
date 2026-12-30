@@ -55,9 +55,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- Suporte à exportação de problemas interativos (`problem.interactive = true`) em `dsct convert_to moj`: gera um `arbitro.cpp` autocontido (`testlib.h` inlineado + `src/interactor.cpp` + wrapper `fork()`/`SIGPIPE` em `ds_contest_tools/files/moj/arbitro_wrapper.cpp`) via `build_moj_arbitro_source()` e `adjust_interactor()` em `ds_contest_tools/moj.py`, invocando `moj interactive` e preservando o comparador de `src/checker.cpp` com `--keep-compare` quando `tout` é gravado. Documentação de arquitetura e decisões adicionada em `docs/moj-interactive.md`.
 - Configurado automaticamente o limite de *stack* (`RLIMIT_STACK`) dos processos de execução durante o `dsct build` para o valor de `problem.memory_limit_mb` do `problem.json` (`make_stack_limit_preexec()` em `ds_contest_tools/util/utils.py`, aplicado em `produce_outputs()` em `toolchain.py` e `run_binary()` em `checker.py`, respeitando o *hard limit* do sistema quando finito).
 
 ### Corrigido
+
+- Ajustadas as permissões de `scripts/compare.sh` e `scripts/compare_checker.sh` gerados por `_wrap_compare_for_interactive()` (`ds_contest_tools/moj.py`) de `0o700` para `0o755`, alinhando com o padrão dos pacotes MOJ (`-rwxr-xr-x`).
 
 - Declarado `[tool.setuptools.packages.find]` com `include = ["ds_contest_tools*"]` no `pyproject.toml`, corrigindo erro de *flat-layout discovery* ao executar `pip install -e .` quando há diretórios locais extras na raiz do repositório.
 
