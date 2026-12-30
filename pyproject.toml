@@ -35,6 +35,9 @@ dsct = "ds_contest_tools:main"
 repository = "https://github.com/danielsaad/ds-contest-tools/"
 documentation = "https://danielsaad.com/ds-contest-tools/"
 
+[tool.setuptools.packages.find]
+include = ["ds_contest_tools*"]
+
 [tool.setuptools_scm]
 tag_regex = "^v(?P<version>.*)$"
 write_to = "ds_contest_tools/_version.py"

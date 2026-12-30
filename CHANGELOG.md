@@ -57,6 +57,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Configurado automaticamente o limite de *stack* (`RLIMIT_STACK`) dos processos de execução durante o `dsct build` para o valor de `problem.memory_limit_mb` do `problem.json` (`make_stack_limit_preexec()` em `ds_contest_tools/util/utils.py`, aplicado em `produce_outputs()` em `toolchain.py` e `run_binary()` em `checker.py`, respeitando o *hard limit* do sistema quando finito).
 
+### Corrigido
+
+- Declarado `[tool.setuptools.packages.find]` com `include = ["ds_contest_tools*"]` no `pyproject.toml`, corrigindo erro de *flat-layout discovery* ao executar `pip install -e .` quando há diretórios locais extras na raiz do repositório.
+
 ### Modificado
 
 - Adicionado o e-mail de contato de Leonam Knupp (`leonamknupp@hotmail.com`) na seção **Suporte e assistência** e o comando `update` na lista de comandos de `docs/index.md`.
