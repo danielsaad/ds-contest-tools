@@ -246,3 +246,22 @@ def make_stack_limit_preexec(memory_limit_bytes: float):
             pass
 
     return _set_stack_limit
+
+
+def get_secrets_path() -> str:
+    """Return the XDG user config path for Polygon API credentials."""
+    config_root = os.environ.get('XDG_CONFIG_HOME') or os.path.join(
+        os.path.expanduser('~'), '.config')
+    return os.path.join(config_root, 'ds-contest-tools', 'secrets.json')
+
+
+def resolve_secrets_path() -> str:
+    """Return the active secrets.json path, falling back to the legacy package path."""
+    xdg_path = get_secrets_path()
+    if os.path.exists(xdg_path):
+        return xdg_path
+    legacy_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'secrets.json')
+    if os.path.exists(legacy_path):
+        return legacy_path
+    return xdg_path
