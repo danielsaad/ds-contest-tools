@@ -18,7 +18,8 @@ from .unit_tests import (print_unit_test_summary, run_checker_tests,
                          run_validator_tests)
 from .validator_overview import ValidatorOverview, print_validator_overview_cli
 from .util.utils import (check_problem_metadata, check_subprocess_output,
-                         copy_files, get_io_samples, verify_path)
+                         copy_files, get_io_samples, make_stack_limit_preexec,
+                         verify_path)
 
 from ds_contest_tools.models.problem import Problem
 from ds_contest_tools.models.solution import Solution
@@ -406,6 +407,7 @@ def produce_outputs(problem_obj: Problem, problem_metadata: dict) -> None:
         problem_metadata["solutions"]["main_ac"], 'main_ac', problem_obj.problem_dir)
     base_command = identify_language(main_solution)
     interactive = problem_metadata["problem"]["interactive"]
+    stack_limit_fn = make_stack_limit_preexec(problem_obj.memory_limit)
 
     # Create FIFO to run the interactive problem
     if interactive:
@@ -431,11 +433,13 @@ def produce_outputs(problem_obj: Problem, problem_metadata: dict) -> None:
                 '>', shlex.quote(tmp_fifo),
             ]
             p = subprocess.run(
-                ' '.join(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+                ' '.join(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True,
+                preexec_fn=stack_limit_fn)
         else:
             with open(inf_path, 'r') as inf, open(ouf_path, 'w') as ouf:
                 p = subprocess.run(base_command, stdin=inf,
-                                   stdout=ouf, stderr=subprocess.PIPE)
+                                   stdout=ouf, stderr=subprocess.PIPE,
+                                   preexec_fn=stack_limit_fn)
         check_subprocess_output(
             p, f"Generation of output failed for input {fname}")
 
