@@ -19,6 +19,7 @@ from ds_contest_tools.models.solution import Solution
 from ds_contest_tools.models.statistics import Statistic
 from ds_contest_tools.models.tests import Test
 from ds_contest_tools.util.fileutils import check_interactive_problem
+from ds_contest_tools.util.utils import make_stack_limit_preexec
 
 
 def run_binary(problem_obj: Problem, solution: Solution, input_files: list, output_dict, pids: Queue,
@@ -39,6 +40,7 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
     ans_folder = os.path.join(problem_obj.problem_dir, 'output')
     interactive: bool = check_interactive_problem(problem_obj.problem_dir)
     interactor_bin: str = os.path.join(problem_obj.problem_dir, 'bin', 'interactor')
+    stack_limit_fn = make_stack_limit_preexec(problem_obj.memory_limit)
 
     conn_sender, con_recv = Pipe()
     for i in range(begin, len(input_files), pace):
@@ -59,10 +61,12 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
             s_r, i_w = os.pipe()
             interactor_proc = subprocess.Popen(
                 [interactor_bin, fname_in, fname_out],
-                stdin=i_r, stdout=i_w, stderr=subprocess.PIPE, text=True)
+                stdin=i_r, stdout=i_w, stderr=subprocess.PIPE, text=True,
+                preexec_fn=stack_limit_fn)
             p = subprocess.Popen(
                 solution.exec_args,
-                stdin=s_r, stdout=s_w, stderr=subprocess.PIPE, text=True)
+                stdin=s_r, stdout=s_w, stderr=subprocess.PIPE, text=True,
+                preexec_fn=stack_limit_fn)
             os.close(i_r)
             os.close(s_w)
             os.close(s_r)
@@ -92,7 +96,8 @@ def run_binary(problem_obj: Problem, solution: Solution, input_files: list, outp
         else:
             with open(fname_in, 'r') as inf, open(fname_out, 'w') as ouf:
                 p = subprocess.Popen(solution.exec_args,
-                                     stdin=inf, stdout=ouf, stderr=subprocess.PIPE, text=True)
+                                     stdin=inf, stdout=ouf, stderr=subprocess.PIPE, text=True,
+                                     preexec_fn=stack_limit_fn)
                 pids.put([p.pid, conn_sender])
                 try:
                     _, stderr = p.communicate(

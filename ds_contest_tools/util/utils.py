@@ -5,6 +5,11 @@ from operator import mod
 from subprocess import CompletedProcess
 from typing import Optional, Union
 
+try:
+    import resource
+except ImportError:  # pragma: no cover - non-Unix fallback
+    resource = None
+
 from ..logger import convert_to_string, debug_log, error_log, setup_logger
 from ..metadata import Paths
 
@@ -220,3 +225,24 @@ def copy_files(src_dir: str, dest_dir: str, files: list):
     os.makedirs(dest_dir, exist_ok=True)
     for file in files:
         shutil.copy2(os.path.join(src_dir, file), os.path.join(dest_dir, file))
+
+
+def make_stack_limit_preexec(memory_limit_bytes: float):
+    """Build a subprocess preexec_fn that sets RLIMIT_STACK to memory_limit_bytes.
+
+    Clamps to the process hard limit when the hard limit is finite.
+    Returns None on platforms without the `resource` module or non-positive limits.
+    """
+    limit = int(memory_limit_bytes)
+    if resource is None or limit <= 0:
+        return None
+
+    def _set_stack_limit() -> None:
+        try:
+            _, hard = resource.getrlimit(resource.RLIMIT_STACK)
+            target = limit if hard == resource.RLIM_INFINITY else min(limit, hard)
+            resource.setrlimit(resource.RLIMIT_STACK, (target, hard))
+        except (OSError, ValueError):
+            pass
+
+    return _set_stack_limit
