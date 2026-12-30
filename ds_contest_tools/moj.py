@@ -463,7 +463,7 @@ class moj_converter:
         compare_path = os.path.join(scripts_dir, 'compare.sh')
         checker_compare_path = os.path.join(scripts_dir, 'compare_checker.sh')
         shutil.move(compare_path, checker_compare_path)
-        os.chmod(checker_compare_path, 0o700)
+        os.chmod(checker_compare_path, 0o755)
 
         wrapper = (
             '#!/bin/bash\n'
@@ -491,7 +491,7 @@ class moj_converter:
         )
         with open(compare_path, 'w', encoding='utf-8') as f:
             f.write(wrapper)
-        os.chmod(compare_path, 0o700)
+        os.chmod(compare_path, 0o755)
 
     def adjust_interactor(self) -> None:
         """Wrap src/interactor.cpp for MOJ and install it using the MOJ CLI."""

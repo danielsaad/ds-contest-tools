@@ -60,6 +60,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
+- Ajustadas as permissões de `scripts/compare.sh` e `scripts/compare_checker.sh` gerados por `_wrap_compare_for_interactive()` (`ds_contest_tools/moj.py`) de `0o700` para `0o755`, alinhando com o padrão dos pacotes MOJ (`-rwxr-xr-x`).
+
 - Declarado `[tool.setuptools.packages.find]` com `include = ["ds_contest_tools*"]` no `pyproject.toml`, corrigindo erro de *flat-layout discovery* ao executar `pip install -e .` quando há diretórios locais extras na raiz do repositório.
 
 ### Modificado
