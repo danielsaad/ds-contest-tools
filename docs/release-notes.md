@@ -4,6 +4,16 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.3.0] - 31/12/2026
+
+### Adicionado
+
+- Adicionada a página `docs/workflow.md` explicando o fluxo interno de `dsct init`, `dsct test` e `dsct build` (ordem de geração de `input/` com `tests/manual/samples/`, `src/script.sh` e `tests/manual/hidden/`, `output/`, `bin/`, cache incremental e tabela de pastas fonte vs geradas), linkada em `mkdocs.yml` e `docs/index.md`.
+
+### Modificado
+
+- Renomeada a seção de configuração do MOJ no schema de `problem.json` (`ds_contest_tools/files/problem.json`, `ds_contest_tools/moj.py` e documentação) de `moj` para `moj_config`, alinhando com `polygon_config` e `boca_config`.
+
 ## [2.2.1] - 30/12/2026
 
 ### Adicionado
