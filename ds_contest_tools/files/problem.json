@@ -73,7 +73,7 @@
         "maximum_memory_mb": 512,
         "maximum_output_size_kb": 24096
     },
-    "moj": {
+    "moj_config": {
         "calibra_factor": 2.0,
         "allow_parallel_test": true,
         "ulimits": {

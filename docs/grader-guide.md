@@ -166,8 +166,8 @@ Principais campos para este exemplo:
 }
 ```
 
-- `"io_samples": 0` é comum em problemas `grader`. Na exportação para o MOJ, isso também gera `SAMPLE=no` automaticamente no `conf` (a menos que você defina `"moj": { "sample": true }`).
-- As linguagens liberadas em `FUNCTION_LANGS` no MOJ são inferidas automaticamente de `main_ac` + `alternative_ac` (neste caso: `c,cpp,py`), a menos que você defina `"moj": { "function_langs": [...] }` explicitamente.
+- `"io_samples": 0` é comum em problemas `grader`. Na exportação para o MOJ, isso também gera `SAMPLE=no` automaticamente no `conf` (a menos que você defina `"moj_config": { "sample": true }`).
+- As linguagens liberadas em `FUNCTION_LANGS` no MOJ são inferidas automaticamente de `main_ac` + `alternative_ac` (neste caso: `c,cpp,py`), a menos que você defina `"moj_config": { "function_langs": [...] }` explicitamente.
 
 ---
 

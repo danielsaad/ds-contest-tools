@@ -15,7 +15,7 @@ Para guias detalhados e referência completa de comandos, acesse a [documentaç�
 - [Principais funcionalidades](#principais-funcionalidades)
 - [Formato do pacote (estrutura de pastas)](#formato-do-pacote-estrutura-de-pastas)
 - [Configuração (`problem.json`)](#configuração-problemjson)
-  - [`version`](#version) · [`problem`](#problem) · [`author`](#author) · [`build`](#build) · [`solutions`](#solutions) · [`polygon_config`](#polygon_config) · [`boca_config`](#boca_config) · [`moj`](#moj-seção-opcional)
+  - [`version`](#version) · [`problem`](#problem) · [`author`](#author) · [`build`](#build) · [`solutions`](#solutions) · [`polygon_config`](#polygon_config) · [`boca_config`](#boca_config) · [`moj_config`](#moj_config-seção-opcional)
 - [Fluxo de trabalho](#fluxo-de-trabalho)
 - [Pré-requisitos](#pré-requisitos)
 - [Instalação](#instalação)
@@ -176,11 +176,11 @@ Mapeamento de veredictos esperados para nomes de arquivos em `src/` (chaves em `
 | `boca_config.maximum_memory_mb` | `int \| null` | `512` | Limite máximo de memória em MB (fallback `512`). |
 | `boca_config.maximum_output_size_kb` | `int \| null` | `24096` | Tamanho máximo de saída em KB (fallback `4096` se `null`). |
 
-### `moj` (seção opcional)
+### `moj_config` (seção opcional)
 
-Configuração opcional usada na geração do arquivo `conf` em `dsct convert_to moj`. Sem a seção `"moj"`, apenas `MEMLIMITMB=<problem.memory_limit_mb>` é emitido. No template padrão do `dsct init`, são incluídos `calibra_factor: 2.0`, `allow_parallel_test: true` e `ulimits: { "u": 10000 }`.
+Configuração opcional usada na geração do arquivo `conf` em `dsct convert_to moj`. Sem a seção `"moj_config"`, apenas `MEMLIMITMB=<problem.memory_limit_mb>` é emitido. No template padrão do `dsct init`, são incluídos `calibra_factor: 2.0`, `allow_parallel_test: true` e `ulimits: { "u": 10000 }`.
 
-| Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
+| Campo em `moj_config` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
 | `memory_limit_mb` | `MEMLIMITMB` | `int \| null` | `>= 1` (fallback: `problem.memory_limit_mb`). |
 | `stack_limit_mb` | `STACKLIMITMB` | `int \| null` | `>= 1` (MB; default MOJ: `128`). |
