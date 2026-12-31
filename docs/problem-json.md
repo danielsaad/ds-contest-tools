@@ -110,16 +110,16 @@ Configuração utilizada na exportação para o BOCA (`dsct convert_to boca`).
 
 ---
 
-## `moj`
+## `moj_config`
 
 Configuração opcional utilizada na geração do arquivo `conf` em `dsct convert_to moj` (conforme a seção `conf` de [`PACOTE.html`](https://moj.naquadah.com.br/docs/PACOTE.html)).
 
-A seção inteira é opcional: problemas sem `"moj"` geram apenas `MEMLIMITMB=<problem.memory_limit_mb>`. Todos os valores são validados antes de serem escritos no `conf` (que é lido via `source` no shell).
+A seção inteira é opcional: problemas sem `"moj_config"` geram apenas `MEMLIMITMB=<problem.memory_limit_mb>`. Todos os valores são validados antes de serem escritos no `conf` (que é lido via `source` no shell).
 
 No template padrão criado por `dsct init`:
 
 ```json
-"moj": {
+"moj_config": {
     "calibra_factor": 2.0,
     "allow_parallel_test": true,
     "ulimits": {
@@ -130,7 +130,7 @@ No template padrão criado por `dsct init`:
 
 ### Memória, processos e paralelismo
 
-| Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
+| Campo em `moj_config` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
 | `memory_limit_mb` | `MEMLIMITMB` | `int | null` | `>= 1`. Quando omitido/`null`, usa `problem.memory_limit_mb`. |
 | `stack_limit_mb` | `STACKLIMITMB` | `int | null` | `>= 1` (em MB; default MOJ: `128`). |
@@ -144,7 +144,7 @@ No template padrão criado por `dsct init`:
 
 ### Tempo-limite e calibração
 
-| Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
+| Campo em `moj_config` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
 | `calibra_factor` | `TLMOD[calibrafactor]` | `number | null` | `> 0` (template: `2.0`). |
 | `tl_method` | `TLMETHOD` | `"moj" | "kattis" | null` | Método de cálculo de tempo-limite. |
@@ -163,7 +163,7 @@ No template padrão criado por `dsct init`:
 
 > Nomes de linguagem devem seguir `^[a-z0-9_]+$`. Aliases legados (`py2`, `py3`, `cc`, `cxx`, `c++`) geram `warning_log` recomendando os nomes canônicos (`py`, `cpp`).
 
-| Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
+| Campo em `moj_config` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
 | `tl_drift` | `TLMOD[<lang>.drift]` | `dict[str, number]` | Valores `>= 0` (aceita `"default"`). Não é mais emitido por padrão. |
 | `tl_sum` | `TLMOD[<lang>.sum]` | `dict[str, number]` | Valores `>= 0` (`"default"` não é suportado pelo MOJ). |
@@ -172,7 +172,7 @@ No template padrão criado por `dsct init`:
 
 ### Parada antecipada e opções especiais
 
-| Campo em `moj` | Chave no `conf` | Tipo | Validação / Observação |
+| Campo em `moj_config` | Chave no `conf` | Tipo | Validação / Observação |
 | --- | --- | --- | --- |
 | `stop_when.wa` | `STOPWHEN_WA` | `bool | null` | Emite `y` ou `n` (para no primeiro WA). |
 | `stop_when.tle` | `STOPWHEN_TLE` | `bool | null` | Emite `y` ou `n` (para no primeiro TLE). |

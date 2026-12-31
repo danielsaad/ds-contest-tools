@@ -25,10 +25,10 @@ Para um exemplo completo passo a passo (C++, C com `extern "C"` e Python), veja 
    - O `moj fn` apenas copia templates genéricos (`int soma(int a, int b)`) com zonas `EDIT-ME` para edição manual.
    - O `dsct` gera diretamente `scripts/{c,cpp,py}/compile.sh` (`0o755`) embutindo os arquivos reais do problema (`src/grader.cpp`, headers `.h`/`.hpp` exceto `testlib.h`, e `src/main.py`) via **base64** — evitando qualquer problema com caracteres especiais ou linhas `EOF` literais.
 
-2. **Seleção de linguagens (`moj.function_langs` ou inferência das AC):**
-   - Se `moj.function_langs` estiver definido no `problem.json`, ele define as linguagens alvo (funcionando como filtro).
+2. **Seleção de linguagens (`moj_config.function_langs` ou inferência das AC):**
+   - Se `moj_config.function_langs` estiver definido no `problem.json`, ele define as linguagens alvo (funcionando como filtro).
    - Caso contrário, o `dsct` infere apenas as linguagens presentes em `solutions.main_ac` + `solutions.alternative_ac` (`.c` → `c`, `.cpp`/`.cc`/`.cxx` → `cpp`, `.py` → `py`). Isso evita liberar uma linguagem não testada no `dsct` (ex.: `c` quando o `grader.h` usa `std::vector` ou não tem `extern "C"`).
-   - Quando `moj.function_langs` não está definido, o `conf` recebe automaticamente `FUNCTION_LANGS=<langs geradas>`.
+   - Quando `moj_config.function_langs` não está definido, o `conf` recebe automaticamente `FUNCTION_LANGS=<langs geradas>`.
 
 3. **C linkado com `grader.cpp` via `g++`:**
    - O `scripts/c/compile.sh` gerado espelha o `ds_contest_tools/compiler.py`: compila a solução `.c` com `gcc -O2 -I/tmp/rwdir -c`, compila `__judge_grader.cpp` com `g++ -O2 -std=gnu++20 -I/tmp/rwdir -c`, e faz o link final com `g++ -O2 -static ... -o main -lm`.
@@ -46,7 +46,7 @@ Para um exemplo completo passo a passo (C++, C com `extern "C"` e Python), veja 
    - `grader = true` sem `src/grader.cpp` e sem `src/main.py` (ou sem nenhum driver gerado) → aborta com `error_log`.
 
 7. **`SAMPLE=no` automático quando `build.io_samples == 0`:**
-   - Problemas `grader` normalmente usam `io_samples = 0`. Em `render_moj_conf()`, se `moj.sample` não estiver definido explicitamente no `problem.json` e `build.io_samples == 0`, é emitido `SAMPLE=no` automaticamente no `conf`.
+   - Problemas `grader` normalmente usam `io_samples = 0`. Em `render_moj_conf()`, se `moj_config.sample` não estiver definido explicitamente no `problem.json` e `build.io_samples == 0`, é emitido `SAMPLE=no` automaticamente no `conf`.
 
 8. **Sentinela anti-IO (`424242`) opcional:**
    - A sentinela sugerida pela documentação do MOJ é uma convenção de autoria, não uma exigência do juiz. O `dsct` **não** altera `input/*`; quem quiser usá-la pode incluí-la diretamente no próprio `grader.cpp` e nos casos de teste.

@@ -234,73 +234,74 @@ def render_moj_conf(
     problem_metadata: dict,
     inferred_function_langs: Optional[list[str]] = None,
 ) -> str:
-    """Render MOJ 'conf' content safely from problem_metadata['moj'].
+    """Render MOJ 'conf' content safely from problem_metadata['moj_config'].
 
     No MOJ tuning parameters are hardcoded here; only keys declared in
-    ``problem_metadata['moj']`` are emitted, plus ``MEMLIMITMB`` falling back
-    to ``problem.memory_limit_mb`` when ``moj.memory_limit_mb`` is omitted.
+    ``problem_metadata['moj_config']`` are emitted, plus ``MEMLIMITMB`` falling
+    back to ``problem.memory_limit_mb`` when ``moj_config.memory_limit_mb`` is
+    omitted.
     """
-    moj_cfg = problem_metadata.get('moj')
+    moj_cfg = problem_metadata.get('moj_config')
     if moj_cfg is None:
         moj_cfg = {}
     if not isinstance(moj_cfg, dict):
-        error_log("Field 'moj' in problem.json must be an object.")
+        error_log("Field 'moj_config' in problem.json must be an object.")
 
     lines: list[str] = []
 
     mem_limit = moj_cfg.get('memory_limit_mb')
     if mem_limit is None:
         mem_limit = problem_metadata['problem']['memory_limit_mb']
-    mem_limit = _validate_number(mem_limit, 'moj.memory_limit_mb', integer_only=True, min_value=1)
+    mem_limit = _validate_number(mem_limit, 'moj_config.memory_limit_mb', integer_only=True, min_value=1)
     lines.append(f'MEMLIMITMB={mem_limit}')
 
     if moj_cfg.get('stack_limit_mb') is not None:
-        val = _validate_number(moj_cfg['stack_limit_mb'], 'moj.stack_limit_mb', integer_only=True, min_value=1)
+        val = _validate_number(moj_cfg['stack_limit_mb'], 'moj_config.stack_limit_mb', integer_only=True, min_value=1)
         lines.append(f'STACKLIMITMB={val}')
 
     if moj_cfg.get('compile_memory_limit_mb') is not None:
         val = _validate_number(
-            moj_cfg['compile_memory_limit_mb'], 'moj.compile_memory_limit_mb', integer_only=True, min_value=1)
+            moj_cfg['compile_memory_limit_mb'], 'moj_config.compile_memory_limit_mb', integer_only=True, min_value=1)
         lines.append(f'COMPILEMEMLIMIT={val}')
 
     if moj_cfg.get('calibra_factor') is not None:
-        val = _validate_number(moj_cfg['calibra_factor'], 'moj.calibra_factor', min_value=0, min_exclusive=True)
+        val = _validate_number(moj_cfg['calibra_factor'], 'moj_config.calibra_factor', min_value=0, min_exclusive=True)
         lines.append(f'TLMOD[calibrafactor]={val}')
 
     if moj_cfg.get('tl_method') is not None:
         method = moj_cfg['tl_method']
         if method not in ('moj', 'kattis'):
-            error_log("Field 'moj.tl_method' in problem.json must be 'moj' or 'kattis'.")
+            error_log("Field 'moj_config.tl_method' in problem.json must be 'moj' or 'kattis'.")
         lines.append(f'TLMETHOD={method}')
 
     if moj_cfg.get('tl_clock') is not None:
         clock = moj_cfg['tl_clock']
         if clock not in ('wall', 'cpu'):
-            error_log("Field 'moj.tl_clock' in problem.json must be 'wall' or 'cpu'.")
+            error_log("Field 'moj_config.tl_clock' in problem.json must be 'wall' or 'cpu'.")
         lines.append(f'TLCLOCK={clock}')
 
     if moj_cfg.get('wall_tl') is not None:
-        val = _validate_number(moj_cfg['wall_tl'], 'moj.wall_tl', integer_only=True, min_value=1, max_value=60)
+        val = _validate_number(moj_cfg['wall_tl'], 'moj_config.wall_tl', integer_only=True, min_value=1, max_value=60)
         lines.append(f'WALLTL={val}')
 
     if moj_cfg.get('tl_unified') is not None:
-        lines.append(f"TLUNIFIED={_yn(_validate_bool(moj_cfg['tl_unified'], 'moj.tl_unified'))}")
+        lines.append(f"TLUNIFIED={_yn(_validate_bool(moj_cfg['tl_unified'], 'moj_config.tl_unified'))}")
 
     kattis_cfg = moj_cfg.get('kattis')
     if kattis_cfg is not None:
         if not isinstance(kattis_cfg, dict):
-            error_log("Field 'moj.kattis' in problem.json must be an object.")
+            error_log("Field 'moj_config.kattis' in problem.json must be an object.")
         if kattis_cfg.get('ac_to_time_limit') is not None:
             val = _validate_number(
-                kattis_cfg['ac_to_time_limit'], 'moj.kattis.ac_to_time_limit', min_value=1, max_value=100)
+                kattis_cfg['ac_to_time_limit'], 'moj_config.kattis.ac_to_time_limit', min_value=1, max_value=100)
             lines.append(f'KATTIS_AC_TO_TIME_LIMIT={val}')
         if kattis_cfg.get('time_limit_to_tle') is not None:
             val = _validate_number(
-                kattis_cfg['time_limit_to_tle'], 'moj.kattis.time_limit_to_tle', min_value=1, max_value=100)
+                kattis_cfg['time_limit_to_tle'], 'moj_config.kattis.time_limit_to_tle', min_value=1, max_value=100)
             lines.append(f'KATTIS_TIME_LIMIT_TO_TLE={val}')
         if kattis_cfg.get('time_resolution') is not None:
             val = _validate_number(
-                kattis_cfg['time_resolution'], 'moj.kattis.time_resolution',
+                kattis_cfg['time_resolution'], 'moj_config.kattis.time_resolution',
                 min_value=0, min_exclusive=True, max_value=10)
             lines.append(f'KATTIS_TIME_RESOLUTION={val}')
 
@@ -313,95 +314,95 @@ def render_moj_conf(
         if mapping is None:
             continue
         if not isinstance(mapping, dict):
-            error_log(f"Field 'moj.{field_name}' in problem.json must be an object.")
+            error_log(f"Field 'moj_config.{field_name}' in problem.json must be an object.")
         for lang, raw_val in mapping.items():
-            safe_lang = _validate_lang_id(lang, f'moj.{field_name}')
+            safe_lang = _validate_lang_id(lang, f'moj_config.{field_name}')
             if field_name == 'tl_sum' and safe_lang == 'default':
-                error_log("'default' is not supported in 'moj.tl_sum'.")
-            val = _validate_number(raw_val, f'moj.{field_name}.{safe_lang}', min_value=0)
+                error_log("'default' is not supported in 'moj_config.tl_sum'.")
+            val = _validate_number(raw_val, f'moj_config.{field_name}.{safe_lang}', min_value=0)
             lines.append(f'TLMOD[{safe_lang}.{suffix}]={val}')
 
     tl_override = moj_cfg.get('tl_override')
     if tl_override is not None:
         if not isinstance(tl_override, dict):
-            error_log("Field 'moj.tl_override' in problem.json must be an object.")
+            error_log("Field 'moj_config.tl_override' in problem.json must be an object.")
         for lang, raw_val in tl_override.items():
-            safe_lang = _validate_lang_id(lang, 'moj.tl_override')
-            val = _validate_number(raw_val, f'moj.tl_override.{safe_lang}', min_value=0, min_exclusive=True)
+            safe_lang = _validate_lang_id(lang, 'moj_config.tl_override')
+            val = _validate_number(raw_val, f'moj_config.tl_override.{safe_lang}', min_value=0, min_exclusive=True)
             lines.append(f'TLOVERRIDE[{safe_lang}]={val}')
 
     ulimits = moj_cfg.get('ulimits')
     if ulimits is not None:
         if not isinstance(ulimits, dict):
-            error_log("Field 'moj.ulimits' in problem.json must be an object.")
+            error_log("Field 'moj_config.ulimits' in problem.json must be an object.")
         if ulimits.get('u') is not None:
-            val = _validate_number(ulimits['u'], 'moj.ulimits.u', integer_only=True, min_value=1)
+            val = _validate_number(ulimits['u'], 'moj_config.ulimits.u', integer_only=True, min_value=1)
             lines.append(f'ULIMITS[-u]={val}')
         if ulimits.get('f') is not None:
-            val = _validate_number(ulimits['f'], 'moj.ulimits.f', integer_only=True, min_value=1)
+            val = _validate_number(ulimits['f'], 'moj_config.ulimits.f', integer_only=True, min_value=1)
             lines.append(f'ULIMITS[-f]={val}')
 
     if moj_cfg.get('allow_parallel_test') is not None:
         lines.append(
-            f"ALLOWPARALLELTEST={_yn(_validate_bool(moj_cfg['allow_parallel_test'], 'moj.allow_parallel_test'))}")
+            f"ALLOWPARALLELTEST={_yn(_validate_bool(moj_cfg['allow_parallel_test'], 'moj_config.allow_parallel_test'))}")
 
     if moj_cfg.get('max_parallel_tests') is not None:
         val = _validate_number(
-            moj_cfg['max_parallel_tests'], 'moj.max_parallel_tests', integer_only=True, min_value=1)
+            moj_cfg['max_parallel_tests'], 'moj_config.max_parallel_tests', integer_only=True, min_value=1)
         lines.append(f'MAXPARALLELTESTS={val}')
 
     if moj_cfg.get('cpu_needed') is not None:
         val = _validate_number(
-            moj_cfg['cpu_needed'], 'moj.cpu_needed', integer_only=True, min_value=1, max_value=64)
+            moj_cfg['cpu_needed'], 'moj_config.cpu_needed', integer_only=True, min_value=1, max_value=64)
         lines.append(f'CPUNEEDED={val}')
 
     if moj_cfg.get('same_numa') is not None:
-        lines.append(f"SAMENUMA={_yn(_validate_bool(moj_cfg['same_numa'], 'moj.same_numa'))}")
+        lines.append(f"SAMENUMA={_yn(_validate_bool(moj_cfg['same_numa'], 'moj_config.same_numa'))}")
 
     stop_when = moj_cfg.get('stop_when')
     if stop_when is not None:
         if not isinstance(stop_when, dict):
-            error_log("Field 'moj.stop_when' in problem.json must be an object.")
+            error_log("Field 'moj_config.stop_when' in problem.json must be an object.")
         for key, conf_key in (
             ('wa', 'STOPWHEN_WA'),
             ('tle', 'STOPWHEN_TLE'),
             ('re', 'STOPWHEN_RE'),
         ):
             if stop_when.get(key) is not None:
-                lines.append(f'{conf_key}={_yn(_validate_bool(stop_when[key], f"moj.stop_when.{key}"))}')
+                lines.append(f'{conf_key}={_yn(_validate_bool(stop_when[key], f"moj_config.stop_when.{key}"))}')
 
     if moj_cfg.get('tle_rerun') is not None:
-        lines.append(f"TLERERUN={_yn(_validate_bool(moj_cfg['tle_rerun'], 'moj.tle_rerun'))}")
+        lines.append(f"TLERERUN={_yn(_validate_bool(moj_cfg['tle_rerun'], 'moj_config.tle_rerun'))}")
 
     if moj_cfg.get('tle_rerun_band') is not None:
         val = _validate_number(
-            moj_cfg['tle_rerun_band'], 'moj.tle_rerun_band', min_value=1, min_exclusive=True)
+            moj_cfg['tle_rerun_band'], 'moj_config.tle_rerun_band', min_value=1, min_exclusive=True)
         lines.append(f'TLERERUN_BAND={val}')
 
     if moj_cfg.get('calibration_tl') is not None:
-        val = _validate_number(moj_cfg['calibration_tl'], 'moj.calibration_tl', min_value=0, min_exclusive=True)
+        val = _validate_number(moj_cfg['calibration_tl'], 'moj_config.calibration_tl', min_value=0, min_exclusive=True)
         lines.append(f'CALIBRATIONTL={val}')
 
     if moj_cfg.get('allow_tle_during_calibration') is not None:
-        flag = _validate_bool(moj_cfg['allow_tle_during_calibration'], 'moj.allow_tle_during_calibration')
+        flag = _validate_bool(moj_cfg['allow_tle_during_calibration'], 'moj_config.allow_tle_during_calibration')
         lines.append(f'ALLOWTLEDURINGCALIBRATION={_yn(flag)}')
 
     if moj_cfg.get('sample') is False:
         lines.append('SAMPLE=no')
     elif moj_cfg.get('sample') is not None and not isinstance(moj_cfg['sample'], bool):
-        error_log("Field 'moj.sample' in problem.json must be a boolean.")
+        error_log("Field 'moj_config.sample' in problem.json must be a boolean.")
     elif moj_cfg.get('sample') is None and get_io_samples(problem_metadata) == 0:
         lines.append('SAMPLE=no')
 
     func_langs = moj_cfg.get('function_langs')
     if func_langs is not None:
         if not isinstance(func_langs, list):
-            error_log("Field 'moj.function_langs' in problem.json must be a list of strings.")
+            error_log("Field 'moj_config.function_langs' in problem.json must be a list of strings.")
         if func_langs:
-            safe_langs = [_validate_lang_id(lang, 'moj.function_langs') for lang in func_langs]
+            safe_langs = [_validate_lang_id(lang, 'moj_config.function_langs') for lang in func_langs]
             lines.append(f"FUNCTION_LANGS={','.join(safe_langs)}")
     elif inferred_function_langs:
-        safe_langs = [_validate_lang_id(lang, 'moj.function_langs') for lang in inferred_function_langs]
+        safe_langs = [_validate_lang_id(lang, 'moj_config.function_langs') for lang in inferred_function_langs]
         lines.append(f"FUNCTION_LANGS={','.join(safe_langs)}")
 
     return '\n'.join(lines) + '\n'
@@ -652,14 +653,14 @@ class moj_converter:
                 f'Grader problem is missing both {grader_cpp} and {main_py}.'
             )
 
-        moj_cfg = self.problem_metadata.get('moj') or {}
+        moj_cfg = self.problem_metadata.get('moj_config') or {}
         if not isinstance(moj_cfg, dict):
-            error_log("Field 'moj' in problem.json must be an object.")
+            error_log("Field 'moj_config' in problem.json must be an object.")
         requested_langs = moj_cfg.get('function_langs')
         if requested_langs is not None:
             if not isinstance(requested_langs, list):
-                error_log("Field 'moj.function_langs' in problem.json must be a list of strings.")
-            target_langs = [_validate_lang_id(lang, 'moj.function_langs') for lang in requested_langs]
+                error_log("Field 'moj_config.function_langs' in problem.json must be a list of strings.")
+            target_langs = [_validate_lang_id(lang, 'moj_config.function_langs') for lang in requested_langs]
         else:
             target_langs = _infer_grader_langs(self.problem_metadata)
 
@@ -696,7 +697,7 @@ class moj_converter:
         if not generated:
             error_log(
                 'Grader problem produced no MOJ compile.sh drivers. '
-                'Ensure grader.cpp/main.py matches your AC solutions or moj.function_langs.'
+                'Ensure grader.cpp/main.py matches your AC solutions or moj_config.function_langs.'
             )
 
         return generated
