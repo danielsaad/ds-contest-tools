@@ -3,22 +3,24 @@ import os
 # Diretório raiz do projeto (ds-contest-tools)
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+COMMON_LATEX_SUPPORT_FILES = ['dsct-common.sty']
+
 LATEX_FORMATS = {
     'ds-contest-tools': {
         'class_file': 'maratona.cls',
-        'support_files': [],
+        'support_files': [*COMMON_LATEX_SUPPORT_FILES],
     },
     'polygon': {
         'class_file': 'polygon.cls',
-        'support_files': ['olymp.sty'],
+        'support_files': [*COMMON_LATEX_SUPPORT_FILES, 'olymp.sty'],
     },
     'atcoder': {
         'class_file': 'atcoder.cls',
-        'support_files': [],
+        'support_files': [*COMMON_LATEX_SUPPORT_FILES],
     },
     'icpc': {
         'class_file': 'icpc.cls',
-        'support_files': [],
+        'support_files': [*COMMON_LATEX_SUPPORT_FILES],
     },
 }
 LATEX_CLASSES = tuple(LATEX_FORMATS)

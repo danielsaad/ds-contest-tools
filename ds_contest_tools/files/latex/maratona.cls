@@ -4,36 +4,17 @@
 % remove page numbers
 \pagenumbering{gobble}
 
-\RequirePackage{fancyhdr}
-
-\RequirePackage{tabularx,colortbl}
-
-%\RequirePackage{arial}
-\RequirePackage{ifpdf}
 \RequirePackage[T1]{fontenc}
-\RequirePackage[utf8]{inputenc}
 \RequirePackage[portuguese]{babel}
-\RequirePackage{graphics}
-\RequirePackage{graphicx}
-\RequirePackage{amssymb,amsmath,wrapfig}
-\RequirePackage{amsthm}
-\RequirePackage{url}
-\RequirePackage{seqsplit}
-\RequirePackage{xcolor,colortbl}
-\RequirePackage{xcolor}
-\RequirePackage{ifthen}
+\RequirePackage{fancyhdr}
+\RequirePackage{dsct-common}
+\RequirePackage{lastpage}
+
 \oddsidemargin 0cm
 \evensidemargin -2cm
 \topmargin -1cm
 \textwidth 16cm
 \textheight 23cm
-
-\ifpdf
-\RequirePackage[pdftex]{hyperref}
-\else
-\RequirePackage[hypertex]{hyperref}
-\fi
-\RequirePackage{lastpage}
 
 
 \newcommand{\var}[1]{\ensuremath{{#1}}}
