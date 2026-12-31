@@ -37,7 +37,7 @@ Ao executar `dsct init <problem_dir>`, a ferramenta cria a seguinte estrutura:
   - Soluções e demais fontes ficam em subdiretórios por extensão (`bin/cpp/`, `bin/c/`, `bin/java/`, `bin/kt/`, `bin/rs/`, `bin/go/`, `bin/pas/`, `bin/hs/`), permitindo arquivos com mesmo nome base e extensões diferentes.
   - `bin/.build_manifest.json` registra o comando e o hash SHA-256 das dependências de cada artefato para build incremental, poda de artefatos órfãos e detecção automática de trocas entre `release` e `--debug`.
 
-Os templates LaTeX suportados (`maratona.cls`, `polygon.cls` + `olymp.sty`, `atcoder.cls` e `icpc.cls`) residem em `ds_contest_tools/files/` e são gerenciados automaticamente durante a compilação dos PDFs.
+Os templates LaTeX suportados (`maratona.cls`, `polygon.cls` + `olymp.sty`, `atcoder.cls` e `icpc.cls`) residem em `ds_contest_tools/files/latex/` e são resolvidos diretamente pelo `pdflatex` via `TEXINPUTS` durante a compilação dos PDFs, sem copiá-los para o diretório do problema.
 
 ## Estrutura dos parsers (`ds_contest_tools/parsers/`)
 

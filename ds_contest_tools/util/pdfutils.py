@@ -1,6 +1,5 @@
 import os
 import re
-import shutil
 import subprocess
 from typing import Optional
 
@@ -14,6 +13,10 @@ from ds_contest_tools.core.latex_formatter import LatexFormatter
 
 MERGE_TOOL = 'pdfjam'
 LATEX_PASSES = 2
+LATEX_ASSETS_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'files', 'latex')
+)
+
 
 def get_required_assets(latex_class: str) -> list:
     """Return the LaTeX files a given format needs to compile.
@@ -34,37 +37,27 @@ def get_required_assets(latex_class: str) -> list:
     return [format_info['class_file'], *format_info.get('support_files', [])]
 
 
-def copy_latex_assets(latex_class: str, target_dir: str) -> list:
-    """Copy the assets of a format into the target directory.
+def verify_latex_assets(latex_class: str) -> None:
+    """Verify that the bundled LaTeX assets for a format exist in the package."""
+    for asset in get_required_assets(latex_class):
+        verify_path(os.path.join(LATEX_ASSETS_DIR, asset))
 
-    Args:
-        latex_class: Key of the format in `config.LATEX_FORMATS`.
-        target_dir: Directory the assets are copied into.
 
-    Returns:
-        The paths copied by this call — and only those, so that
-        `remove_latex_assets` never deletes a file it did not create.
+def build_texinputs_env(base_env: Optional[dict] = None) -> dict:
+    """Return an environment dict with TEXINPUTS pointing to bundled LaTeX assets.
+
+    Search order:
+      1. '.' (current problem folder, allowing local overrides if present)
+      2. Bundled ds-contest-tools LaTeX templates (ds_contest_tools/files/latex)
+      3. Existing TEXINPUTS or default TeX Live search path (via trailing pathsep)
     """
-    assets = get_required_assets(latex_class)
-
-    copied_files = []
-    base_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'files')
-    
-    for asset in assets:
-        source = os.path.join(base_dir, asset)
-        verify_path(source)
-        dest = os.path.join(target_dir, asset)
-        existed = os.path.exists(dest)
-        shutil.copy(source, dest)
-        if not existed:
-            copied_files.append(dest)
-            
-    return copied_files
-
-def remove_latex_assets(copied_files: list) -> None:
-    for f in copied_files:
-        if os.path.exists(f):
-            os.remove(f)
+    env = (base_env if base_env is not None else os.environ).copy()
+    existing = env.get('TEXINPUTS', '')
+    if existing:
+        env['TEXINPUTS'] = f".{os.pathsep}{LATEX_ASSETS_DIR}{os.pathsep}{existing}"
+    else:
+        env['TEXINPUTS'] = f".{os.pathsep}{LATEX_ASSETS_DIR}{os.pathsep}"
+    return env
 
 
 def build_merge_command(pdf_list: list, output_file: str) -> list:
@@ -129,27 +122,24 @@ def build_pdf(problem_folder: Optional[str] = '', output_directory: Optional[str
     if problem_folder == '':
         problem_folder = Paths().get_problem_dir()
     latex_class = options.get('latex_class', config.DEFAULT_LATEX_CLASS)
-    copied_assets = copy_latex_assets(latex_class, problem_folder)
-    try:
-        formatter: LatexFormatter = LatexFormatter(options, problem_folder)
-        
-        formatter.write_latex_file()        
+    verify_latex_assets(latex_class)
 
-        folder = problem_folder if output_directory == '' else output_directory
+    formatter: LatexFormatter = LatexFormatter(options, problem_folder)
+    formatter.write_latex_file()
 
-        tex_filename = os.path.basename(problem_folder) + '.tex'
-        tex_filepath = os.path.join(problem_folder, tex_filename)
-        statement_pages = generate_pdf(problem_folder, folder, tex_filepath, label='statement')
+    folder = problem_folder if output_directory == '' else output_directory
 
-        # Generate tutorial PDF from tex file
-        tutorial_filename = os.path.basename(problem_folder)+'-tutorial.tex'
-        tutorial_filepath = os.path.join(problem_folder, tutorial_filename)
-        tutorial_pages = 0
-        if os.path.isfile(tutorial_filepath):
-            tutorial_pages = generate_pdf(problem_folder, folder, tutorial_filepath, label='tutorial')
-        return statement_pages, tutorial_pages
-    finally:
-        remove_latex_assets(copied_assets)
+    tex_filename = os.path.basename(problem_folder) + '.tex'
+    tex_filepath = os.path.join(problem_folder, tex_filename)
+    statement_pages = generate_pdf(problem_folder, folder, tex_filepath, label='statement')
+
+    # Generate tutorial PDF from tex file
+    tutorial_filename = os.path.basename(problem_folder) + '-tutorial.tex'
+    tutorial_filepath = os.path.join(problem_folder, tutorial_filename)
+    tutorial_pages = 0
+    if os.path.isfile(tutorial_filepath):
+        tutorial_pages = generate_pdf(problem_folder, folder, tutorial_filepath, label='tutorial')
+    return statement_pages, tutorial_pages
 
 
 def generate_pdf(problem_folder: str, output_folder: str, tex_path: str, label: str = 'problem') -> int:
@@ -167,13 +157,14 @@ def generate_pdf(problem_folder: str, output_folder: str, tex_path: str, label: 
     tex_name = os.path.basename(tex_path)
     command = ["pdflatex", '--output-directory',
                output_folder, '-interaction=nonstopmode', tex_path]
+    env = build_texinputs_env()
 
     try:
         os.chdir(problem_folder)
         for _ in range(LATEX_PASSES):
             try:
                 p = subprocess.run(command, stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE, timeout=10)
+                                   stderr=subprocess.PIPE, env=env, timeout=10)
             except subprocess.TimeoutExpired:
                 error_log(
                     f"Timeout error while generating {label} PDF ({tex_name}). Maybe a package is missing?")
