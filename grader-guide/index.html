@@ -1341,8 +1341,8 @@
 <a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><code>"io_samples": 0</code> é comum em problemas <code>grader</code>. Na exportação para o MOJ, isso também gera <code>SAMPLE=no</code> automaticamente no <code>conf</code> (a menos que você defina <code>"moj": { "sample": true }</code>).</li>
-<li>As linguagens liberadas em <code>FUNCTION_LANGS</code> no MOJ são inferidas automaticamente de <code>main_ac</code> + <code>alternative_ac</code> (neste caso: <code>c,cpp,py</code>), a menos que você defina <code>"moj": { "function_langs": [...] }</code> explicitamente.</li>
+<li><code>"io_samples": 0</code> é comum em problemas <code>grader</code>. Na exportação para o MOJ, isso também gera <code>SAMPLE=no</code> automaticamente no <code>conf</code> (a menos que você defina <code>"moj_config": { "sample": true }</code>).</li>
+<li>As linguagens liberadas em <code>FUNCTION_LANGS</code> no MOJ são inferidas automaticamente de <code>main_ac</code> + <code>alternative_ac</code> (neste caso: <code>c,cpp,py</code>), a menos que você defina <code>"moj_config": { "function_langs": [...] }</code> explicitamente.</li>
 </ul>
 <hr />
 <h2 id="7-compile-teste-e-exporte-para-o-moj">7. Compile, teste e exporte para o MOJ<a class="headerlink" href="#7-compile-teste-e-exporte-para-o-moj" title="Permanent link">&para;</a></h2>

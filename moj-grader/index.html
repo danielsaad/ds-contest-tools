@@ -952,12 +952,12 @@
 <p>O <code>dsct</code> gera diretamente <code>scripts/{c,cpp,py}/compile.sh</code> (<code>0o755</code>) embutindo os arquivos reais do problema (<code>src/grader.cpp</code>, headers <code>.h</code>/<code>.hpp</code> exceto <code>testlib.h</code>, e <code>src/main.py</code>) via <strong>base64</strong> — evitando qualquer problema com caracteres especiais ou linhas <code>EOF</code> literais.</p>
 </li>
 <li>
-<p><strong>Seleção de linguagens (<code>moj.function_langs</code> ou inferência das AC):</strong></p>
+<p><strong>Seleção de linguagens (<code>moj_config.function_langs</code> ou inferência das AC):</strong></p>
 </li>
-<li>Se <code>moj.function_langs</code> estiver definido no <code>problem.json</code>, ele define as linguagens alvo (funcionando como filtro).</li>
+<li>Se <code>moj_config.function_langs</code> estiver definido no <code>problem.json</code>, ele define as linguagens alvo (funcionando como filtro).</li>
 <li>Caso contrário, o <code>dsct</code> infere apenas as linguagens presentes em <code>solutions.main_ac</code> + <code>solutions.alternative_ac</code> (<code>.c</code> → <code>c</code>, <code>.cpp</code>/<code>.cc</code>/<code>.cxx</code> → <code>cpp</code>, <code>.py</code> → <code>py</code>). Isso evita liberar uma linguagem não testada no <code>dsct</code> (ex.: <code>c</code> quando o <code>grader.h</code> usa <code>std::vector</code> ou não tem <code>extern "C"</code>).</li>
 <li>
-<p>Quando <code>moj.function_langs</code> não está definido, o <code>conf</code> recebe automaticamente <code>FUNCTION_LANGS=&lt;langs geradas&gt;</code>.</p>
+<p>Quando <code>moj_config.function_langs</code> não está definido, o <code>conf</code> recebe automaticamente <code>FUNCTION_LANGS=&lt;langs geradas&gt;</code>.</p>
 </li>
 <li>
 <p><strong>C linkado com <code>grader.cpp</code> via <code>g++</code>:</strong></p>
@@ -990,7 +990,7 @@
 <p><strong><code>SAMPLE=no</code> automático quando <code>build.io_samples == 0</code>:</strong></p>
 </li>
 <li>
-<p>Problemas <code>grader</code> normalmente usam <code>io_samples = 0</code>. Em <code>render_moj_conf()</code>, se <code>moj.sample</code> não estiver definido explicitamente no <code>problem.json</code> e <code>build.io_samples == 0</code>, é emitido <code>SAMPLE=no</code> automaticamente no <code>conf</code>.</p>
+<p>Problemas <code>grader</code> normalmente usam <code>io_samples = 0</code>. Em <code>render_moj_conf()</code>, se <code>moj_config.sample</code> não estiver definido explicitamente no <code>problem.json</code> e <code>build.io_samples == 0</code>, é emitido <code>SAMPLE=no</code> automaticamente no <code>conf</code>.</p>
 </li>
 <li>
 <p><strong>Sentinela anti-IO (<code>424242</code>) opcional:</strong></p>
