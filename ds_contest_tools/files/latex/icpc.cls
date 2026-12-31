@@ -16,16 +16,11 @@
 
 % Codificacao OT1 (padrao), como na referencia: Computer Modern Type 1, sem
 % depender do cm-super (DEC-3).
-\RequirePackage[utf8]{inputenc}
 \RequirePackage[brazil]{babel}
 % Texto de 73,70 a 521,58 bp (2,6 cm de cada lado). O topo do texto fica em
 % 72 bp; a altura reproduz as quebras de pagina da referencia (CA-14).
 \RequirePackage[a4paper, hmargin=2.6cm, top=2.54cm, textheight=710.14pt]{geometry}
-\RequirePackage{amsmath, amssymb, amsthm}
-\RequirePackage{graphicx}
-\RequirePackage{url}
-\RequirePackage{seqsplit}
-\RequirePackage{ifthen}
+\RequirePackage{dsct-common}
 \RequirePackage{fancyhdr}
 \RequirePackage{lastpage}
 

@@ -9,19 +9,15 @@
 
 \LoadClass[11pt, a4paper]{article}
 
-\RequirePackage[utf8]{inputenc}
 \RequirePackage[T1]{fontenc}
 \RequirePackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 
 \RequirePackage[left=2.2cm, right=2.2cm, top=2.2cm, bottom=2.2cm]{geometry}
-\RequirePackage{xcolor}
+\RequirePackage{dsct-common}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{enumitem}
-\RequirePackage{amsmath, amssymb, amsthm}
-\RequirePackage{url}
 \RequirePackage{needspace}
-\RequirePackage{ifthen}
 \RequirePackage{fancyhdr}
 \RequirePackage{lastpage}
 

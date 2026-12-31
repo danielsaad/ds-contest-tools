@@ -1,15 +1,8 @@
 \ProvidesClass{polygon}
 \LoadClass[11pt, a4paper, oneside]{article}
 
-\RequirePackage[utf8]{inputenc}
 \RequirePackage{olymp}
-\RequirePackage{colortbl}
-\RequirePackage{xcolor}
-\RequirePackage{tabularx}
-\RequirePackage{ifthen}
-\RequirePackage{amsthm}
-\RequirePackage{url}
-\RequirePackage{seqsplit}
+\RequirePackage{dsct-common}
 
 \newcommand{\pol@sevazio}[3]{%
     \if\relax\detokenize{#1}\relax
