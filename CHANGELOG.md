@@ -51,6 +51,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Modificado
+
+- Movidos os templates LaTeX (`maratona.cls`, `polygon.cls`, `olymp.sty`, `atcoder.cls` e `icpc.cls`) para `ds_contest_tools/files/latex/` e eliminada a cópia desses arquivos para o diretório do problema/saída durante `dsct init`, `dsct build` e `dsct contest`: o `pdflatex` agora resolve os templates diretamente do pacote instalado via `TEXINPUTS` (`build_texinputs_env()` e `verify_latex_assets()` em `ds_contest_tools/util/pdfutils.py`, mantendo precedência para arquivos locais em `.`).
+
+### Corrigido
+
+- Adicionadas as pastas internas `latex` e `moj` em `IGNORED_DIRS` (`ds_contest_tools/config.py`) para que `dsct init` não copie arquivos internos de LaTeX ou de conversão MOJ para novos diretórios de problema.
+
 ## [2.3.0] - 31/12/2026
 
 ### Adicionado

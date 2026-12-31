@@ -36,7 +36,7 @@ DEFAULT_PDF_OPTIONS = {
 }
 
 IGNORED_DIRS = [
-    'boca', 'assets'
+    'boca', 'assets', 'latex', 'moj'
 ]
 
 """ Java definitions """

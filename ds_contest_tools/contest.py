@@ -52,51 +52,46 @@ def build_contest_pdf(author: bool = False, latex_class: str = config.DEFAULT_LA
     problem_folder_l = Paths().get_problem_dir()
     output_folder = Paths().get_output_dir()
 
-    from .util.pdfutils import copy_latex_assets, remove_latex_assets
-    copied_assets = copy_latex_assets(latex_class, output_folder)
-    try:
-        labels = [convert_idx_to_string(i) for i in range(len(problem_folder_l))]
-        statement_ranges = tutorial_ranges = [None] * len(problem_folder_l)
-        if page_numbers:
-            # Primeira passada: só conta as páginas de cada problema.
-            statement_counts, tutorial_counts = [], []
-            with muted_info_log():
-                for label, folder in zip(labels, problem_folder_l):
-                    options = contest_pdf_options(label, author, latex_class, event, page_numbers, limits)
-                    statement_pages, tutorial_pages = build_pdf(folder, output_folder, options)
-                    basename = os.path.basename(folder)
-                    merged = os.path.exists(os.path.join(folder, basename+'-tutorial.pdf'))
-                    statement_counts.append(statement_pages)
-                    tutorial_counts.append(tutorial_pages if merged else 0)
-            statement_ranges = page_ranges(statement_counts)
-            tutorial_ranges = page_ranges(tutorial_counts)
+    labels = [convert_idx_to_string(i) for i in range(len(problem_folder_l))]
+    statement_ranges = tutorial_ranges = [None] * len(problem_folder_l)
+    if page_numbers:
+        # Primeira passada: só conta as páginas de cada problema.
+        statement_counts, tutorial_counts = [], []
+        with muted_info_log():
+            for label, folder in zip(labels, problem_folder_l):
+                options = contest_pdf_options(label, author, latex_class, event, page_numbers, limits)
+                statement_pages, tutorial_pages = build_pdf(folder, output_folder, options)
+                basename = os.path.basename(folder)
+                merged = os.path.exists(os.path.join(folder, basename+'-tutorial.pdf'))
+                statement_counts.append(statement_pages)
+                tutorial_counts.append(tutorial_pages if merged else 0)
+        statement_ranges = page_ranges(statement_counts)
+        tutorial_ranges = page_ranges(tutorial_counts)
 
-        for i, folder in enumerate(problem_folder_l):
-            options = contest_pdf_options(labels[i], author, latex_class, event, page_numbers, limits)
-            options['pagination'] = statement_ranges[i]
-            options['tutorial_pagination'] = tutorial_ranges[i]
-            build_pdf(folder, output_folder, options)
-            basename = os.path.basename(folder)
-            problem_pdf_l.append(os.path.join(output_folder, basename+'.pdf'))
-            if os.path.exists(os.path.join(folder, basename+'-tutorial.pdf')):
-                tutorial_pdf_l.append(os.path.join(
-                    output_folder, basename+'-tutorial.pdf'))
-        clean_auxiliary_files(output_folder)
-        merge_pdf = os.path.join(output_folder, 'maratona.pdf')
-        merge_tutorial_pdf = os.path.join(output_folder, 'tutoriais.pdf')
-        merge_pdfs(problem_pdf_l, merge_pdf)
-        if tutorial_pdf_l:
-            merge_pdfs(tutorial_pdf_l, merge_tutorial_pdf)
-        for f in problem_pdf_l:
-            folder_name = os.path.basename(output_folder) + '.pdf'
-            if folder_name != os.path.basename(f):
-                os.remove(f)
-        for f in tutorial_pdf_l:
-            folder_name = os.path.basename(output_folder) + '-tutorial.pdf'
-            if folder_name != os.path.basename(f):
-                os.remove(f)
-    finally:
-        remove_latex_assets(copied_assets)
+    for i, folder in enumerate(problem_folder_l):
+        options = contest_pdf_options(labels[i], author, latex_class, event, page_numbers, limits)
+        options['pagination'] = statement_ranges[i]
+        options['tutorial_pagination'] = tutorial_ranges[i]
+        build_pdf(folder, output_folder, options)
+        basename = os.path.basename(folder)
+        problem_pdf_l.append(os.path.join(output_folder, basename+'.pdf'))
+        if os.path.exists(os.path.join(folder, basename+'-tutorial.pdf')):
+            tutorial_pdf_l.append(os.path.join(
+                output_folder, basename+'-tutorial.pdf'))
+    clean_auxiliary_files(output_folder)
+    merge_pdf = os.path.join(output_folder, 'maratona.pdf')
+    merge_tutorial_pdf = os.path.join(output_folder, 'tutoriais.pdf')
+    merge_pdfs(problem_pdf_l, merge_pdf)
+    if tutorial_pdf_l:
+        merge_pdfs(tutorial_pdf_l, merge_tutorial_pdf)
+    for f in problem_pdf_l:
+        folder_name = os.path.basename(output_folder) + '.pdf'
+        if folder_name != os.path.basename(f):
+            os.remove(f)
+    for f in tutorial_pdf_l:
+        folder_name = os.path.basename(output_folder) + '-tutorial.pdf'
+        if folder_name != os.path.basename(f):
+            os.remove(f)
 
 
 def build_boca_packages(author: bool = False, latex_class: str = config.DEFAULT_LATEX_CLASS, event: bool = True, page_numbers: bool = False, limits: bool = False) -> None:
