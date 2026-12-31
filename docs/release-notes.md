@@ -4,6 +4,17 @@ Todas as alterações notáveis neste projeto estão documentadas abaixo (espelh
 
 O formato baseia-se em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.3.1] - 31/12/2026
+
+### Modificado
+
+- Movidos os templates LaTeX (`maratona.cls`, `polygon.cls`, `olymp.sty`, `atcoder.cls` e `icpc.cls`) para `ds_contest_tools/files/latex/` e eliminada a cópia desses arquivos para o diretório do problema/saída durante `dsct init`, `dsct build` e `dsct contest`: o `pdflatex` agora resolve os templates diretamente do pacote instalado via `TEXINPUTS` (`build_texinputs_env()` e `verify_latex_assets()` em `ds_contest_tools/util/pdfutils.py`, mantendo precedência para arquivos locais em `.`).
+
+### Corrigido
+
+- Desacoplados os pacotes LaTeX comuns (`inputenc`, `ifthen`, `url`, `seqsplit`, `amsmath`, `amssymb`, `amsthm`, `graphicx`, `wrapfig`, `xcolor`, `colortbl`, `tabularx` e `hyperref`) para o arquivo compartilhado `ds_contest_tools/files/latex/dsct-common.sty` exigido por todos os `.cls` (`maratona.cls`, `polygon.cls`, `atcoder.cls` e `icpc.cls`), garantindo suporte uniforme a comandos como `\includegraphics`, tabelas `tabularx`, cores e matemática em todos os formatos de PDF.
+- Adicionadas as pastas internas `latex` e `moj` em `IGNORED_DIRS` (`ds_contest_tools/config.py`) para que `dsct init` não copie arquivos internos de LaTeX ou de conversão MOJ para novos diretórios de problema.
+
 ## [2.3.0] - 31/12/2026
 
 ### Adicionado
