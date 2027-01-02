@@ -51,6 +51,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   ### Segurança
   - Descrição da correção de vulnerabilidade.
 -->
+## [Não lançado]
+
+### Adicionado
+
+- Conversão automática de figuras `.pdf` referenciadas no enunciado LaTeX para `.png` durante `dsct convert_to moj`: o filtro Lua `ds_contest_tools/files/moj/moj_convert_filters.lua` reescreve referências locais `.pdf` → `.png` (ignorando URLs) e registra os caminhos em `DSCT_MOJ_PDF_LIST`, enquanto `convert_pdf_images()` / `convert_pdf_image_to_png()` em `ds_contest_tools/moj.py` convertem apenas os arquivos referenciados via `pdftoppm -png -r 300 -singlefile` (sem converter o PDF compilado do problema).
+
 ## [2.3.1] - 31/12/2026
 
 ### Modificado

@@ -1,7 +1,27 @@
+local function record_pdf_image(src)
+    local manifest_path = os.getenv("DSCT_MOJ_PDF_LIST")
+    if not manifest_path or manifest_path == "" then
+        return
+    end
+    local f = io.open(manifest_path, "a")
+    if f then
+        f:write(src .. "\n")
+        f:close()
+    end
+end
+
 function Image(el)
     -- Remove Pandoc's synthetic "image" alt-text when no real caption is present
     if pandoc.utils.stringify(el.caption) == "image" then
         el.caption = pandoc.Inlines {}
+    end
+    -- Rewrite local PDF image references to PNG and record them for conversion
+    if el.src and not el.src:match("^%a[%w%+%-%.]*://") then
+        local stem = el.src:match("^(.+)%.[pP][dD][fF]$")
+        if stem then
+            record_pdf_image(el.src)
+            el.src = stem .. ".png"
+        end
     end
     local width = el.attributes["width"]
     if width then
