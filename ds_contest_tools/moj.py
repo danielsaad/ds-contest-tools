@@ -461,6 +461,38 @@ def resolve_pandoc_bin() -> str:
     return ''
 
 
+def resolve_pdftoppm_bin() -> str:
+    """Resolve the pdftoppm binary from PATH, aborting if missing."""
+    found = shutil.which('pdftoppm')
+    if found:
+        return found
+    error_log(
+        "pdftoppm (poppler-utils) is required to convert PDF figures to PNG "
+        "for MOJ export, but was not found in PATH."
+    )
+    return ''
+
+
+def convert_pdf_image_to_png(
+    pdf_path: Path,
+    png_path: Path,
+    pdftoppm_bin: str,
+    dpi: int = 300,
+) -> None:
+    """Convert a single PDF figure to PNG using pdftoppm."""
+    png_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        pdftoppm_bin,
+        '-png',
+        '-r', str(dpi),
+        '-singlefile',
+        str(pdf_path),
+        str(png_path.with_suffix('')),
+    ]
+    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    check_subprocess_output(p, f'Failed to convert PDF image {pdf_path} to PNG.')
+
+
 class moj_converter:
     def __init__(self, problem_folder: str, output_folder: str, moj_bin: Optional[str] = None):
         self.problem_folder = problem_folder
@@ -573,6 +605,10 @@ class moj_converter:
             with open(tmp_tex, 'w', encoding='utf-8') as f:
                 f.write(self._build_pandoc_tex(statement_folder))
 
+            pdf_list_path = os.path.join(tmp_dir, 'pdf_images.txt')
+            env = os.environ.copy()
+            env['DSCT_MOJ_PDF_LIST'] = pdf_list_path
+
             cmd = [
                 self.pandoc_bin,
                 tmp_tex,
@@ -585,13 +621,48 @@ class moj_converter:
             p = subprocess.run(
                 cmd,
                 cwd=tmp_dir,
+                env=env,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
             )
             check_subprocess_output(p, 'Pandoc conversion to enunciado.md failed.')
 
+            pdf_refs: list[str] = []
+            if os.path.isfile(pdf_list_path):
+                with open(pdf_list_path, 'r', encoding='utf-8') as f:
+                    pdf_refs = [line.strip() for line in f if line.strip()]
+
         remove_empty_sections(md_file)
+        if pdf_refs:
+            self.convert_pdf_images(pdf_refs)
+
+    def convert_pdf_images(self, pdf_refs: list[str]) -> None:
+        """Convert PDF figures referenced in the statement to PNG in docs/."""
+        unique_refs = list(dict.fromkeys(pdf_refs))
+        problem_root = Path(self.problem_folder).resolve()
+        pdftoppm_bin = resolve_pdftoppm_bin()
+
+        for ref in unique_refs:
+            if os.path.isabs(ref):
+                warning_log(f"Skipping PDF image with absolute path: '{ref}'.")
+                continue
+            src_path = (problem_root / ref).resolve()
+            if not src_path.is_relative_to(problem_root):
+                warning_log(f"Skipping PDF image outside problem folder: '{ref}'.")
+                continue
+            if not src_path.is_file():
+                warning_log(f"Referenced PDF image not found: '{src_path}'.")
+                continue
+
+            rel_path = src_path.relative_to(problem_root)
+            dst_path = Path(self.output_folder, 'docs', rel_path).with_suffix('.png')
+            if dst_path.exists():
+                warning_log(
+                    f"Overwriting existing image '{dst_path.name}' with converted PDF '{ref}'."
+                )
+            info_log(f'Converting PDF image {rel_path} to {dst_path}')
+            convert_pdf_image_to_png(src_path, dst_path, pdftoppm_bin)
 
     def adjust_checker(self) -> None:
         """Adapt src/checker.cpp to MOJ format using the MOJ CLI."""

@@ -248,6 +248,7 @@ Internamente, o comando `dsct build` executa o seguinte pipeline (cada etapa pod
 ### Opcionais (exigidos apenas em processos específicos)
 
 - `pandoc` — exigido na exportação para o **MOJ** (`dsct convert_to moj`), para converter o enunciado LaTeX em Markdown (`docs/enunciado.md`).
+- `pdftoppm` (`poppler-utils`) — exigido na exportação para o **MOJ** apenas quando o enunciado referencia figuras `.pdf` (convertidas automaticamente para `.png` em `docs/`).
 - `moj` (`moj-cli`) — exigido na exportação para o **MOJ** (`dsct convert_to moj`, resolvido por `--moj-bin`, variável de ambiente `MOJ_BIN` ou `PATH`).
 - **Compiladores/interpretadores de soluções** (exigidos apenas quando o problema possui soluções na respectiva linguagem): `gcc` (C), `javac`/`java` (Java), `kotlinc`/`java` (Kotlin), `rustc` (Rust), `go` (Go), `node` (JavaScript), `fpc` (Pascal) e `ghc` (Haskell).
 
